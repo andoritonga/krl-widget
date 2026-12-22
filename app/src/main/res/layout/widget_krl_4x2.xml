@@ -23,13 +23,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/badge_berangkat_bg"
-            android:paddingLeft="8dp"
-            android:paddingTop="2dp"
-            android:paddingRight="8dp"
-            android:paddingBottom="2dp"
+            android:paddingLeft="9dp"
+            android:paddingTop="3dp"
+            android:paddingRight="9dp"
+            android:paddingBottom="3dp"
             android:text="BERANGKAT"
             android:textColor="@color/badge_berangkat_text"
-            android:textSize="9sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
         <TextView
@@ -43,36 +43,36 @@
             android:maxLines="1"
             android:text="Metland Telagamurni"
             android:textColor="@color/widget_text_primary"
-            android:textSize="13sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/w42_toggle_mode"
             android:layout_width="wrap_content"
-            android:layout_height="26dp"
+            android:layout_height="28dp"
             android:layout_marginEnd="6dp"
             android:background="@drawable/widget_chip_inactive_bg"
             android:gravity="center"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
             android:text="Pulang"
             android:textColor="@color/widget_text_secondary"
-            android:textSize="10sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/w42_refresh"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:background="@drawable/widget_chip_inactive_bg"
             android:gravity="center"
             android:text="↻"
             android:textColor="@color/widget_text_primary"
-            android:textSize="14sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Main Hero: Single Next Train -->
+    <!-- Main Hero: Giant Single Next Train -->
     <LinearLayout
         android:id="@+id/w42_hero_body"
         android:layout_width="match_parent"
@@ -92,9 +92,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:includeFontPadding="false"
+                android:letterSpacing="-0.03"
                 android:text="06:23"
                 android:textColor="@color/widget_text_primary"
-                android:textSize="36sp"
+                android:textSize="50sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -106,7 +107,7 @@
                 android:maxLines="1"
                 android:text="→ Angke • via MRI  •  KA 5049"
                 android:textColor="@color/widget_text_secondary"
-                android:textSize="11sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -121,23 +122,24 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/urgency_safe_bg"
-                android:paddingLeft="12dp"
-                android:paddingTop="5dp"
-                android:paddingRight="12dp"
-                android:paddingBottom="5dp"
+                android:paddingLeft="14dp"
+                android:paddingTop="7dp"
+                android:paddingRight="14dp"
+                android:paddingBottom="7dp"
                 android:text="7 mnt lagi"
                 android:textColor="@color/urgency_safe_text"
-                android:textSize="13sp"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/w42_next_hint"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="5dp"
                 android:text="Lanjut: 06:37 • 06:52"
                 android:textColor="@color/widget_text_muted"
-                android:textSize="10sp" />
+                android:textSize="12sp"
+                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
@@ -153,7 +155,7 @@
         <TextView
             android:id="@+id/w42_chip_kldb"
             android:layout_width="0dp"
-            android:layout_height="26dp"
+            android:layout_height="30dp"
             android:layout_marginEnd="4dp"
             android:layout_weight="1"
             android:background="@drawable/widget_chip_active_bg"
@@ -164,13 +166,13 @@
             android:paddingRight="4dp"
             android:text="Klender Baru"
             android:textColor="@color/widget_on_accent"
-            android:textSize="10sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/w42_chip_thb"
             android:layout_width="0dp"
-            android:layout_height="26dp"
+            android:layout_height="30dp"
             android:layout_marginEnd="4dp"
             android:layout_weight="1"
             android:background="@drawable/widget_chip_inactive_bg"
@@ -181,13 +183,13 @@
             android:paddingRight="4dp"
             android:text="Tn. Abang"
             android:textColor="@color/widget_text_secondary"
-            android:textSize="10sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/w42_chip_ru"
             android:layout_width="0dp"
-            android:layout_height="26dp"
+            android:layout_height="30dp"
             android:layout_weight="1"
             android:background="@drawable/widget_chip_inactive_bg"
             android:ellipsize="end"
@@ -197,13 +199,13 @@
             android:paddingRight="4dp"
             android:text="Rawa Buntu"
             android:textColor="@color/widget_text_secondary"
-            android:textSize="10sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/w42_chip_sud"
             android:layout_width="0dp"
-            android:layout_height="26dp"
+            android:layout_height="30dp"
             android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:background="@drawable/widget_chip_inactive_bg"
@@ -214,7 +216,7 @@
             android:paddingRight="4dp"
             android:text="Sudirman"
             android:textColor="@color/widget_text_secondary"
-            android:textSize="10sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             android:visibility="gone" />
     </LinearLayout>

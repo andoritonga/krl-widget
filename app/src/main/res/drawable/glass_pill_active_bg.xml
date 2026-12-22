@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/glass_pill_active_fill" />
+    <!-- Poros Ultramarine Cobalt -> Magenta Active Pill -->
+    <gradient
+        android:angle="0"
+        android:startColor="#3C46E8"
+        android:centerColor="#8B1E9B"
+        android:endColor="#FF3B93"
+        android:type="linear" />
     <corners android:radius="18dp" />
 </shape>

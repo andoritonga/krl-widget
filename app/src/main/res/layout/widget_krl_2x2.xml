@@ -17,33 +17,33 @@
         <TextView
             android:id="@+id/w22_station_pill"
             android:layout_width="0dp"
-            android:layout_height="24dp"
+            android:layout_height="28dp"
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:background="@drawable/widget_chip_inactive_bg"
             android:ellipsize="end"
             android:gravity="center_vertical"
             android:maxLines="1"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
             android:text="Telagamurni"
             android:textColor="@color/widget_text_primary"
-            android:textSize="10sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/w22_refresh"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:background="@drawable/widget_chip_inactive_bg"
             android:gravity="center"
             android:text="↻"
             android:textColor="@color/widget_text_primary"
-            android:textSize="13sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Center Hero: Next train time + countdown -->
+    <!-- Center Hero: Giant Next Train Time + Countdown -->
     <LinearLayout
         android:id="@+id/w22_hero_body"
         android:layout_width="match_parent"
@@ -57,9 +57,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
+            android:letterSpacing="-0.03"
             android:text="06:23"
             android:textColor="@color/widget_text_primary"
-            android:textSize="32sp"
+            android:textSize="44sp"
             android:textStyle="bold" />
 
         <TextView
@@ -71,7 +72,7 @@
             android:maxLines="1"
             android:text="→ Angke • via MRI"
             android:textColor="@color/widget_text_secondary"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
@@ -80,13 +81,13 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:background="@drawable/urgency_safe_bg"
-            android:paddingLeft="9dp"
-            android:paddingTop="3dp"
-            android:paddingRight="9dp"
-            android:paddingBottom="3dp"
+            android:paddingLeft="11dp"
+            android:paddingTop="4dp"
+            android:paddingRight="11dp"
+            android:paddingBottom="4dp"
             android:text="7 mnt lagi"
             android:textColor="@color/urgency_safe_text"
-            android:textSize="11sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -99,6 +100,7 @@
         android:maxLines="1"
         android:text="Lanjut: 06:37"
         android:textColor="@color/widget_text_muted"
-        android:textSize="10sp" />
+        android:textSize="12sp"
+        android:textStyle="bold" />
 
 </LinearLayout>
