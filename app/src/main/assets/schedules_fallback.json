@@ -1,0 +1,2723 @@
+{
+  "generatedAt": "2026-12-22T09:40:25.057Z",
+  "source": "comuline.com",
+  "stations": {
+    "TLM": [
+      {
+        "trainId": "5025",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "04:16",
+        "viaMri": true
+      },
+      {
+        "trainId": "5027",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "04:16",
+        "viaMri": true
+      },
+      {
+        "trainId": "5505",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "04:32",
+        "viaMri": true
+      },
+      {
+        "trainId": "5029",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "04:38",
+        "viaMri": true
+      },
+      {
+        "trainId": "5503",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "04:48",
+        "viaMri": true
+      },
+      {
+        "trainId": "5507",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "04:48",
+        "viaMri": true
+      },
+      {
+        "trainId": "5031",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "04:55",
+        "viaMri": true
+      },
+      {
+        "trainId": "5033",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "05:15",
+        "viaMri": true
+      },
+      {
+        "trainId": "5509",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "05:23",
+        "viaMri": true
+      },
+      {
+        "trainId": "5511",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "05:37",
+        "viaMri": true
+      },
+      {
+        "trainId": "5039",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "05:52",
+        "viaMri": true
+      },
+      {
+        "trainId": "5043",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "05:58",
+        "viaMri": true
+      },
+      {
+        "trainId": "5049",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "06:23",
+        "viaMri": true
+      },
+      {
+        "trainId": "5513",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "06:29",
+        "viaMri": true
+      },
+      {
+        "trainId": "5515A",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "06:42",
+        "viaMri": true
+      },
+      {
+        "trainId": "5517",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "06:49",
+        "viaMri": true
+      },
+      {
+        "trainId": "5517A",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "06:50",
+        "viaMri": true
+      },
+      {
+        "trainId": "5055",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "07:10",
+        "viaMri": true
+      },
+      {
+        "trainId": "5519",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "07:26",
+        "viaMri": true
+      },
+      {
+        "trainId": "5051",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "07:28",
+        "viaMri": true
+      },
+      {
+        "trainId": "5063",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "07:54",
+        "viaMri": true
+      },
+      {
+        "trainId": "5065",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "08:05",
+        "viaMri": true
+      },
+      {
+        "trainId": "5529B",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "08:15",
+        "viaMri": true
+      },
+      {
+        "trainId": "5069",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "08:31",
+        "viaMri": true
+      },
+      {
+        "trainId": "5527",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "08:49",
+        "viaMri": true
+      },
+      {
+        "trainId": "5073",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "09:04",
+        "viaMri": true
+      },
+      {
+        "trainId": "5075",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "09:09",
+        "viaMri": true
+      },
+      {
+        "trainId": "5077",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "09:19",
+        "viaMri": true
+      },
+      {
+        "trainId": "5079",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "09:32",
+        "viaMri": true
+      },
+      {
+        "trainId": "5531",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "09:49",
+        "viaMri": true
+      },
+      {
+        "trainId": "5085",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "10:16",
+        "viaMri": true
+      },
+      {
+        "trainId": "5091",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "10:44",
+        "viaMri": true
+      },
+      {
+        "trainId": "5095",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "11:08",
+        "viaMri": true
+      },
+      {
+        "trainId": "5083A",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "11:13",
+        "viaMri": true
+      },
+      {
+        "trainId": "5539",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "11:18",
+        "viaMri": true
+      },
+      {
+        "trainId": "5545",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "11:23",
+        "viaMri": true
+      },
+      {
+        "trainId": "5087",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "11:35",
+        "viaMri": true
+      },
+      {
+        "trainId": "5101",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "11:42",
+        "viaMri": true
+      },
+      {
+        "trainId": "5541",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "11:47",
+        "viaMri": true
+      },
+      {
+        "trainId": "5093",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "12:04",
+        "viaMri": true
+      },
+      {
+        "trainId": "5543",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "12:24",
+        "viaMri": true
+      },
+      {
+        "trainId": "5109",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "12:42",
+        "viaMri": true
+      },
+      {
+        "trainId": "5099",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "12:47",
+        "viaMri": true
+      },
+      {
+        "trainId": "5111",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "12:52",
+        "viaMri": true
+      },
+      {
+        "trainId": "5115",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "13:18",
+        "viaMri": true
+      },
+      {
+        "trainId": "5555",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "13:21",
+        "viaMri": true
+      },
+      {
+        "trainId": "5547",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "13:24",
+        "viaMri": true
+      },
+      {
+        "trainId": "5119",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "13:36",
+        "viaMri": true
+      },
+      {
+        "trainId": "5107",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "13:41",
+        "viaMri": true
+      },
+      {
+        "trainId": "5549",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "13:58",
+        "viaMri": true
+      },
+      {
+        "trainId": "5553",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "14:43",
+        "viaMri": true
+      },
+      {
+        "trainId": "5121",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "15:18",
+        "viaMri": true
+      },
+      {
+        "trainId": "5133",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "15:28",
+        "viaMri": true
+      },
+      {
+        "trainId": "5569",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "15:41",
+        "viaMri": true
+      },
+      {
+        "trainId": "5139",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "15:46",
+        "viaMri": true
+      },
+      {
+        "trainId": "5141",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "15:53",
+        "viaMri": true
+      },
+      {
+        "trainId": "5127",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "15:56",
+        "viaMri": true
+      },
+      {
+        "trainId": "5129",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "16:05",
+        "viaMri": true
+      },
+      {
+        "trainId": "5145",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "16:11",
+        "viaMri": true
+      },
+      {
+        "trainId": "5131",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "16:27",
+        "viaMri": true
+      },
+      {
+        "trainId": "5147",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "16:30",
+        "viaMri": true
+      },
+      {
+        "trainId": "5135A",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "16:46",
+        "viaMri": true
+      },
+      {
+        "trainId": "5151",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "16:56",
+        "viaMri": true
+      },
+      {
+        "trainId": "5137",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "16:59",
+        "viaMri": true
+      },
+      {
+        "trainId": "5577A",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "17:25",
+        "viaMri": true
+      },
+      {
+        "trainId": "5159",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "17:45",
+        "viaMri": true
+      },
+      {
+        "trainId": "5565",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "17:59",
+        "viaMri": true
+      },
+      {
+        "trainId": "5583",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "18:13",
+        "viaMri": true
+      },
+      {
+        "trainId": "5567",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "18:18",
+        "viaMri": true
+      },
+      {
+        "trainId": "5149",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "18:29",
+        "viaMri": true
+      },
+      {
+        "trainId": "5585",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "18:34",
+        "viaMri": true
+      },
+      {
+        "trainId": "5167",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "18:38",
+        "viaMri": true
+      },
+      {
+        "trainId": "5153A",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "18:50",
+        "viaMri": true
+      },
+      {
+        "trainId": "5171",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "18:55",
+        "viaMri": true
+      },
+      {
+        "trainId": "5173",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "19:01",
+        "viaMri": true
+      },
+      {
+        "trainId": "5587B",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "19:15",
+        "viaMri": true
+      },
+      {
+        "trainId": "5575",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "19:24",
+        "viaMri": true
+      },
+      {
+        "trainId": "5589",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "19:40",
+        "viaMri": true
+      },
+      {
+        "trainId": "5577",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "19:50",
+        "viaMri": true
+      },
+      {
+        "trainId": "5163",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "20:14",
+        "viaMri": true
+      },
+      {
+        "trainId": "5181",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "20:14",
+        "viaMri": true
+      },
+      {
+        "trainId": "5165",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "20:40",
+        "viaMri": true
+      },
+      {
+        "trainId": "5581",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "20:57",
+        "viaMri": true
+      },
+      {
+        "trainId": "5187",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "21:12",
+        "viaMri": true
+      },
+      {
+        "trainId": "5597",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "21:19",
+        "viaMri": true
+      },
+      {
+        "trainId": "5191",
+        "destId": "KPB",
+        "route": "CIKARANG-KAMPUNGBANDAN",
+        "timeWib": "21:33",
+        "viaMri": true
+      },
+      {
+        "trainId": "5193",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "21:47",
+        "viaMri": true
+      },
+      {
+        "trainId": "5197",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "22:24",
+        "viaMri": true
+      },
+      {
+        "trainId": "5183A",
+        "destId": "AK",
+        "route": "CIKARANG-ANGKE",
+        "timeWib": "22:39",
+        "viaMri": true
+      }
+    ],
+    "KLDB": [
+      {
+        "trainId": "5192",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "00:01",
+        "viaMri": false
+      },
+      {
+        "trainId": "5174A",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "00:03",
+        "viaMri": false
+      },
+      {
+        "trainId": "5194",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "00:11",
+        "viaMri": false
+      },
+      {
+        "trainId": "5198",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "00:28",
+        "viaMri": true
+      },
+      {
+        "trainId": "5002",
+        "destId": "CKR",
+        "route": "MANGGARAI-CIKARANG",
+        "timeWib": "04:28",
+        "viaMri": true
+      },
+      {
+        "trainId": "5500",
+        "destId": "CKR",
+        "route": "JAKARTAKOTA-CIKARANG",
+        "timeWib": "04:55",
+        "viaMri": false
+      },
+      {
+        "trainId": "4000",
+        "destId": "CKR",
+        "route": "JAKARTAKOTA-CIKARANG",
+        "timeWib": "04:56",
+        "viaMri": false
+      },
+      {
+        "trainId": "5008",
+        "destId": "CKR",
+        "route": "MANGGARAI-CIKARANG",
+        "timeWib": "05:01",
+        "viaMri": true
+      },
+      {
+        "trainId": "5014",
+        "destId": "CKR",
+        "route": "MANGGARAI-CIKARANG",
+        "timeWib": "05:29",
+        "viaMri": true
+      },
+      {
+        "trainId": "5016",
+        "destId": "CKR",
+        "route": "MANGGARAI-CIKARANG",
+        "timeWib": "05:35",
+        "viaMri": true
+      },
+      {
+        "trainId": "4002",
+        "destId": "CKR",
+        "route": "JAKARTAKOTA-CIKARANG",
+        "timeWib": "05:39",
+        "viaMri": false
+      },
+      {
+        "trainId": "5018",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "05:42",
+        "viaMri": true
+      },
+      {
+        "trainId": "5502",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "05:46",
+        "viaMri": false
+      },
+      {
+        "trainId": "5022",
+        "destId": "CKR",
+        "route": "MANGGARAI-CIKARANG",
+        "timeWib": "06:06",
+        "viaMri": true
+      },
+      {
+        "trainId": "6002",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "06:36",
+        "viaMri": true
+      },
+      {
+        "trainId": "5508",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "06:43",
+        "viaMri": false
+      },
+      {
+        "trainId": "5032",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "06:58",
+        "viaMri": true
+      },
+      {
+        "trainId": "6004",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "07:02",
+        "viaMri": true
+      },
+      {
+        "trainId": "4010",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "07:04",
+        "viaMri": true
+      },
+      {
+        "trainId": "5034",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "07:12",
+        "viaMri": true
+      },
+      {
+        "trainId": "5510",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "07:16",
+        "viaMri": false
+      },
+      {
+        "trainId": "5038",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "07:48",
+        "viaMri": true
+      },
+      {
+        "trainId": "4014",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "08:04",
+        "viaMri": true
+      },
+      {
+        "trainId": "4016",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "08:16",
+        "viaMri": true
+      },
+      {
+        "trainId": "5516",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "08:19",
+        "viaMri": false
+      },
+      {
+        "trainId": "5048",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "08:29",
+        "viaMri": true
+      },
+      {
+        "trainId": "5046A",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "08:34",
+        "viaMri": true
+      },
+      {
+        "trainId": "5050",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "08:36",
+        "viaMri": true
+      },
+      {
+        "trainId": "5520",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "09:17",
+        "viaMri": false
+      },
+      {
+        "trainId": "4022",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "09:18",
+        "viaMri": true
+      },
+      {
+        "trainId": "5522",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "09:35",
+        "viaMri": false
+      },
+      {
+        "trainId": "5060",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "09:43",
+        "viaMri": true
+      },
+      {
+        "trainId": "4026",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "09:45",
+        "viaMri": true
+      },
+      {
+        "trainId": "6016",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "09:49",
+        "viaMri": true
+      },
+      {
+        "trainId": "5524",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "09:54",
+        "viaMri": false
+      },
+      {
+        "trainId": "5062",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "09:59",
+        "viaMri": true
+      },
+      {
+        "trainId": "4028",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "10:12",
+        "viaMri": true
+      },
+      {
+        "trainId": "5066",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "10:20",
+        "viaMri": true
+      },
+      {
+        "trainId": "6020",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "11:03",
+        "viaMri": true
+      },
+      {
+        "trainId": "5532",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "11:37",
+        "viaMri": false
+      },
+      {
+        "trainId": "5080",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "11:42",
+        "viaMri": true
+      },
+      {
+        "trainId": "5082",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "11:48",
+        "viaMri": true
+      },
+      {
+        "trainId": "5084",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "11:59",
+        "viaMri": true
+      },
+      {
+        "trainId": "6024",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "12:06",
+        "viaMri": true
+      },
+      {
+        "trainId": "5086",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "12:13",
+        "viaMri": true
+      },
+      {
+        "trainId": "5088",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "12:34",
+        "viaMri": true
+      },
+      {
+        "trainId": "5090",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "12:43",
+        "viaMri": true
+      },
+      {
+        "trainId": "5538",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "12:48",
+        "viaMri": false
+      },
+      {
+        "trainId": "6028",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "12:57",
+        "viaMri": true
+      },
+      {
+        "trainId": "5094",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "13:08",
+        "viaMri": true
+      },
+      {
+        "trainId": "5540",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "13:15",
+        "viaMri": false
+      },
+      {
+        "trainId": "4046",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "13:26",
+        "viaMri": true
+      },
+      {
+        "trainId": "5100",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "13:37",
+        "viaMri": true
+      },
+      {
+        "trainId": "5542",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "13:42",
+        "viaMri": false
+      },
+      {
+        "trainId": "4048",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "13:44",
+        "viaMri": true
+      },
+      {
+        "trainId": "5102",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "13:51",
+        "viaMri": true
+      },
+      {
+        "trainId": "5544",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "14:16",
+        "viaMri": false
+      },
+      {
+        "trainId": "4052",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "14:21",
+        "viaMri": true
+      },
+      {
+        "trainId": "6036",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "14:27",
+        "viaMri": true
+      },
+      {
+        "trainId": "6038",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "14:42",
+        "viaMri": true
+      },
+      {
+        "trainId": "4056",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "14:48",
+        "viaMri": true
+      },
+      {
+        "trainId": "5112",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "15:04",
+        "viaMri": true
+      },
+      {
+        "trainId": "4058",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "15:08",
+        "viaMri": true
+      },
+      {
+        "trainId": "5114",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "15:18",
+        "viaMri": true
+      },
+      {
+        "trainId": "4060",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "15:43",
+        "viaMri": true
+      },
+      {
+        "trainId": "5120",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "15:54",
+        "viaMri": true
+      },
+      {
+        "trainId": "5122",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "15:59",
+        "viaMri": true
+      },
+      {
+        "trainId": "6048",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "16:29",
+        "viaMri": true
+      },
+      {
+        "trainId": "5118",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "16:43",
+        "viaMri": true
+      },
+      {
+        "trainId": "5126",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "16:43",
+        "viaMri": true
+      },
+      {
+        "trainId": "5128",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "16:49",
+        "viaMri": true
+      },
+      {
+        "trainId": "4070",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "17:28",
+        "viaMri": true
+      },
+      {
+        "trainId": "5136",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "17:37",
+        "viaMri": true
+      },
+      {
+        "trainId": "4072",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "17:40",
+        "viaMri": true
+      },
+      {
+        "trainId": "6054",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "17:57",
+        "viaMri": true
+      },
+      {
+        "trainId": "5140",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "18:02",
+        "viaMri": true
+      },
+      {
+        "trainId": "5142",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "18:07",
+        "viaMri": true
+      },
+      {
+        "trainId": "6056",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "18:13",
+        "viaMri": true
+      },
+      {
+        "trainId": "5560",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "18:18",
+        "viaMri": false
+      },
+      {
+        "trainId": "5146",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "18:28",
+        "viaMri": true
+      },
+      {
+        "trainId": "4078",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "18:37",
+        "viaMri": true
+      },
+      {
+        "trainId": "5148",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "18:41",
+        "viaMri": true
+      },
+      {
+        "trainId": "4080",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "19:05",
+        "viaMri": true
+      },
+      {
+        "trainId": "6060",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "19:05",
+        "viaMri": true
+      },
+      {
+        "trainId": "4082",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "19:19",
+        "viaMri": true
+      },
+      {
+        "trainId": "5564",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "19:26",
+        "viaMri": false
+      },
+      {
+        "trainId": "5152",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "19:31",
+        "viaMri": true
+      },
+      {
+        "trainId": "4086",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "19:43",
+        "viaMri": true
+      },
+      {
+        "trainId": "5156",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "19:43",
+        "viaMri": true
+      },
+      {
+        "trainId": "5566",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "19:53",
+        "viaMri": false
+      },
+      {
+        "trainId": "5158",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "19:59",
+        "viaMri": true
+      },
+      {
+        "trainId": "5160",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "20:12",
+        "viaMri": true
+      },
+      {
+        "trainId": "6066",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "20:27",
+        "viaMri": true
+      },
+      {
+        "trainId": "5586",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "20:32",
+        "viaMri": false
+      },
+      {
+        "trainId": "5570",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "20:39",
+        "viaMri": false
+      },
+      {
+        "trainId": "5166",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "20:45",
+        "viaMri": true
+      },
+      {
+        "trainId": "5572",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "20:53",
+        "viaMri": false
+      },
+      {
+        "trainId": "5168",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "20:59",
+        "viaMri": true
+      },
+      {
+        "trainId": "5574",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "21:07",
+        "viaMri": false
+      },
+      {
+        "trainId": "4094",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "21:08",
+        "viaMri": true
+      },
+      {
+        "trainId": "5576",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "21:20",
+        "viaMri": false
+      },
+      {
+        "trainId": "5154A",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "21:23",
+        "viaMri": true
+      },
+      {
+        "trainId": "5174",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "21:34",
+        "viaMri": true
+      },
+      {
+        "trainId": "4100",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "21:56",
+        "viaMri": true
+      },
+      {
+        "trainId": "5176",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "22:03",
+        "viaMri": true
+      },
+      {
+        "trainId": "5594",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "22:16",
+        "viaMri": false
+      },
+      {
+        "trainId": "5162",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "22:30",
+        "viaMri": true
+      },
+      {
+        "trainId": "5182",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "22:33",
+        "viaMri": true
+      },
+      {
+        "trainId": "6078",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "22:40",
+        "viaMri": true
+      },
+      {
+        "trainId": "5582",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "22:47",
+        "viaMri": false
+      },
+      {
+        "trainId": "5186",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "22:56",
+        "viaMri": true
+      }
+    ],
+    "THB": [
+      {
+        "trainId": "5198",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "00:01",
+        "viaMri": true
+      },
+      {
+        "trainId": "5018",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "05:17",
+        "viaMri": true
+      },
+      {
+        "trainId": "6002",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "06:11",
+        "viaMri": true
+      },
+      {
+        "trainId": "5032",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "06:32",
+        "viaMri": true
+      },
+      {
+        "trainId": "6004",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "06:36",
+        "viaMri": true
+      },
+      {
+        "trainId": "4010",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "06:38",
+        "viaMri": true
+      },
+      {
+        "trainId": "5034",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "06:47",
+        "viaMri": true
+      },
+      {
+        "trainId": "5038",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "07:17",
+        "viaMri": true
+      },
+      {
+        "trainId": "4014",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "07:37",
+        "viaMri": true
+      },
+      {
+        "trainId": "4016",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "07:49",
+        "viaMri": true
+      },
+      {
+        "trainId": "5048",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "08:01",
+        "viaMri": true
+      },
+      {
+        "trainId": "5046A",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "08:02",
+        "viaMri": true
+      },
+      {
+        "trainId": "5050",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "08:11",
+        "viaMri": true
+      },
+      {
+        "trainId": "4022",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "08:47",
+        "viaMri": true
+      },
+      {
+        "trainId": "4026",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "09:15",
+        "viaMri": true
+      },
+      {
+        "trainId": "5060",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "09:18",
+        "viaMri": true
+      },
+      {
+        "trainId": "6016",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "09:23",
+        "viaMri": true
+      },
+      {
+        "trainId": "5062",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "09:32",
+        "viaMri": true
+      },
+      {
+        "trainId": "4028",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "09:46",
+        "viaMri": true
+      },
+      {
+        "trainId": "5066",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "09:53",
+        "viaMri": true
+      },
+      {
+        "trainId": "6020",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "10:37",
+        "viaMri": true
+      },
+      {
+        "trainId": "5080",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "11:13",
+        "viaMri": true
+      },
+      {
+        "trainId": "5082",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "11:23",
+        "viaMri": true
+      },
+      {
+        "trainId": "5084",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "11:32",
+        "viaMri": true
+      },
+      {
+        "trainId": "6024",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "11:38",
+        "viaMri": true
+      },
+      {
+        "trainId": "5086",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "11:47",
+        "viaMri": true
+      },
+      {
+        "trainId": "5088",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "12:09",
+        "viaMri": true
+      },
+      {
+        "trainId": "5090",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "12:18",
+        "viaMri": true
+      },
+      {
+        "trainId": "6028",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "12:32",
+        "viaMri": true
+      },
+      {
+        "trainId": "5094",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "12:43",
+        "viaMri": true
+      },
+      {
+        "trainId": "4046",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "13:01",
+        "viaMri": true
+      },
+      {
+        "trainId": "5100",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "13:12",
+        "viaMri": true
+      },
+      {
+        "trainId": "4048",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "13:18",
+        "viaMri": true
+      },
+      {
+        "trainId": "5102",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "13:18",
+        "viaMri": true
+      },
+      {
+        "trainId": "4052",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "13:52",
+        "viaMri": true
+      },
+      {
+        "trainId": "6036",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "14:02",
+        "viaMri": true
+      },
+      {
+        "trainId": "6038",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "14:15",
+        "viaMri": true
+      },
+      {
+        "trainId": "4056",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "14:22",
+        "viaMri": true
+      },
+      {
+        "trainId": "5112",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "14:39",
+        "viaMri": true
+      },
+      {
+        "trainId": "4058",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "14:42",
+        "viaMri": true
+      },
+      {
+        "trainId": "5114",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "14:53",
+        "viaMri": true
+      },
+      {
+        "trainId": "4060",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "15:18",
+        "viaMri": true
+      },
+      {
+        "trainId": "5120",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "15:23",
+        "viaMri": true
+      },
+      {
+        "trainId": "5122",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "15:32",
+        "viaMri": true
+      },
+      {
+        "trainId": "6048",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "16:03",
+        "viaMri": true
+      },
+      {
+        "trainId": "5126",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "16:15",
+        "viaMri": true
+      },
+      {
+        "trainId": "5118",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "16:17",
+        "viaMri": true
+      },
+      {
+        "trainId": "5128",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "16:23",
+        "viaMri": true
+      },
+      {
+        "trainId": "4070",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "17:02",
+        "viaMri": true
+      },
+      {
+        "trainId": "5136",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "17:12",
+        "viaMri": true
+      },
+      {
+        "trainId": "4072",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "17:14",
+        "viaMri": true
+      },
+      {
+        "trainId": "6054",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "17:32",
+        "viaMri": true
+      },
+      {
+        "trainId": "5140",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "17:37",
+        "viaMri": true
+      },
+      {
+        "trainId": "5142",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "17:42",
+        "viaMri": true
+      },
+      {
+        "trainId": "6056",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "17:47",
+        "viaMri": true
+      },
+      {
+        "trainId": "5146",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "18:02",
+        "viaMri": true
+      },
+      {
+        "trainId": "4078",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "18:09",
+        "viaMri": true
+      },
+      {
+        "trainId": "5148",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "18:17",
+        "viaMri": true
+      },
+      {
+        "trainId": "6060",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "18:38",
+        "viaMri": true
+      },
+      {
+        "trainId": "4080",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "18:40",
+        "viaMri": true
+      },
+      {
+        "trainId": "4082",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "18:52",
+        "viaMri": true
+      },
+      {
+        "trainId": "5152",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "19:02",
+        "viaMri": true
+      },
+      {
+        "trainId": "4086",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "19:16",
+        "viaMri": true
+      },
+      {
+        "trainId": "5156",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "19:17",
+        "viaMri": true
+      },
+      {
+        "trainId": "5158",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "19:32",
+        "viaMri": true
+      },
+      {
+        "trainId": "5160",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "19:47",
+        "viaMri": true
+      },
+      {
+        "trainId": "6066",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "20:02",
+        "viaMri": true
+      },
+      {
+        "trainId": "5166",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "20:17",
+        "viaMri": true
+      },
+      {
+        "trainId": "4094",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "20:34",
+        "viaMri": true
+      },
+      {
+        "trainId": "5154A",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "20:52",
+        "viaMri": true
+      },
+      {
+        "trainId": "5174",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "21:09",
+        "viaMri": true
+      },
+      {
+        "trainId": "4100",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "21:31",
+        "viaMri": true
+      },
+      {
+        "trainId": "5176",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "21:34",
+        "viaMri": true
+      },
+      {
+        "trainId": "5162",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "22:06",
+        "viaMri": true
+      },
+      {
+        "trainId": "5182",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "22:07",
+        "viaMri": true
+      },
+      {
+        "trainId": "6078",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "22:15",
+        "viaMri": true
+      },
+      {
+        "trainId": "5186",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "22:32",
+        "viaMri": true
+      },
+      {
+        "trainId": "6080",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "22:52",
+        "viaMri": false
+      }
+    ],
+    "RU": [
+      {
+        "trainId": "1613",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "04:10",
+        "viaMri": false
+      },
+      {
+        "trainId": "1615",
+        "destId": "THB",
+        "route": "SERPONG-TANAHABANG",
+        "timeWib": "04:28",
+        "viaMri": false
+      },
+      {
+        "trainId": "1617",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "04:41",
+        "viaMri": false
+      },
+      {
+        "trainId": "1619",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "04:55",
+        "viaMri": false
+      },
+      {
+        "trainId": "1627",
+        "destId": "THB",
+        "route": "TIGARAKSA-TANAHABANG",
+        "timeWib": "05:04",
+        "viaMri": false
+      },
+      {
+        "trainId": "1621",
+        "destId": "THB",
+        "route": "SERPONG-TANAHABANG",
+        "timeWib": "05:06",
+        "viaMri": false
+      },
+      {
+        "trainId": "1623",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "05:16",
+        "viaMri": false
+      },
+      {
+        "trainId": "1631",
+        "destId": "THB",
+        "route": "SERPONG-TANAHABANG",
+        "timeWib": "05:24",
+        "viaMri": false
+      },
+      {
+        "trainId": "1625",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "05:26",
+        "viaMri": false
+      },
+      {
+        "trainId": "1629",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "05:47",
+        "viaMri": false
+      },
+      {
+        "trainId": "1639A",
+        "destId": "THB",
+        "route": "SERPONG-TANAHABANG",
+        "timeWib": "06:04",
+        "viaMri": false
+      },
+      {
+        "trainId": "1633",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "06:06",
+        "viaMri": false
+      },
+      {
+        "trainId": "1635",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "06:16",
+        "viaMri": false
+      },
+      {
+        "trainId": "1643A",
+        "destId": "THB",
+        "route": "TIGARAKSA-TANAHABANG",
+        "timeWib": "06:24",
+        "viaMri": false
+      },
+      {
+        "trainId": "1637",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "06:26",
+        "viaMri": false
+      },
+      {
+        "trainId": "1645A",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "06:34",
+        "viaMri": false
+      },
+      {
+        "trainId": "1647",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "06:44",
+        "viaMri": false
+      },
+      {
+        "trainId": "1641",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "06:46",
+        "viaMri": false
+      },
+      {
+        "trainId": "1643",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "06:57",
+        "viaMri": false
+      },
+      {
+        "trainId": "1645",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "07:06",
+        "viaMri": false
+      },
+      {
+        "trainId": "1655",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "07:24",
+        "viaMri": false
+      },
+      {
+        "trainId": "1649",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "07:27",
+        "viaMri": false
+      },
+      {
+        "trainId": "1651",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "07:39",
+        "viaMri": false
+      },
+      {
+        "trainId": "1653",
+        "destId": "THB",
+        "route": "SERPONG-TANAHABANG",
+        "timeWib": "07:47",
+        "viaMri": false
+      },
+      {
+        "trainId": "1663",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "08:04",
+        "viaMri": false
+      },
+      {
+        "trainId": "1657",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "08:07",
+        "viaMri": false
+      },
+      {
+        "trainId": "1659",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "08:19",
+        "viaMri": false
+      },
+      {
+        "trainId": "1661",
+        "destId": "THB",
+        "route": "TIGARAKSA-TANAHABANG",
+        "timeWib": "08:27",
+        "viaMri": false
+      },
+      {
+        "trainId": "1665",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "08:47",
+        "viaMri": false
+      },
+      {
+        "trainId": "1667",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "08:59",
+        "viaMri": false
+      },
+      {
+        "trainId": "1669",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "09:07",
+        "viaMri": false
+      },
+      {
+        "trainId": "1671",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "09:19",
+        "viaMri": false
+      },
+      {
+        "trainId": "1679A",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "09:21",
+        "viaMri": false
+      },
+      {
+        "trainId": "1673",
+        "destId": "THB",
+        "route": "SERPONG-TANAHABANG",
+        "timeWib": "09:27",
+        "viaMri": false
+      },
+      {
+        "trainId": "1681A",
+        "destId": "THB",
+        "route": "TIGARAKSA-TANAHABANG",
+        "timeWib": "09:31",
+        "viaMri": false
+      },
+      {
+        "trainId": "1675",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "09:39",
+        "viaMri": false
+      },
+      {
+        "trainId": "1677",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "09:47",
+        "viaMri": false
+      },
+      {
+        "trainId": "1687",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "10:04",
+        "viaMri": false
+      },
+      {
+        "trainId": "1681",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "10:07",
+        "viaMri": false
+      },
+      {
+        "trainId": "1683",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "10:19",
+        "viaMri": false
+      },
+      {
+        "trainId": "1685",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "10:27",
+        "viaMri": false
+      },
+      {
+        "trainId": "1689",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "10:47",
+        "viaMri": false
+      },
+      {
+        "trainId": "1691",
+        "destId": "THB",
+        "route": "SERPONG-TANAHABANG",
+        "timeWib": "10:59",
+        "viaMri": false
+      },
+      {
+        "trainId": "1693",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "11:07",
+        "viaMri": false
+      },
+      {
+        "trainId": "1703A",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "11:14",
+        "viaMri": false
+      },
+      {
+        "trainId": "1695",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "11:19",
+        "viaMri": false
+      },
+      {
+        "trainId": "1699",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "11:39",
+        "viaMri": false
+      },
+      {
+        "trainId": "1701",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "11:47",
+        "viaMri": false
+      },
+      {
+        "trainId": "1703",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "12:06",
+        "viaMri": false
+      },
+      {
+        "trainId": "1705",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "12:19",
+        "viaMri": false
+      },
+      {
+        "trainId": "1707",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "12:27",
+        "viaMri": false
+      },
+      {
+        "trainId": "1719A",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "12:44",
+        "viaMri": false
+      },
+      {
+        "trainId": "1711",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "12:47",
+        "viaMri": false
+      },
+      {
+        "trainId": "1713",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "12:59",
+        "viaMri": false
+      },
+      {
+        "trainId": "1715",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "13:07",
+        "viaMri": false
+      },
+      {
+        "trainId": "1717",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "13:29",
+        "viaMri": false
+      },
+      {
+        "trainId": "1727A",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "13:34",
+        "viaMri": false
+      },
+      {
+        "trainId": "1719",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "13:37",
+        "viaMri": false
+      },
+      {
+        "trainId": "1721",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "13:49",
+        "viaMri": false
+      },
+      {
+        "trainId": "1723",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "13:57",
+        "viaMri": false
+      },
+      {
+        "trainId": "1725",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "14:17",
+        "viaMri": false
+      },
+      {
+        "trainId": "1729",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "14:36",
+        "viaMri": false
+      },
+      {
+        "trainId": "1731",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "14:49",
+        "viaMri": false
+      },
+      {
+        "trainId": "1733",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "15:03",
+        "viaMri": false
+      },
+      {
+        "trainId": "1737",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "15:16",
+        "viaMri": false
+      },
+      {
+        "trainId": "1739",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "15:29",
+        "viaMri": false
+      },
+      {
+        "trainId": "1751A",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "15:34",
+        "viaMri": false
+      },
+      {
+        "trainId": "1741",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "15:37",
+        "viaMri": false
+      },
+      {
+        "trainId": "1743",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "15:49",
+        "viaMri": false
+      },
+      {
+        "trainId": "1745",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "15:57",
+        "viaMri": false
+      },
+      {
+        "trainId": "1747",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "16:09",
+        "viaMri": false
+      },
+      {
+        "trainId": "1749",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "16:17",
+        "viaMri": false
+      },
+      {
+        "trainId": "1751",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "16:29",
+        "viaMri": false
+      },
+      {
+        "trainId": "1753",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "16:37",
+        "viaMri": false
+      },
+      {
+        "trainId": "1755",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "16:49",
+        "viaMri": false
+      },
+      {
+        "trainId": "1757",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "16:57",
+        "viaMri": false
+      },
+      {
+        "trainId": "1759",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "17:09",
+        "viaMri": false
+      },
+      {
+        "trainId": "1761",
+        "destId": "THB",
+        "route": "SERPONG-TANAHABANG",
+        "timeWib": "17:17",
+        "viaMri": false
+      },
+      {
+        "trainId": "1763",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "17:29",
+        "viaMri": false
+      },
+      {
+        "trainId": "1765",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "17:37",
+        "viaMri": false
+      },
+      {
+        "trainId": "1767",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "17:49",
+        "viaMri": false
+      },
+      {
+        "trainId": "1769",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "18:03",
+        "viaMri": false
+      },
+      {
+        "trainId": "1771",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "18:17",
+        "viaMri": false
+      },
+      {
+        "trainId": "1773",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "18:29",
+        "viaMri": false
+      },
+      {
+        "trainId": "1775",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "18:37",
+        "viaMri": false
+      },
+      {
+        "trainId": "1777",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "18:49",
+        "viaMri": false
+      },
+      {
+        "trainId": "1779",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "18:57",
+        "viaMri": false
+      },
+      {
+        "trainId": "1781",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "19:09",
+        "viaMri": false
+      },
+      {
+        "trainId": "1783",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "19:17",
+        "viaMri": false
+      },
+      {
+        "trainId": "1785",
+        "destId": "THB",
+        "route": "SERPONG-TANAHABANG",
+        "timeWib": "19:29",
+        "viaMri": false
+      },
+      {
+        "trainId": "1787",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "19:37",
+        "viaMri": false
+      },
+      {
+        "trainId": "1789",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "19:48",
+        "viaMri": false
+      },
+      {
+        "trainId": "1791",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "19:57",
+        "viaMri": false
+      },
+      {
+        "trainId": "1793",
+        "destId": "THB",
+        "route": "TIGARAKSA-TANAHABANG",
+        "timeWib": "20:19",
+        "viaMri": false
+      },
+      {
+        "trainId": "1795",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "20:27",
+        "viaMri": false
+      },
+      {
+        "trainId": "1797",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "20:39",
+        "viaMri": false
+      },
+      {
+        "trainId": "1799",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "20:47",
+        "viaMri": false
+      },
+      {
+        "trainId": "1811",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "20:50",
+        "viaMri": false
+      },
+      {
+        "trainId": "1801",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "21:07",
+        "viaMri": false
+      },
+      {
+        "trainId": "1803",
+        "destId": "THB",
+        "route": "TIGARAKSA-TANAHABANG",
+        "timeWib": "21:19",
+        "viaMri": false
+      },
+      {
+        "trainId": "1805",
+        "destId": "THB",
+        "route": "SERPONG-TANAHABANG",
+        "timeWib": "21:27",
+        "viaMri": false
+      },
+      {
+        "trainId": "1817",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "21:34",
+        "viaMri": false
+      },
+      {
+        "trainId": "1819",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "21:49",
+        "viaMri": false
+      },
+      {
+        "trainId": "1809",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "21:50",
+        "viaMri": false
+      },
+      {
+        "trainId": "1821",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "22:05",
+        "viaMri": false
+      },
+      {
+        "trainId": "1813",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "22:08",
+        "viaMri": false
+      },
+      {
+        "trainId": "1815",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "22:29",
+        "viaMri": false
+      },
+      {
+        "trainId": "1825",
+        "destId": "THB",
+        "route": "RANGKASBITUNG-TANAHABANG",
+        "timeWib": "22:33",
+        "viaMri": false
+      },
+      {
+        "trainId": "1829",
+        "destId": "THB",
+        "route": "PARUNGPANJANG-TANAHABANG",
+        "timeWib": "23:00",
+        "viaMri": false
+      }
+    ]
+  }
+}

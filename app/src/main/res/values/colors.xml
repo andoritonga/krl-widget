@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_border">#E2E8F0</color>
+    <color name="row_bg">#F4F7FB</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="text_muted">#64748B</color>
+    <color name="brand_primary">#0077CC</color>
+    <color name="brand_on_primary">#FFFFFF</color>
+    <color name="chip_inactive_bg">#EEF2F6</color>
+    <color name="chip_inactive_text">#334155</color>
+    <color name="badge_berangkat_bg">#E0F2FE</color>
+    <color name="badge_berangkat_text">#0369A1</color>
+    <color name="badge_pulang_bg">#FEF3C7</color>
+    <color name="badge_pulang_text">#B45309</color>
+    <color name="countdown_soon_bg">#DCFCE7</color>
+    <color name="countdown_soon_text">#15803D</color>
+    <color name="countdown_normal_bg">#E2E8F0</color>
+    <color name="countdown_normal_text">#334155</color>
+    <color name="app_bg">#F8FAFC</color>
+</resources>

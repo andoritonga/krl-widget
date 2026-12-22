@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Jadwal KRL</string>
+    <string name="widget_name">Jadwal KRL Berangkat &amp; Pulang</string>
+    <string name="widget_description">Otomatis tampilkan KRL Telagamurni (01:00-11:59) dan KRL Pulang Klender Baru / Tn. Abang / Rawa Buntu (12:00-00:59).</string>
+</resources>
