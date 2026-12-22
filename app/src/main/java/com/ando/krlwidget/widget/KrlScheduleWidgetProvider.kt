@@ -7,6 +7,9 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -15,12 +18,13 @@ import com.ando.krlwidget.data.CommuteMode
 import com.ando.krlwidget.data.CommuteRoute
 import com.ando.krlwidget.data.CommuteTimeResolver
 import com.ando.krlwidget.data.ScheduleRepository
+import com.ando.krlwidget.data.UpcomingTrain
+import com.ando.krlwidget.data.UrgencyLevel
 import com.ando.krlwidget.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
 
 class KrlScheduleWidgetProvider : AppWidgetProvider() {
 
@@ -31,6 +35,16 @@ class KrlScheduleWidgetProvider : AppWidgetProvider() {
     ) {
         updateWidgets(context, appWidgetManager, appWidgetIds)
         scheduleNextTick(context)
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        updateWidgets(context, appWidgetManager, intArrayOf(appWidgetId))
     }
 
     override fun onEnabled(context: Context) {
@@ -50,6 +64,15 @@ class KrlScheduleWidgetProvider : AppWidgetProvider() {
                 val code = intent.getStringExtra(EXTRA_STATION_CODE) ?: return
                 val repo = ScheduleRepository(context)
                 repo.setSelectedPulangRoute(CommuteRoute.fromStationCode(code))
+                refreshAllWidgets(context)
+            }
+            ACTION_CYCLE_STATION -> {
+                val repo = ScheduleRepository(context)
+                if (repo.getActiveMode() == CommuteMode.PULANG) {
+                    repo.cycleSelectedPulangRoute()
+                } else {
+                    repo.toggleModeOverride()
+                }
                 refreshAllWidgets(context)
             }
             ACTION_TOGGLE_MODE -> {
@@ -79,36 +102,21 @@ class KrlScheduleWidgetProvider : AppWidgetProvider() {
 
     companion object {
         const val ACTION_SELECT_STATION = "com.ando.krlwidget.ACTION_SELECT_STATION"
+        const val ACTION_CYCLE_STATION = "com.ando.krlwidget.ACTION_CYCLE_STATION"
         const val ACTION_REFRESH = "com.ando.krlwidget.ACTION_REFRESH"
         const val ACTION_TOGGLE_MODE = "com.ando.krlwidget.ACTION_TOGGLE_MODE"
         const val ACTION_AUTO_TICK = "com.ando.krlwidget.ACTION_AUTO_TICK"
         const val EXTRA_STATION_CODE = "extra_station_code"
 
-        private const val REQUEST_CODE_OPEN_APP = 100
-        private const val REQUEST_CODE_REFRESH = 101
-        private const val REQUEST_CODE_TOGGLE_MODE = 102
-        private const val REQUEST_CODE_TICK = 103
-        private const val REQUEST_CODE_CHIP_KLDB = 201
-        private const val REQUEST_CODE_CHIP_THB = 202
-        private const val REQUEST_CODE_CHIP_RU = 203
-
-        private val TIME_FMT = DateTimeFormatter.ofPattern("HH:mm")
-
-        private data class RowIds(
-            val container: Int,
-            val time: Int,
-            val dest: Int,
-            val ka: Int,
-            val countdown: Int
-        )
-
-        private val ROW_IDS = listOf(
-            RowIds(R.id.row_0, R.id.row_0_time, R.id.row_0_dest, R.id.row_0_ka, R.id.row_0_countdown),
-            RowIds(R.id.row_1, R.id.row_1_time, R.id.row_1_dest, R.id.row_1_ka, R.id.row_1_countdown),
-            RowIds(R.id.row_2, R.id.row_2_time, R.id.row_2_dest, R.id.row_2_ka, R.id.row_2_countdown),
-            RowIds(R.id.row_3, R.id.row_3_time, R.id.row_3_dest, R.id.row_3_ka, R.id.row_3_countdown),
-            RowIds(R.id.row_4, R.id.row_4_time, R.id.row_4_dest, R.id.row_4_ka, R.id.row_4_countdown)
-        )
+        private const val REQ_OPEN_APP = 100
+        private const val REQ_REFRESH = 101
+        private const val REQ_TOGGLE_MODE = 102
+        private const val REQ_TICK = 103
+        private const val REQ_CYCLE_STATION = 104
+        private const val REQ_CHIP_KLDB = 201
+        private const val REQ_CHIP_THB = 202
+        private const val REQ_CHIP_RU = 203
+        private const val REQ_CHIP_SUD = 204
 
         fun refreshAllWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
@@ -129,110 +137,199 @@ class KrlScheduleWidgetProvider : AppWidgetProvider() {
             val activeMode = repo.getActiveMode(now)
             val activeRoute = repo.getActiveRoute(now)
             val isManual = repo.isManualModeOverride(now)
-            val upcoming = repo.getUpcomingTrains(activeRoute, now, ROW_IDS.size)
+            val upcoming = repo.getUpcomingTrains(activeRoute, now, limit = 3)
+            val sudEnabled = repo.isSudirmanEnabled()
 
             for (appWidgetId in appWidgetIds) {
-                val views = RemoteViews(context.packageName, R.layout.widget_krl_schedule)
+                val view2x1 = build2x1View(context, activeMode, activeRoute, upcoming)
+                val view2x2 = build2x2View(context, activeMode, activeRoute, upcoming)
+                val view4x2 = build4x2View(context, activeMode, activeRoute, isManual, sudEnabled, upcoming)
 
-                // Header badge & station title
-                if (activeMode == CommuteMode.BERANGKAT) {
-                    views.setTextViewText(R.id.tv_mode_badge, if (isManual) "BERANGKAT*" else "BERANGKAT")
-                    views.setInt(R.id.tv_mode_badge, "setBackgroundResource", R.drawable.badge_berangkat_bg)
-                    views.setTextColor(
-                        R.id.tv_mode_badge,
-                        ContextCompat.getColor(context, R.color.badge_berangkat_text)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val sizeMap = mapOf(
+                        SizeF(110f, 40f) to view2x1,
+                        SizeF(110f, 110f) to view2x2,
+                        SizeF(230f, 110f) to view4x2
                     )
-                    views.setViewVisibility(R.id.station_tabs_container, View.GONE)
+                    appWidgetManager.updateAppWidget(appWidgetId, RemoteViews(sizeMap))
                 } else {
-                    views.setTextViewText(R.id.tv_mode_badge, if (isManual) "PULANG*" else "PULANG")
-                    views.setInt(R.id.tv_mode_badge, "setBackgroundResource", R.drawable.badge_pulang_bg)
-                    views.setTextColor(
-                        R.id.tv_mode_badge,
-                        ContextCompat.getColor(context, R.color.badge_pulang_text)
-                    )
-                    views.setViewVisibility(R.id.station_tabs_container, View.VISIBLE)
-                    bindStationChips(context, views, activeRoute)
-                }
-
-                views.setTextViewText(R.id.tv_station_title, activeRoute.stationName)
-                views.setTextViewText(R.id.tv_route_subtitle, "→ ${activeRoute.destinationLabel}")
-
-                // Header click opens companion app
-                val openAppIntent = Intent(context, MainActivity::class.java)
-                val openAppPi = PendingIntent.getActivity(
-                    context,
-                    REQUEST_CODE_OPEN_APP,
-                    openAppIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-                views.setOnClickPendingIntent(R.id.widget_header, openAppPi)
-
-                // Refresh button
-                views.setOnClickPendingIntent(
-                    R.id.btn_refresh,
-                    broadcastPendingIntent(context, ACTION_REFRESH, REQUEST_CODE_REFRESH)
-                )
-
-                // Train rows
-                val soonTextColor = ContextCompat.getColor(context, R.color.countdown_soon_text)
-                val normalTextColor = ContextCompat.getColor(context, R.color.countdown_normal_text)
-
-                ROW_IDS.forEachIndexed { index, ids ->
-                    val train = upcoming.getOrNull(index)
-                    if (train == null) {
-                        views.setViewVisibility(ids.container, View.GONE)
-                    } else {
-                        views.setViewVisibility(ids.container, View.VISIBLE)
-                        views.setTextViewText(ids.time, train.schedule.timeWib)
-                        views.setTextViewText(ids.dest, train.destinationDisplay())
-                        views.setTextViewText(ids.ka, "KA ${train.schedule.trainId}")
-                        views.setTextViewText(ids.countdown, train.countdownDisplay())
-
-                        val isSoon = !train.isTomorrow && train.minutesUntil <= 10
-                        views.setInt(
-                            ids.countdown,
-                            "setBackgroundResource",
-                            if (isSoon) R.drawable.countdown_soon_bg else R.drawable.countdown_normal_bg
-                        )
-                        views.setTextColor(
-                            ids.countdown,
-                            if (isSoon) soonTextColor else normalTextColor
-                        )
+                    val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+                    val minW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
+                    val minH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+                    val chosen = when {
+                        minH < 90 -> view2x1
+                        minW < 210 -> view2x2
+                        else -> view4x2
                     }
+                    appWidgetManager.updateAppWidget(appWidgetId, chosen)
                 }
-
-                // Footer status & quick mode toggle
-                views.setTextViewText(
-                    R.id.tv_footer_status,
-                    "${repo.getLastSyncSummary()} • ${now.format(TIME_FMT)} WIB"
-                )
-                val toggleLabel = when {
-                    isManual -> "Auto Jam"
-                    activeMode == CommuteMode.BERANGKAT -> "Lihat Pulang"
-                    else -> "Lihat Berangkat"
-                }
-                views.setTextViewText(R.id.btn_toggle_mode, toggleLabel)
-                views.setOnClickPendingIntent(
-                    R.id.btn_toggle_mode,
-                    broadcastPendingIntent(context, ACTION_TOGGLE_MODE, REQUEST_CODE_TOGGLE_MODE)
-                )
-
-                appWidgetManager.updateAppWidget(appWidgetId, views)
             }
         }
 
-        private fun bindStationChips(
+        private fun build2x1View(
+            context: Context,
+            activeMode: CommuteMode,
+            route: CommuteRoute,
+            upcoming: List<UpcomingTrain>
+        ): RemoteViews {
+            val views = RemoteViews(context.packageName, R.layout.widget_krl_2x1)
+            val next = upcoming.firstOrNull()
+
+            val badgeLabel = if (activeMode == CommuteMode.PULANG) {
+                "${route.shortCodeLabel} ⇄"
+            } else {
+                route.shortCodeLabel
+            }
+            views.setTextViewText(R.id.w21_station_badge, badgeLabel)
+            views.setOnClickPendingIntent(
+                R.id.w21_station_badge,
+                broadcastPendingIntent(context, ACTION_CYCLE_STATION, REQ_CYCLE_STATION)
+            )
+            views.setOnClickPendingIntent(R.id.widget_2x1_root, openAppPendingIntent(context))
+
+            if (next != null) {
+                views.setTextViewText(R.id.w21_time, next.schedule.timeWib)
+                views.setTextViewText(R.id.w21_dest, "→ ${next.shortDestinationDisplay()}")
+                views.setTextViewText(R.id.w21_countdown, next.countdownDisplay())
+                applyUrgencyStyle(context, views, R.id.w21_countdown, next.urgency())
+            } else {
+                views.setTextViewText(R.id.w21_time, "--:--")
+                views.setTextViewText(R.id.w21_dest, "Tidak ada jadwal")
+                views.setTextViewText(R.id.w21_countdown, "-")
+            }
+            return views
+        }
+
+        private fun build2x2View(
+            context: Context,
+            activeMode: CommuteMode,
+            route: CommuteRoute,
+            upcoming: List<UpcomingTrain>
+        ): RemoteViews {
+            val views = RemoteViews(context.packageName, R.layout.widget_krl_2x2)
+            val next = upcoming.firstOrNull()
+            val second = upcoming.getOrNull(1)
+
+            val pillText = if (activeMode == CommuteMode.PULANG) {
+                "${route.chipLabel} ⇄"
+            } else {
+                route.chipLabel
+            }
+            views.setTextViewText(R.id.w22_station_pill, pillText)
+            views.setOnClickPendingIntent(
+                R.id.w22_station_pill,
+                broadcastPendingIntent(context, ACTION_CYCLE_STATION, REQ_CYCLE_STATION)
+            )
+            views.setOnClickPendingIntent(
+                R.id.w22_refresh,
+                broadcastPendingIntent(context, ACTION_REFRESH, REQ_REFRESH)
+            )
+            views.setOnClickPendingIntent(R.id.w22_hero_body, openAppPendingIntent(context))
+
+            if (next != null) {
+                views.setTextViewText(R.id.w22_time, next.schedule.timeWib)
+                views.setTextViewText(R.id.w22_dest, "→ ${next.destinationDisplay()}")
+                views.setTextViewText(R.id.w22_countdown, next.countdownVerboseDisplay())
+                applyUrgencyStyle(context, views, R.id.w22_countdown, next.urgency())
+            } else {
+                views.setTextViewText(R.id.w22_time, "--:--")
+                views.setTextViewText(R.id.w22_dest, "Tidak ada jadwal")
+                views.setTextViewText(R.id.w22_countdown, "-")
+            }
+
+            val hint = if (second != null) "Lanjut: ${second.schedule.timeWib}" else ""
+            views.setTextViewText(R.id.w22_next_hint, hint)
+            return views
+        }
+
+        private fun build4x2View(
+            context: Context,
+            activeMode: CommuteMode,
+            route: CommuteRoute,
+            isManual: Boolean,
+            sudEnabled: Boolean,
+            upcoming: List<UpcomingTrain>
+        ): RemoteViews {
+            val views = RemoteViews(context.packageName, R.layout.widget_krl_4x2)
+            val next = upcoming.firstOrNull()
+
+            if (activeMode == CommuteMode.BERANGKAT) {
+                views.setTextViewText(R.id.w42_mode_badge, if (isManual) "BERANGKAT*" else "BERANGKAT")
+                views.setInt(R.id.w42_mode_badge, "setBackgroundResource", R.drawable.badge_berangkat_bg)
+                views.setTextColor(
+                    R.id.w42_mode_badge,
+                    ContextCompat.getColor(context, R.color.badge_berangkat_text)
+                )
+                views.setViewVisibility(R.id.w42_station_tabs, View.GONE)
+            } else {
+                views.setTextViewText(R.id.w42_mode_badge, if (isManual) "PULANG*" else "PULANG")
+                views.setInt(R.id.w42_mode_badge, "setBackgroundResource", R.drawable.badge_pulang_bg)
+                views.setTextColor(
+                    R.id.w42_mode_badge,
+                    ContextCompat.getColor(context, R.color.badge_pulang_text)
+                )
+                views.setViewVisibility(R.id.w42_station_tabs, View.VISIBLE)
+                bind4x2StationChips(context, views, route, sudEnabled)
+            }
+
+            views.setTextViewText(R.id.w42_station_name, route.stationName)
+
+            val toggleLabel = when {
+                isManual -> "Auto"
+                activeMode == CommuteMode.BERANGKAT -> "Pulang"
+                else -> "Berangkat"
+            }
+            views.setTextViewText(R.id.w42_toggle_mode, toggleLabel)
+            views.setOnClickPendingIntent(
+                R.id.w42_toggle_mode,
+                broadcastPendingIntent(context, ACTION_TOGGLE_MODE, REQ_TOGGLE_MODE)
+            )
+            views.setOnClickPendingIntent(
+                R.id.w42_refresh,
+                broadcastPendingIntent(context, ACTION_REFRESH, REQ_REFRESH)
+            )
+            views.setOnClickPendingIntent(R.id.w42_hero_body, openAppPendingIntent(context))
+
+            if (next != null) {
+                views.setTextViewText(R.id.w42_time, next.schedule.timeWib)
+                views.setTextViewText(
+                    R.id.w42_dest_ka,
+                    "→ ${next.destinationDisplay()}  •  KA ${next.schedule.trainId}"
+                )
+                views.setTextViewText(R.id.w42_countdown, next.countdownVerboseDisplay())
+                applyUrgencyStyle(context, views, R.id.w42_countdown, next.urgency())
+            } else {
+                views.setTextViewText(R.id.w42_time, "--:--")
+                views.setTextViewText(R.id.w42_dest_ka, "Tidak ada jadwal")
+                views.setTextViewText(R.id.w42_countdown, "-")
+            }
+
+            val backupTimes = upcoming.drop(1).map { it.schedule.timeWib }
+            val nextHint = if (backupTimes.isNotEmpty()) {
+                "Lanjut: ${backupTimes.joinToString(" • ")}"
+            } else {
+                ""
+            }
+            views.setTextViewText(R.id.w42_next_hint, nextHint)
+            return views
+        }
+
+        private fun bind4x2StationChips(
             context: Context,
             views: RemoteViews,
-            selected: CommuteRoute
+            selected: CommuteRoute,
+            sudEnabled: Boolean
         ) {
-            val activeText = ContextCompat.getColor(context, R.color.brand_on_primary)
-            val inactiveText = ContextCompat.getColor(context, R.color.chip_inactive_text)
+            val activeText = ContextCompat.getColor(context, R.color.widget_on_accent)
+            val inactiveText = ContextCompat.getColor(context, R.color.widget_text_secondary)
+
+            views.setViewVisibility(R.id.w42_chip_sud, if (sudEnabled) View.VISIBLE else View.GONE)
 
             val chips = listOf(
-                Triple(R.id.chip_kldb, CommuteRoute.KLDB_PULANG, REQUEST_CODE_CHIP_KLDB),
-                Triple(R.id.chip_thb, CommuteRoute.THB_PULANG, REQUEST_CODE_CHIP_THB),
-                Triple(R.id.chip_ru, CommuteRoute.RU_PULANG, REQUEST_CODE_CHIP_RU)
+                Triple(R.id.w42_chip_kldb, CommuteRoute.KLDB_PULANG, REQ_CHIP_KLDB),
+                Triple(R.id.w42_chip_thb, CommuteRoute.THB_PULANG, REQ_CHIP_THB),
+                Triple(R.id.w42_chip_ru, CommuteRoute.RU_PULANG, REQ_CHIP_RU),
+                Triple(R.id.w42_chip_sud, CommuteRoute.SUD_PULANG, REQ_CHIP_SUD)
             )
 
             for ((viewId, route, reqCode) in chips) {
@@ -240,7 +337,7 @@ class KrlScheduleWidgetProvider : AppWidgetProvider() {
                 views.setInt(
                     viewId,
                     "setBackgroundResource",
-                    if (isSelected) R.drawable.chip_active_bg else R.drawable.chip_inactive_bg
+                    if (isSelected) R.drawable.widget_chip_active_bg else R.drawable.widget_chip_inactive_bg
                 )
                 views.setTextColor(viewId, if (isSelected) activeText else inactiveText)
 
@@ -256,6 +353,32 @@ class KrlScheduleWidgetProvider : AppWidgetProvider() {
                 )
                 views.setOnClickPendingIntent(viewId, pi)
             }
+        }
+
+        private fun applyUrgencyStyle(
+            context: Context,
+            views: RemoteViews,
+            viewId: Int,
+            urgency: UrgencyLevel
+        ) {
+            val (bgRes, textColorRes) = when (urgency) {
+                UrgencyLevel.CRITICAL -> R.drawable.urgency_critical_bg to R.color.urgency_critical_text
+                UrgencyLevel.HURRY -> R.drawable.urgency_hurry_bg to R.color.urgency_hurry_text
+                UrgencyLevel.SAFE -> R.drawable.urgency_safe_bg to R.color.urgency_safe_text
+                UrgencyLevel.TOMORROW -> R.drawable.urgency_tomorrow_bg to R.color.urgency_tomorrow_text
+            }
+            views.setInt(viewId, "setBackgroundResource", bgRes)
+            views.setTextColor(viewId, ContextCompat.getColor(context, textColorRes))
+        }
+
+        private fun openAppPendingIntent(context: Context): PendingIntent {
+            val intent = Intent(context, MainActivity::class.java)
+            return PendingIntent.getActivity(
+                context,
+                REQ_OPEN_APP,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
         }
 
         private fun broadcastPendingIntent(
@@ -281,33 +404,40 @@ class KrlScheduleWidgetProvider : AppWidgetProvider() {
             )
             if (ids.isEmpty()) return
 
+            val repo = ScheduleRepository(context)
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val now = CommuteTimeResolver.nowWib()
 
-            // Refresh every 2 minutes while awake, or right at 01:00 / 12:00 WIB boundary
-            val twoMinLater = now.plusMinutes(2).withSecond(5).withNano(0)
-            val nextBoundary = nextModeBoundary(now)
-            val triggerTime = if (nextBoundary.isBefore(twoMinLater)) nextBoundary else twoMinLater
+            // Refresh every 1 minute while awake so the single-train countdown stays sharp
+            val oneMinLater = now.plusMinutes(1).withSecond(2).withNano(0)
+            val nextBoundary = nextModeBoundary(
+                now,
+                repo.getBerangkatStartHour(),
+                repo.getPulangStartHour()
+            )
+            val triggerTime = if (nextBoundary.isBefore(oneMinLater)) nextBoundary else oneMinLater
 
-            val pi = broadcastPendingIntent(context, ACTION_AUTO_TICK, REQUEST_CODE_TICK)
-            // RTC (non-wakeup) keeps battery usage near 0% while screen is off
+            val pi = broadcastPendingIntent(context, ACTION_AUTO_TICK, REQ_TICK)
+            // RTC (non-wakeup): does not wake a sleeping phone, zero battery drain
             alarmManager.set(AlarmManager.RTC, triggerTime.toInstant().toEpochMilli(), pi)
         }
 
         private fun cancelNextTick(context: Context) {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            val pi = broadcastPendingIntent(context, ACTION_AUTO_TICK, REQUEST_CODE_TICK)
+            val pi = broadcastPendingIntent(context, ACTION_AUTO_TICK, REQ_TICK)
             alarmManager.cancel(pi)
         }
 
-        private fun nextModeBoundary(now: ZonedDateTime): ZonedDateTime {
-            val today01 = now.withHour(1).withMinute(0).withSecond(5).withNano(0)
-            val today12 = now.withHour(12).withMinute(0).withSecond(5).withNano(0)
-            return when {
-                now.isBefore(today01) -> today01
-                now.isBefore(today12) -> today12
-                else -> today01.plusDays(1)
-            }
+        private fun nextModeBoundary(
+            now: ZonedDateTime,
+            berangkatStart: Int,
+            pulangStart: Int
+        ): ZonedDateTime {
+            val bToday = now.withHour(berangkatStart).withMinute(0).withSecond(2).withNano(0)
+            val pToday = now.withHour(pulangStart).withMinute(0).withSecond(2).withNano(0)
+            val candidates = listOf(bToday, pToday, bToday.plusDays(1), pToday.plusDays(1))
+                .filter { it.isAfter(now) }
+            return candidates.minOrNull() ?: now.plusHours(1)
         }
     }
 }

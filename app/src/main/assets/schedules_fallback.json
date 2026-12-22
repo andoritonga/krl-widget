@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T09:40:25.057Z",
+  "generatedAt": "2026-12-22T09:57:48.611Z",
   "source": "comuline.com",
   "stations": {
     "TLM": [
@@ -8,6 +8,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "04:16",
+        "arrivesWib": "05:29",
         "viaMri": true
       },
       {
@@ -15,6 +16,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "04:16",
+        "arrivesWib": "05:34",
         "viaMri": true
       },
       {
@@ -22,6 +24,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "04:32",
+        "arrivesWib": "05:53",
         "viaMri": true
       },
       {
@@ -29,6 +32,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "04:38",
+        "arrivesWib": "05:50",
         "viaMri": true
       },
       {
@@ -36,6 +40,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "04:48",
+        "arrivesWib": "06:07",
         "viaMri": true
       },
       {
@@ -43,6 +48,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "04:48",
+        "arrivesWib": "06:12",
         "viaMri": true
       },
       {
@@ -50,6 +56,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "04:55",
+        "arrivesWib": "06:13",
         "viaMri": true
       },
       {
@@ -57,6 +64,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "05:15",
+        "arrivesWib": "06:28",
         "viaMri": true
       },
       {
@@ -64,6 +72,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "05:23",
+        "arrivesWib": "06:42",
         "viaMri": true
       },
       {
@@ -71,6 +80,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "05:37",
+        "arrivesWib": "07:07",
         "viaMri": true
       },
       {
@@ -78,6 +88,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "05:52",
+        "arrivesWib": "07:02",
         "viaMri": true
       },
       {
@@ -85,6 +96,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "05:58",
+        "arrivesWib": "07:13",
         "viaMri": true
       },
       {
@@ -92,6 +104,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "06:23",
+        "arrivesWib": "07:34",
         "viaMri": true
       },
       {
@@ -99,6 +112,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "06:29",
+        "arrivesWib": "07:49",
         "viaMri": true
       },
       {
@@ -106,6 +120,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "06:42",
+        "arrivesWib": "07:58",
         "viaMri": true
       },
       {
@@ -113,6 +128,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "06:49",
+        "arrivesWib": "08:12",
         "viaMri": true
       },
       {
@@ -120,6 +136,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "06:50",
+        "arrivesWib": "08:09",
         "viaMri": true
       },
       {
@@ -127,6 +144,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "07:10",
+        "arrivesWib": "08:20",
         "viaMri": true
       },
       {
@@ -134,6 +152,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "07:26",
+        "arrivesWib": "08:46",
         "viaMri": true
       },
       {
@@ -141,6 +160,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "07:28",
+        "arrivesWib": "08:43",
         "viaMri": true
       },
       {
@@ -148,6 +168,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "07:54",
+        "arrivesWib": "09:15",
         "viaMri": true
       },
       {
@@ -155,6 +176,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "08:05",
+        "arrivesWib": "09:17",
         "viaMri": true
       },
       {
@@ -162,6 +184,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "08:15",
+        "arrivesWib": "09:37",
         "viaMri": true
       },
       {
@@ -169,6 +192,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "08:31",
+        "arrivesWib": "09:51",
         "viaMri": true
       },
       {
@@ -176,6 +200,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "08:49",
+        "arrivesWib": "10:09",
         "viaMri": true
       },
       {
@@ -183,6 +208,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "09:04",
+        "arrivesWib": "10:23",
         "viaMri": true
       },
       {
@@ -190,6 +216,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "09:09",
+        "arrivesWib": "10:19",
         "viaMri": true
       },
       {
@@ -197,6 +224,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "09:19",
+        "arrivesWib": "10:29",
         "viaMri": true
       },
       {
@@ -204,6 +232,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "09:32",
+        "arrivesWib": "10:47",
         "viaMri": true
       },
       {
@@ -211,6 +240,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "09:49",
+        "arrivesWib": "11:08",
         "viaMri": true
       },
       {
@@ -218,6 +248,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "10:16",
+        "arrivesWib": "11:28",
         "viaMri": true
       },
       {
@@ -225,6 +256,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "10:44",
+        "arrivesWib": "11:58",
         "viaMri": true
       },
       {
@@ -232,6 +264,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "11:08",
+        "arrivesWib": "12:22",
         "viaMri": true
       },
       {
@@ -239,6 +272,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "11:13",
+        "arrivesWib": "12:29",
         "viaMri": true
       },
       {
@@ -246,6 +280,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "11:18",
+        "arrivesWib": "12:46",
         "viaMri": true
       },
       {
@@ -253,6 +288,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "11:23",
+        "arrivesWib": "12:46",
         "viaMri": true
       },
       {
@@ -260,6 +296,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "11:35",
+        "arrivesWib": "12:44",
         "viaMri": true
       },
       {
@@ -267,6 +304,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "11:42",
+        "arrivesWib": "12:58",
         "viaMri": true
       },
       {
@@ -274,6 +312,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "11:47",
+        "arrivesWib": "13:13",
         "viaMri": true
       },
       {
@@ -281,6 +320,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "12:04",
+        "arrivesWib": "13:28",
         "viaMri": true
       },
       {
@@ -288,6 +328,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "12:24",
+        "arrivesWib": "13:43",
         "viaMri": true
       },
       {
@@ -295,6 +336,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "12:42",
+        "arrivesWib": "14:11",
         "viaMri": true
       },
       {
@@ -302,6 +344,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "12:47",
+        "arrivesWib": "14:07",
         "viaMri": true
       },
       {
@@ -309,6 +352,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "12:52",
+        "arrivesWib": "14:08",
         "viaMri": true
       },
       {
@@ -316,6 +360,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "13:18",
+        "arrivesWib": "14:33",
         "viaMri": true
       },
       {
@@ -323,6 +368,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "13:21",
+        "arrivesWib": "14:44",
         "viaMri": true
       },
       {
@@ -330,6 +376,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "13:24",
+        "arrivesWib": "14:50",
         "viaMri": true
       },
       {
@@ -337,6 +384,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "13:36",
+        "arrivesWib": "14:52",
         "viaMri": true
       },
       {
@@ -344,6 +392,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "13:41",
+        "arrivesWib": "14:58",
         "viaMri": true
       },
       {
@@ -351,6 +400,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "13:58",
+        "arrivesWib": "15:17",
         "viaMri": true
       },
       {
@@ -358,6 +408,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "14:43",
+        "arrivesWib": "16:07",
         "viaMri": true
       },
       {
@@ -365,6 +416,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "15:18",
+        "arrivesWib": "16:28",
         "viaMri": true
       },
       {
@@ -372,6 +424,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "15:28",
+        "arrivesWib": "16:41",
         "viaMri": true
       },
       {
@@ -379,6 +432,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "15:41",
+        "arrivesWib": "17:09",
         "viaMri": true
       },
       {
@@ -386,6 +440,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "15:46",
+        "arrivesWib": "16:59",
         "viaMri": true
       },
       {
@@ -393,6 +448,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "15:53",
+        "arrivesWib": "17:14",
         "viaMri": true
       },
       {
@@ -400,6 +456,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "15:56",
+        "arrivesWib": "17:14",
         "viaMri": true
       },
       {
@@ -407,6 +464,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "16:05",
+        "arrivesWib": "17:18",
         "viaMri": true
       },
       {
@@ -414,6 +472,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "16:11",
+        "arrivesWib": "17:28",
         "viaMri": true
       },
       {
@@ -421,6 +480,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "16:27",
+        "arrivesWib": "17:39",
         "viaMri": true
       },
       {
@@ -428,6 +488,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "16:30",
+        "arrivesWib": "17:55",
         "viaMri": true
       },
       {
@@ -435,6 +496,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "16:46",
+        "arrivesWib": "18:03",
         "viaMri": true
       },
       {
@@ -442,6 +504,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "16:56",
+        "arrivesWib": "18:07",
         "viaMri": true
       },
       {
@@ -449,6 +512,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "16:59",
+        "arrivesWib": "18:13",
         "viaMri": true
       },
       {
@@ -456,6 +520,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "17:25",
+        "arrivesWib": "18:45",
         "viaMri": true
       },
       {
@@ -463,6 +528,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "17:45",
+        "arrivesWib": "19:09",
         "viaMri": true
       },
       {
@@ -470,6 +536,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "17:59",
+        "arrivesWib": "19:22",
         "viaMri": true
       },
       {
@@ -477,6 +544,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "18:13",
+        "arrivesWib": "19:39",
         "viaMri": true
       },
       {
@@ -484,6 +552,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "18:18",
+        "arrivesWib": "19:46",
         "viaMri": true
       },
       {
@@ -491,6 +560,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "18:29",
+        "arrivesWib": "19:40",
         "viaMri": true
       },
       {
@@ -498,6 +568,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "18:34",
+        "arrivesWib": "19:59",
         "viaMri": true
       },
       {
@@ -505,6 +576,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "18:38",
+        "arrivesWib": "19:51",
         "viaMri": true
       },
       {
@@ -512,6 +584,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "18:50",
+        "arrivesWib": "20:08",
         "viaMri": true
       },
       {
@@ -519,6 +592,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "18:55",
+        "arrivesWib": "20:08",
         "viaMri": true
       },
       {
@@ -526,6 +600,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "19:01",
+        "arrivesWib": "20:20",
         "viaMri": true
       },
       {
@@ -533,6 +608,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "19:15",
+        "arrivesWib": "20:46",
         "viaMri": true
       },
       {
@@ -540,6 +616,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "19:24",
+        "arrivesWib": "20:47",
         "viaMri": true
       },
       {
@@ -547,6 +624,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "19:40",
+        "arrivesWib": "20:59",
         "viaMri": true
       },
       {
@@ -554,6 +632,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "19:50",
+        "arrivesWib": "21:12",
         "viaMri": true
       },
       {
@@ -561,6 +640,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "20:14",
+        "arrivesWib": "21:37",
         "viaMri": true
       },
       {
@@ -568,6 +648,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "20:14",
+        "arrivesWib": "21:32",
         "viaMri": true
       },
       {
@@ -575,6 +656,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "20:40",
+        "arrivesWib": "21:50",
         "viaMri": true
       },
       {
@@ -582,6 +664,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "20:57",
+        "arrivesWib": "22:16",
         "viaMri": true
       },
       {
@@ -589,6 +672,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "21:12",
+        "arrivesWib": "22:28",
         "viaMri": true
       },
       {
@@ -596,6 +680,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "21:19",
+        "arrivesWib": "22:37",
         "viaMri": true
       },
       {
@@ -603,6 +688,7 @@
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "21:33",
+        "arrivesWib": "23:02",
         "viaMri": true
       },
       {
@@ -610,6 +696,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "21:47",
+        "arrivesWib": "22:58",
         "viaMri": true
       },
       {
@@ -617,6 +704,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "22:24",
+        "arrivesWib": "23:42",
         "viaMri": true
       },
       {
@@ -624,6 +712,7 @@
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "22:39",
+        "arrivesWib": "23:50",
         "viaMri": true
       }
     ],
@@ -633,6 +722,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "00:01",
+        "arrivesWib": "00:36",
         "viaMri": false
       },
       {
@@ -640,6 +730,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "00:03",
+        "arrivesWib": "00:40",
         "viaMri": false
       },
       {
@@ -647,6 +738,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "00:11",
+        "arrivesWib": "00:47",
         "viaMri": false
       },
       {
@@ -654,6 +746,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "00:28",
+        "arrivesWib": "01:04",
         "viaMri": true
       },
       {
@@ -661,6 +754,7 @@
         "destId": "CKR",
         "route": "MANGGARAI-CIKARANG",
         "timeWib": "04:28",
+        "arrivesWib": "05:04",
         "viaMri": true
       },
       {
@@ -668,6 +762,7 @@
         "destId": "CKR",
         "route": "JAKARTAKOTA-CIKARANG",
         "timeWib": "04:55",
+        "arrivesWib": "05:31",
         "viaMri": false
       },
       {
@@ -675,6 +770,7 @@
         "destId": "CKR",
         "route": "JAKARTAKOTA-CIKARANG",
         "timeWib": "04:56",
+        "arrivesWib": "05:32",
         "viaMri": false
       },
       {
@@ -682,6 +778,7 @@
         "destId": "CKR",
         "route": "MANGGARAI-CIKARANG",
         "timeWib": "05:01",
+        "arrivesWib": "05:15",
         "viaMri": true
       },
       {
@@ -689,6 +786,7 @@
         "destId": "CKR",
         "route": "MANGGARAI-CIKARANG",
         "timeWib": "05:29",
+        "arrivesWib": "06:05",
         "viaMri": true
       },
       {
@@ -696,6 +794,7 @@
         "destId": "CKR",
         "route": "MANGGARAI-CIKARANG",
         "timeWib": "05:35",
+        "arrivesWib": "05:49",
         "viaMri": true
       },
       {
@@ -703,6 +802,7 @@
         "destId": "CKR",
         "route": "JAKARTAKOTA-CIKARANG",
         "timeWib": "05:39",
+        "arrivesWib": "06:15",
         "viaMri": false
       },
       {
@@ -710,6 +810,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "05:42",
+        "arrivesWib": "06:25",
         "viaMri": true
       },
       {
@@ -717,6 +818,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "05:46",
+        "arrivesWib": "06:00",
         "viaMri": false
       },
       {
@@ -724,6 +826,7 @@
         "destId": "CKR",
         "route": "MANGGARAI-CIKARANG",
         "timeWib": "06:06",
+        "arrivesWib": "06:29",
         "viaMri": true
       },
       {
@@ -731,6 +834,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "06:36",
+        "arrivesWib": "07:16",
         "viaMri": true
       },
       {
@@ -738,6 +842,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "06:43",
+        "arrivesWib": "06:57",
         "viaMri": false
       },
       {
@@ -745,6 +850,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "06:58",
+        "arrivesWib": "07:34",
         "viaMri": true
       },
       {
@@ -752,6 +858,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "07:02",
+        "arrivesWib": "07:36",
         "viaMri": true
       },
       {
@@ -759,6 +866,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "07:04",
+        "arrivesWib": "07:46",
         "viaMri": true
       },
       {
@@ -766,6 +874,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "07:12",
+        "arrivesWib": "07:54",
         "viaMri": true
       },
       {
@@ -773,6 +882,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "07:16",
+        "arrivesWib": "08:05",
         "viaMri": false
       },
       {
@@ -780,6 +890,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "07:48",
+        "arrivesWib": "08:29",
         "viaMri": true
       },
       {
@@ -787,6 +898,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "08:04",
+        "arrivesWib": "08:46",
         "viaMri": true
       },
       {
@@ -794,6 +906,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "08:16",
+        "arrivesWib": "08:50",
         "viaMri": true
       },
       {
@@ -801,6 +914,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "08:19",
+        "arrivesWib": "08:35",
         "viaMri": false
       },
       {
@@ -808,6 +922,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "08:29",
+        "arrivesWib": "09:07",
         "viaMri": true
       },
       {
@@ -815,6 +930,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "08:34",
+        "arrivesWib": "09:14",
         "viaMri": true
       },
       {
@@ -822,6 +938,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "08:36",
+        "arrivesWib": "09:19",
         "viaMri": true
       },
       {
@@ -829,6 +946,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "09:17",
+        "arrivesWib": "09:52",
         "viaMri": false
       },
       {
@@ -836,6 +954,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "09:18",
+        "arrivesWib": "10:00",
         "viaMri": true
       },
       {
@@ -843,6 +962,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "09:35",
+        "arrivesWib": "10:17",
         "viaMri": false
       },
       {
@@ -850,6 +970,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "09:43",
+        "arrivesWib": "09:57",
         "viaMri": true
       },
       {
@@ -857,6 +978,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "09:45",
+        "arrivesWib": "10:21",
         "viaMri": true
       },
       {
@@ -864,6 +986,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "09:49",
+        "arrivesWib": "10:25",
         "viaMri": true
       },
       {
@@ -871,6 +994,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "09:54",
+        "arrivesWib": "10:31",
         "viaMri": false
       },
       {
@@ -878,6 +1002,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "09:59",
+        "arrivesWib": "10:14",
         "viaMri": true
       },
       {
@@ -885,6 +1010,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "10:12",
+        "arrivesWib": "10:48",
         "viaMri": true
       },
       {
@@ -892,6 +1018,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "10:20",
+        "arrivesWib": "10:34",
         "viaMri": true
       },
       {
@@ -899,6 +1026,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "11:03",
+        "arrivesWib": "11:42",
         "viaMri": true
       },
       {
@@ -906,6 +1034,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "11:37",
+        "arrivesWib": "12:13",
         "viaMri": false
       },
       {
@@ -913,6 +1042,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "11:42",
+        "arrivesWib": "11:56",
         "viaMri": true
       },
       {
@@ -920,6 +1050,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "11:48",
+        "arrivesWib": "12:24",
         "viaMri": true
       },
       {
@@ -927,6 +1058,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "11:59",
+        "arrivesWib": "12:37",
         "viaMri": true
       },
       {
@@ -934,6 +1066,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "12:06",
+        "arrivesWib": "12:49",
         "viaMri": true
       },
       {
@@ -941,6 +1074,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "12:13",
+        "arrivesWib": "12:59",
         "viaMri": true
       },
       {
@@ -948,6 +1082,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "12:34",
+        "arrivesWib": "13:13",
         "viaMri": true
       },
       {
@@ -955,6 +1090,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "12:43",
+        "arrivesWib": "12:58",
         "viaMri": true
       },
       {
@@ -962,6 +1098,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "12:48",
+        "arrivesWib": "13:25",
         "viaMri": false
       },
       {
@@ -969,6 +1106,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "12:57",
+        "arrivesWib": "13:36",
         "viaMri": true
       },
       {
@@ -976,6 +1114,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "13:08",
+        "arrivesWib": "13:44",
         "viaMri": true
       },
       {
@@ -983,6 +1122,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "13:15",
+        "arrivesWib": "13:29",
         "viaMri": false
       },
       {
@@ -990,6 +1130,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "13:26",
+        "arrivesWib": "14:02",
         "viaMri": true
       },
       {
@@ -997,6 +1138,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "13:37",
+        "arrivesWib": "14:20",
         "viaMri": true
       },
       {
@@ -1004,6 +1146,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "13:42",
+        "arrivesWib": "13:57",
         "viaMri": false
       },
       {
@@ -1011,6 +1154,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "13:44",
+        "arrivesWib": "14:21",
         "viaMri": true
       },
       {
@@ -1018,6 +1162,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "13:51",
+        "arrivesWib": "14:04",
         "viaMri": true
       },
       {
@@ -1025,6 +1170,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "14:16",
+        "arrivesWib": "14:33",
         "viaMri": false
       },
       {
@@ -1032,6 +1178,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "14:21",
+        "arrivesWib": "14:58",
         "viaMri": true
       },
       {
@@ -1039,6 +1186,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "14:27",
+        "arrivesWib": "15:03",
         "viaMri": true
       },
       {
@@ -1046,6 +1194,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "14:42",
+        "arrivesWib": "15:20",
         "viaMri": true
       },
       {
@@ -1053,6 +1202,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "14:48",
+        "arrivesWib": "15:24",
         "viaMri": true
       },
       {
@@ -1060,6 +1210,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "15:04",
+        "arrivesWib": "15:41",
         "viaMri": true
       },
       {
@@ -1067,6 +1218,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "15:08",
+        "arrivesWib": "15:50",
         "viaMri": true
       },
       {
@@ -1074,6 +1226,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "15:18",
+        "arrivesWib": "15:55",
         "viaMri": true
       },
       {
@@ -1081,6 +1234,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "15:43",
+        "arrivesWib": "16:19",
         "viaMri": true
       },
       {
@@ -1088,6 +1242,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "15:54",
+        "arrivesWib": "16:08",
         "viaMri": true
       },
       {
@@ -1095,6 +1250,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "15:59",
+        "arrivesWib": "16:36",
         "viaMri": true
       },
       {
@@ -1102,6 +1258,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "16:29",
+        "arrivesWib": "17:06",
         "viaMri": true
       },
       {
@@ -1109,6 +1266,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "16:43",
+        "arrivesWib": "17:25",
         "viaMri": true
       },
       {
@@ -1116,6 +1274,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "16:43",
+        "arrivesWib": "17:19",
         "viaMri": true
       },
       {
@@ -1123,6 +1282,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "16:49",
+        "arrivesWib": "17:03",
         "viaMri": true
       },
       {
@@ -1130,6 +1290,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "17:28",
+        "arrivesWib": "18:03",
         "viaMri": true
       },
       {
@@ -1137,6 +1298,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "17:37",
+        "arrivesWib": "18:13",
         "viaMri": true
       },
       {
@@ -1144,6 +1306,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "17:40",
+        "arrivesWib": "18:16",
         "viaMri": true
       },
       {
@@ -1151,6 +1314,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "17:57",
+        "arrivesWib": "18:35",
         "viaMri": true
       },
       {
@@ -1158,6 +1322,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "18:02",
+        "arrivesWib": "18:16",
         "viaMri": true
       },
       {
@@ -1165,6 +1330,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "18:07",
+        "arrivesWib": "18:44",
         "viaMri": true
       },
       {
@@ -1172,6 +1338,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "18:13",
+        "arrivesWib": "18:56",
         "viaMri": true
       },
       {
@@ -1179,6 +1346,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "18:18",
+        "arrivesWib": "18:32",
         "viaMri": false
       },
       {
@@ -1186,6 +1354,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "18:28",
+        "arrivesWib": "18:50",
         "viaMri": true
       },
       {
@@ -1193,6 +1362,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "18:37",
+        "arrivesWib": "19:14",
         "viaMri": true
       },
       {
@@ -1200,6 +1370,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "18:41",
+        "arrivesWib": "19:19",
         "viaMri": true
       },
       {
@@ -1207,6 +1378,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "19:05",
+        "arrivesWib": "19:41",
         "viaMri": true
       },
       {
@@ -1214,6 +1386,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "19:05",
+        "arrivesWib": "19:49",
         "viaMri": true
       },
       {
@@ -1221,6 +1394,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "19:19",
+        "arrivesWib": "19:55",
         "viaMri": true
       },
       {
@@ -1228,6 +1402,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "19:26",
+        "arrivesWib": "20:02",
         "viaMri": false
       },
       {
@@ -1235,6 +1410,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "19:31",
+        "arrivesWib": "19:45",
         "viaMri": true
       },
       {
@@ -1242,6 +1418,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "19:43",
+        "arrivesWib": "20:19",
         "viaMri": true
       },
       {
@@ -1249,6 +1426,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "19:43",
+        "arrivesWib": "20:20",
         "viaMri": true
       },
       {
@@ -1256,6 +1434,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "19:53",
+        "arrivesWib": "20:07",
         "viaMri": false
       },
       {
@@ -1263,6 +1442,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "19:59",
+        "arrivesWib": "20:42",
         "viaMri": true
       },
       {
@@ -1270,6 +1450,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "20:12",
+        "arrivesWib": "20:26",
         "viaMri": true
       },
       {
@@ -1277,6 +1458,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "20:27",
+        "arrivesWib": "21:13",
         "viaMri": true
       },
       {
@@ -1284,6 +1466,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "20:32",
+        "arrivesWib": "21:10",
         "viaMri": false
       },
       {
@@ -1291,6 +1474,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "20:39",
+        "arrivesWib": "20:53",
         "viaMri": false
       },
       {
@@ -1298,6 +1482,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "20:45",
+        "arrivesWib": "21:28",
         "viaMri": true
       },
       {
@@ -1305,6 +1490,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "20:53",
+        "arrivesWib": "21:07",
         "viaMri": false
       },
       {
@@ -1312,6 +1498,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "20:59",
+        "arrivesWib": "21:41",
         "viaMri": true
       },
       {
@@ -1319,6 +1506,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "21:07",
+        "arrivesWib": "21:21",
         "viaMri": false
       },
       {
@@ -1326,6 +1514,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "21:08",
+        "arrivesWib": "21:44",
         "viaMri": true
       },
       {
@@ -1333,6 +1522,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "21:20",
+        "arrivesWib": "22:03",
         "viaMri": false
       },
       {
@@ -1340,6 +1530,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "21:23",
+        "arrivesWib": "22:03",
         "viaMri": true
       },
       {
@@ -1347,6 +1538,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "21:34",
+        "arrivesWib": "22:15",
         "viaMri": true
       },
       {
@@ -1354,6 +1546,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "21:56",
+        "arrivesWib": "22:34",
         "viaMri": true
       },
       {
@@ -1361,6 +1554,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "22:03",
+        "arrivesWib": "22:41",
         "viaMri": true
       },
       {
@@ -1368,6 +1562,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "22:16",
+        "arrivesWib": "23:00",
         "viaMri": false
       },
       {
@@ -1375,6 +1570,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "22:30",
+        "arrivesWib": "23:05",
         "viaMri": true
       },
       {
@@ -1382,6 +1578,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "22:33",
+        "arrivesWib": "23:09",
         "viaMri": true
       },
       {
@@ -1389,6 +1586,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "22:40",
+        "arrivesWib": "23:16",
         "viaMri": true
       },
       {
@@ -1396,6 +1594,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "22:47",
+        "arrivesWib": "23:01",
         "viaMri": false
       },
       {
@@ -1403,6 +1602,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "22:56",
+        "arrivesWib": "23:37",
         "viaMri": true
       }
     ],
@@ -1412,6 +1612,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "00:01",
+        "arrivesWib": "01:04",
         "viaMri": true
       },
       {
@@ -1419,6 +1620,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "05:17",
+        "arrivesWib": "06:25",
         "viaMri": true
       },
       {
@@ -1426,6 +1628,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "06:11",
+        "arrivesWib": "07:16",
         "viaMri": true
       },
       {
@@ -1433,6 +1636,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "06:32",
+        "arrivesWib": "07:34",
         "viaMri": true
       },
       {
@@ -1440,6 +1644,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "06:36",
+        "arrivesWib": "07:36",
         "viaMri": true
       },
       {
@@ -1447,6 +1652,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "06:38",
+        "arrivesWib": "07:46",
         "viaMri": true
       },
       {
@@ -1454,6 +1660,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "06:47",
+        "arrivesWib": "07:54",
         "viaMri": true
       },
       {
@@ -1461,6 +1668,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "07:17",
+        "arrivesWib": "08:29",
         "viaMri": true
       },
       {
@@ -1468,6 +1676,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "07:37",
+        "arrivesWib": "08:46",
         "viaMri": true
       },
       {
@@ -1475,6 +1684,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "07:49",
+        "arrivesWib": "08:50",
         "viaMri": true
       },
       {
@@ -1482,6 +1692,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "08:01",
+        "arrivesWib": "09:07",
         "viaMri": true
       },
       {
@@ -1489,6 +1700,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "08:02",
+        "arrivesWib": "09:14",
         "viaMri": true
       },
       {
@@ -1496,6 +1708,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "08:11",
+        "arrivesWib": "09:19",
         "viaMri": true
       },
       {
@@ -1503,6 +1716,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "08:47",
+        "arrivesWib": "10:00",
         "viaMri": true
       },
       {
@@ -1510,6 +1724,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "09:15",
+        "arrivesWib": "10:21",
         "viaMri": true
       },
       {
@@ -1517,6 +1732,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "09:18",
+        "arrivesWib": "09:57",
         "viaMri": true
       },
       {
@@ -1524,6 +1740,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "09:23",
+        "arrivesWib": "10:25",
         "viaMri": true
       },
       {
@@ -1531,6 +1748,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "09:32",
+        "arrivesWib": "10:14",
         "viaMri": true
       },
       {
@@ -1538,6 +1756,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "09:46",
+        "arrivesWib": "10:48",
         "viaMri": true
       },
       {
@@ -1545,6 +1764,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "09:53",
+        "arrivesWib": "10:34",
         "viaMri": true
       },
       {
@@ -1552,6 +1772,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "10:37",
+        "arrivesWib": "11:42",
         "viaMri": true
       },
       {
@@ -1559,6 +1780,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "11:13",
+        "arrivesWib": "11:56",
         "viaMri": true
       },
       {
@@ -1566,6 +1788,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "11:23",
+        "arrivesWib": "12:24",
         "viaMri": true
       },
       {
@@ -1573,6 +1796,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "11:32",
+        "arrivesWib": "12:37",
         "viaMri": true
       },
       {
@@ -1580,6 +1804,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "11:38",
+        "arrivesWib": "12:49",
         "viaMri": true
       },
       {
@@ -1587,6 +1812,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "11:47",
+        "arrivesWib": "12:59",
         "viaMri": true
       },
       {
@@ -1594,6 +1820,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "12:09",
+        "arrivesWib": "13:13",
         "viaMri": true
       },
       {
@@ -1601,6 +1828,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "12:18",
+        "arrivesWib": "12:58",
         "viaMri": true
       },
       {
@@ -1608,6 +1836,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "12:32",
+        "arrivesWib": "13:36",
         "viaMri": true
       },
       {
@@ -1615,6 +1844,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "12:43",
+        "arrivesWib": "13:44",
         "viaMri": true
       },
       {
@@ -1622,6 +1852,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "13:01",
+        "arrivesWib": "14:02",
         "viaMri": true
       },
       {
@@ -1629,6 +1860,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "13:12",
+        "arrivesWib": "14:20",
         "viaMri": true
       },
       {
@@ -1636,6 +1868,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "13:18",
+        "arrivesWib": "14:21",
         "viaMri": true
       },
       {
@@ -1643,6 +1876,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "13:18",
+        "arrivesWib": "14:04",
         "viaMri": true
       },
       {
@@ -1650,6 +1884,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "13:52",
+        "arrivesWib": "14:58",
         "viaMri": true
       },
       {
@@ -1657,6 +1892,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "14:02",
+        "arrivesWib": "15:03",
         "viaMri": true
       },
       {
@@ -1664,6 +1900,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "14:15",
+        "arrivesWib": "15:20",
         "viaMri": true
       },
       {
@@ -1671,6 +1908,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "14:22",
+        "arrivesWib": "15:24",
         "viaMri": true
       },
       {
@@ -1678,6 +1916,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "14:39",
+        "arrivesWib": "15:41",
         "viaMri": true
       },
       {
@@ -1685,6 +1924,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "14:42",
+        "arrivesWib": "15:50",
         "viaMri": true
       },
       {
@@ -1692,6 +1932,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "14:53",
+        "arrivesWib": "15:55",
         "viaMri": true
       },
       {
@@ -1699,6 +1940,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "15:18",
+        "arrivesWib": "16:19",
         "viaMri": true
       },
       {
@@ -1706,6 +1948,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "15:23",
+        "arrivesWib": "16:08",
         "viaMri": true
       },
       {
@@ -1713,6 +1956,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "15:32",
+        "arrivesWib": "16:36",
         "viaMri": true
       },
       {
@@ -1720,6 +1964,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "16:03",
+        "arrivesWib": "17:06",
         "viaMri": true
       },
       {
@@ -1727,6 +1972,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "16:15",
+        "arrivesWib": "17:19",
         "viaMri": true
       },
       {
@@ -1734,6 +1980,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "16:17",
+        "arrivesWib": "17:25",
         "viaMri": true
       },
       {
@@ -1741,6 +1988,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "16:23",
+        "arrivesWib": "17:03",
         "viaMri": true
       },
       {
@@ -1748,6 +1996,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "17:02",
+        "arrivesWib": "18:03",
         "viaMri": true
       },
       {
@@ -1755,6 +2004,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "17:12",
+        "arrivesWib": "18:13",
         "viaMri": true
       },
       {
@@ -1762,6 +2012,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "17:14",
+        "arrivesWib": "18:16",
         "viaMri": true
       },
       {
@@ -1769,6 +2020,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "17:32",
+        "arrivesWib": "18:35",
         "viaMri": true
       },
       {
@@ -1776,6 +2028,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "17:37",
+        "arrivesWib": "18:16",
         "viaMri": true
       },
       {
@@ -1783,6 +2036,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "17:42",
+        "arrivesWib": "18:44",
         "viaMri": true
       },
       {
@@ -1790,6 +2044,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "17:47",
+        "arrivesWib": "18:56",
         "viaMri": true
       },
       {
@@ -1797,6 +2052,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "18:02",
+        "arrivesWib": "18:50",
         "viaMri": true
       },
       {
@@ -1804,6 +2060,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "18:09",
+        "arrivesWib": "19:14",
         "viaMri": true
       },
       {
@@ -1811,6 +2068,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "18:17",
+        "arrivesWib": "19:19",
         "viaMri": true
       },
       {
@@ -1818,6 +2076,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "18:38",
+        "arrivesWib": "19:49",
         "viaMri": true
       },
       {
@@ -1825,6 +2084,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "18:40",
+        "arrivesWib": "19:41",
         "viaMri": true
       },
       {
@@ -1832,6 +2092,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "18:52",
+        "arrivesWib": "19:55",
         "viaMri": true
       },
       {
@@ -1839,6 +2100,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "19:02",
+        "arrivesWib": "19:45",
         "viaMri": true
       },
       {
@@ -1846,6 +2108,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "19:16",
+        "arrivesWib": "20:19",
         "viaMri": true
       },
       {
@@ -1853,6 +2116,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "19:17",
+        "arrivesWib": "20:20",
         "viaMri": true
       },
       {
@@ -1860,6 +2124,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "19:32",
+        "arrivesWib": "20:42",
         "viaMri": true
       },
       {
@@ -1867,6 +2132,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "19:47",
+        "arrivesWib": "20:26",
         "viaMri": true
       },
       {
@@ -1874,6 +2140,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "20:02",
+        "arrivesWib": "21:13",
         "viaMri": true
       },
       {
@@ -1881,6 +2148,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "20:17",
+        "arrivesWib": "21:28",
         "viaMri": true
       },
       {
@@ -1888,6 +2156,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "20:34",
+        "arrivesWib": "21:44",
         "viaMri": true
       },
       {
@@ -1895,6 +2164,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "20:52",
+        "arrivesWib": "22:03",
         "viaMri": true
       },
       {
@@ -1902,6 +2172,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "21:09",
+        "arrivesWib": "22:15",
         "viaMri": true
       },
       {
@@ -1909,6 +2180,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "21:31",
+        "arrivesWib": "22:34",
         "viaMri": true
       },
       {
@@ -1916,6 +2188,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "21:34",
+        "arrivesWib": "22:41",
         "viaMri": true
       },
       {
@@ -1923,6 +2196,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "22:06",
+        "arrivesWib": "23:05",
         "viaMri": true
       },
       {
@@ -1930,6 +2204,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "22:07",
+        "arrivesWib": "23:09",
         "viaMri": true
       },
       {
@@ -1937,6 +2212,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "22:15",
+        "arrivesWib": "23:16",
         "viaMri": true
       },
       {
@@ -1944,6 +2220,7 @@
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "22:32",
+        "arrivesWib": "23:37",
         "viaMri": true
       },
       {
@@ -1951,6 +2228,7 @@
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "22:52",
+        "arrivesWib": "00:05",
         "viaMri": false
       }
     ],
@@ -1960,6 +2238,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "04:10",
+        "arrivesWib": "04:40",
         "viaMri": false
       },
       {
@@ -1967,6 +2246,7 @@
         "destId": "THB",
         "route": "SERPONG-TANAHABANG",
         "timeWib": "04:28",
+        "arrivesWib": "04:59",
         "viaMri": false
       },
       {
@@ -1974,6 +2254,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "04:41",
+        "arrivesWib": "05:12",
         "viaMri": false
       },
       {
@@ -1981,6 +2262,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "04:55",
+        "arrivesWib": "05:25",
         "viaMri": false
       },
       {
@@ -1988,6 +2270,7 @@
         "destId": "THB",
         "route": "TIGARAKSA-TANAHABANG",
         "timeWib": "05:04",
+        "arrivesWib": "05:37",
         "viaMri": false
       },
       {
@@ -1995,6 +2278,7 @@
         "destId": "THB",
         "route": "SERPONG-TANAHABANG",
         "timeWib": "05:06",
+        "arrivesWib": "05:37",
         "viaMri": false
       },
       {
@@ -2002,6 +2286,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "05:16",
+        "arrivesWib": "05:47",
         "viaMri": false
       },
       {
@@ -2009,6 +2294,7 @@
         "destId": "THB",
         "route": "SERPONG-TANAHABANG",
         "timeWib": "05:24",
+        "arrivesWib": "05:57",
         "viaMri": false
       },
       {
@@ -2016,6 +2302,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "05:26",
+        "arrivesWib": "05:57",
         "viaMri": false
       },
       {
@@ -2023,6 +2310,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "05:47",
+        "arrivesWib": "06:18",
         "viaMri": false
       },
       {
@@ -2030,6 +2318,7 @@
         "destId": "THB",
         "route": "SERPONG-TANAHABANG",
         "timeWib": "06:04",
+        "arrivesWib": "06:37",
         "viaMri": false
       },
       {
@@ -2037,6 +2326,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "06:06",
+        "arrivesWib": "06:37",
         "viaMri": false
       },
       {
@@ -2044,6 +2334,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "06:16",
+        "arrivesWib": "06:47",
         "viaMri": false
       },
       {
@@ -2051,6 +2342,7 @@
         "destId": "THB",
         "route": "TIGARAKSA-TANAHABANG",
         "timeWib": "06:24",
+        "arrivesWib": "06:57",
         "viaMri": false
       },
       {
@@ -2058,6 +2350,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "06:26",
+        "arrivesWib": "06:57",
         "viaMri": false
       },
       {
@@ -2065,6 +2358,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "06:34",
+        "arrivesWib": "07:07",
         "viaMri": false
       },
       {
@@ -2072,6 +2366,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "06:44",
+        "arrivesWib": "07:17",
         "viaMri": false
       },
       {
@@ -2079,6 +2374,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "06:46",
+        "arrivesWib": "07:17",
         "viaMri": false
       },
       {
@@ -2086,6 +2382,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "06:57",
+        "arrivesWib": "07:27",
         "viaMri": false
       },
       {
@@ -2093,6 +2390,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "07:06",
+        "arrivesWib": "07:37",
         "viaMri": false
       },
       {
@@ -2100,6 +2398,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "07:24",
+        "arrivesWib": "07:57",
         "viaMri": false
       },
       {
@@ -2107,6 +2406,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "07:27",
+        "arrivesWib": "07:58",
         "viaMri": false
       },
       {
@@ -2114,6 +2414,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "07:39",
+        "arrivesWib": "08:09",
         "viaMri": false
       },
       {
@@ -2121,6 +2422,7 @@
         "destId": "THB",
         "route": "SERPONG-TANAHABANG",
         "timeWib": "07:47",
+        "arrivesWib": "08:18",
         "viaMri": false
       },
       {
@@ -2128,6 +2430,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "08:04",
+        "arrivesWib": "08:37",
         "viaMri": false
       },
       {
@@ -2135,6 +2438,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "08:07",
+        "arrivesWib": "08:38",
         "viaMri": false
       },
       {
@@ -2142,6 +2446,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "08:19",
+        "arrivesWib": "08:49",
         "viaMri": false
       },
       {
@@ -2149,6 +2454,7 @@
         "destId": "THB",
         "route": "TIGARAKSA-TANAHABANG",
         "timeWib": "08:27",
+        "arrivesWib": "08:58",
         "viaMri": false
       },
       {
@@ -2156,6 +2462,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "08:47",
+        "arrivesWib": "09:18",
         "viaMri": false
       },
       {
@@ -2163,6 +2470,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "08:59",
+        "arrivesWib": "09:29",
         "viaMri": false
       },
       {
@@ -2170,6 +2478,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "09:07",
+        "arrivesWib": "09:38",
         "viaMri": false
       },
       {
@@ -2177,6 +2486,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "09:19",
+        "arrivesWib": "09:49",
         "viaMri": false
       },
       {
@@ -2184,6 +2494,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "09:21",
+        "arrivesWib": "09:55",
         "viaMri": false
       },
       {
@@ -2191,6 +2502,7 @@
         "destId": "THB",
         "route": "SERPONG-TANAHABANG",
         "timeWib": "09:27",
+        "arrivesWib": "09:58",
         "viaMri": false
       },
       {
@@ -2198,6 +2510,7 @@
         "destId": "THB",
         "route": "TIGARAKSA-TANAHABANG",
         "timeWib": "09:31",
+        "arrivesWib": "10:05",
         "viaMri": false
       },
       {
@@ -2205,6 +2518,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "09:39",
+        "arrivesWib": "10:09",
         "viaMri": false
       },
       {
@@ -2212,6 +2526,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "09:47",
+        "arrivesWib": "10:18",
         "viaMri": false
       },
       {
@@ -2219,6 +2534,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "10:04",
+        "arrivesWib": "10:37",
         "viaMri": false
       },
       {
@@ -2226,6 +2542,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "10:07",
+        "arrivesWib": "10:38",
         "viaMri": false
       },
       {
@@ -2233,6 +2550,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "10:19",
+        "arrivesWib": "10:49",
         "viaMri": false
       },
       {
@@ -2240,6 +2558,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "10:27",
+        "arrivesWib": "10:58",
         "viaMri": false
       },
       {
@@ -2247,6 +2566,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "10:47",
+        "arrivesWib": "11:18",
         "viaMri": false
       },
       {
@@ -2254,6 +2574,7 @@
         "destId": "THB",
         "route": "SERPONG-TANAHABANG",
         "timeWib": "10:59",
+        "arrivesWib": "11:29",
         "viaMri": false
       },
       {
@@ -2261,6 +2582,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "11:07",
+        "arrivesWib": "11:38",
         "viaMri": false
       },
       {
@@ -2268,6 +2590,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "11:14",
+        "arrivesWib": "11:47",
         "viaMri": false
       },
       {
@@ -2275,6 +2598,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "11:19",
+        "arrivesWib": "11:49",
         "viaMri": false
       },
       {
@@ -2282,6 +2606,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "11:39",
+        "arrivesWib": "12:09",
         "viaMri": false
       },
       {
@@ -2289,6 +2614,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "11:47",
+        "arrivesWib": "12:18",
         "viaMri": false
       },
       {
@@ -2296,6 +2622,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "12:06",
+        "arrivesWib": "12:37",
         "viaMri": false
       },
       {
@@ -2303,6 +2630,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "12:19",
+        "arrivesWib": "12:49",
         "viaMri": false
       },
       {
@@ -2310,6 +2638,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "12:27",
+        "arrivesWib": "12:58",
         "viaMri": false
       },
       {
@@ -2317,6 +2646,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "12:44",
+        "arrivesWib": "13:17",
         "viaMri": false
       },
       {
@@ -2324,6 +2654,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "12:47",
+        "arrivesWib": "13:18",
         "viaMri": false
       },
       {
@@ -2331,6 +2662,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "12:59",
+        "arrivesWib": "13:29",
         "viaMri": false
       },
       {
@@ -2338,6 +2670,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "13:07",
+        "arrivesWib": "13:38",
         "viaMri": false
       },
       {
@@ -2345,6 +2678,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "13:29",
+        "arrivesWib": "13:59",
         "viaMri": false
       },
       {
@@ -2352,6 +2686,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "13:34",
+        "arrivesWib": "14:07",
         "viaMri": false
       },
       {
@@ -2359,6 +2694,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "13:37",
+        "arrivesWib": "14:08",
         "viaMri": false
       },
       {
@@ -2366,6 +2702,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "13:49",
+        "arrivesWib": "14:19",
         "viaMri": false
       },
       {
@@ -2373,6 +2710,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "13:57",
+        "arrivesWib": "14:28",
         "viaMri": false
       },
       {
@@ -2380,6 +2718,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "14:17",
+        "arrivesWib": "14:49",
         "viaMri": false
       },
       {
@@ -2387,6 +2726,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "14:36",
+        "arrivesWib": "15:07",
         "viaMri": false
       },
       {
@@ -2394,6 +2734,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "14:49",
+        "arrivesWib": "15:19",
         "viaMri": false
       },
       {
@@ -2401,6 +2742,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "15:03",
+        "arrivesWib": "15:34",
         "viaMri": false
       },
       {
@@ -2408,6 +2750,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "15:16",
+        "arrivesWib": "15:47",
         "viaMri": false
       },
       {
@@ -2415,6 +2758,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "15:29",
+        "arrivesWib": "15:59",
         "viaMri": false
       },
       {
@@ -2422,6 +2766,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "15:34",
+        "arrivesWib": "16:07",
         "viaMri": false
       },
       {
@@ -2429,6 +2774,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "15:37",
+        "arrivesWib": "16:08",
         "viaMri": false
       },
       {
@@ -2436,6 +2782,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "15:49",
+        "arrivesWib": "16:19",
         "viaMri": false
       },
       {
@@ -2443,6 +2790,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "15:57",
+        "arrivesWib": "16:28",
         "viaMri": false
       },
       {
@@ -2450,6 +2798,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "16:09",
+        "arrivesWib": "16:39",
         "viaMri": false
       },
       {
@@ -2457,6 +2806,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "16:17",
+        "arrivesWib": "16:48",
         "viaMri": false
       },
       {
@@ -2464,6 +2814,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "16:29",
+        "arrivesWib": "16:59",
         "viaMri": false
       },
       {
@@ -2471,6 +2822,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "16:37",
+        "arrivesWib": "17:08",
         "viaMri": false
       },
       {
@@ -2478,6 +2830,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "16:49",
+        "arrivesWib": "17:19",
         "viaMri": false
       },
       {
@@ -2485,6 +2838,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "16:57",
+        "arrivesWib": "17:28",
         "viaMri": false
       },
       {
@@ -2492,6 +2846,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "17:09",
+        "arrivesWib": "17:39",
         "viaMri": false
       },
       {
@@ -2499,6 +2854,7 @@
         "destId": "THB",
         "route": "SERPONG-TANAHABANG",
         "timeWib": "17:17",
+        "arrivesWib": "17:48",
         "viaMri": false
       },
       {
@@ -2506,6 +2862,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "17:29",
+        "arrivesWib": "17:59",
         "viaMri": false
       },
       {
@@ -2513,6 +2870,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "17:37",
+        "arrivesWib": "18:08",
         "viaMri": false
       },
       {
@@ -2520,6 +2878,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "17:49",
+        "arrivesWib": "18:19",
         "viaMri": false
       },
       {
@@ -2527,6 +2886,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "18:03",
+        "arrivesWib": "18:34",
         "viaMri": false
       },
       {
@@ -2534,6 +2894,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "18:17",
+        "arrivesWib": "18:48",
         "viaMri": false
       },
       {
@@ -2541,6 +2902,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "18:29",
+        "arrivesWib": "18:59",
         "viaMri": false
       },
       {
@@ -2548,6 +2910,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "18:37",
+        "arrivesWib": "19:08",
         "viaMri": false
       },
       {
@@ -2555,6 +2918,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "18:49",
+        "arrivesWib": "19:19",
         "viaMri": false
       },
       {
@@ -2562,6 +2926,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "18:57",
+        "arrivesWib": "19:28",
         "viaMri": false
       },
       {
@@ -2569,6 +2934,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "19:09",
+        "arrivesWib": "19:39",
         "viaMri": false
       },
       {
@@ -2576,6 +2942,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "19:17",
+        "arrivesWib": "19:48",
         "viaMri": false
       },
       {
@@ -2583,6 +2950,7 @@
         "destId": "THB",
         "route": "SERPONG-TANAHABANG",
         "timeWib": "19:29",
+        "arrivesWib": "19:59",
         "viaMri": false
       },
       {
@@ -2590,6 +2958,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "19:37",
+        "arrivesWib": "20:08",
         "viaMri": false
       },
       {
@@ -2597,6 +2966,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "19:48",
+        "arrivesWib": "20:18",
         "viaMri": false
       },
       {
@@ -2604,6 +2974,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "19:57",
+        "arrivesWib": "20:28",
         "viaMri": false
       },
       {
@@ -2611,6 +2982,7 @@
         "destId": "THB",
         "route": "TIGARAKSA-TANAHABANG",
         "timeWib": "20:19",
+        "arrivesWib": "20:49",
         "viaMri": false
       },
       {
@@ -2618,6 +2990,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "20:27",
+        "arrivesWib": "20:58",
         "viaMri": false
       },
       {
@@ -2625,6 +2998,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "20:39",
+        "arrivesWib": "21:09",
         "viaMri": false
       },
       {
@@ -2632,6 +3006,7 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "20:47",
+        "arrivesWib": "21:18",
         "viaMri": false
       },
       {
@@ -2639,6 +3014,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "20:50",
+        "arrivesWib": "21:23",
         "viaMri": false
       },
       {
@@ -2646,6 +3022,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "21:07",
+        "arrivesWib": "21:38",
         "viaMri": false
       },
       {
@@ -2653,6 +3030,7 @@
         "destId": "THB",
         "route": "TIGARAKSA-TANAHABANG",
         "timeWib": "21:19",
+        "arrivesWib": "21:49",
         "viaMri": false
       },
       {
@@ -2660,6 +3038,7 @@
         "destId": "THB",
         "route": "SERPONG-TANAHABANG",
         "timeWib": "21:27",
+        "arrivesWib": "21:58",
         "viaMri": false
       },
       {
@@ -2667,6 +3046,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "21:34",
+        "arrivesWib": "22:07",
         "viaMri": false
       },
       {
@@ -2674,6 +3054,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "21:49",
+        "arrivesWib": "22:22",
         "viaMri": false
       },
       {
@@ -2681,6 +3062,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "21:50",
+        "arrivesWib": "22:21",
         "viaMri": false
       },
       {
@@ -2688,6 +3070,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "22:05",
+        "arrivesWib": "22:38",
         "viaMri": false
       },
       {
@@ -2695,6 +3078,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "22:08",
+        "arrivesWib": "22:39",
         "viaMri": false
       },
       {
@@ -2702,6 +3086,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "22:29",
+        "arrivesWib": "23:00",
         "viaMri": false
       },
       {
@@ -2709,6 +3094,7 @@
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "22:33",
+        "arrivesWib": "23:06",
         "viaMri": false
       },
       {
@@ -2716,6 +3102,633 @@
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "23:00",
+        "arrivesWib": "23:33",
+        "viaMri": false
+      }
+    ],
+    "SUD": [
+      {
+        "trainId": "5198",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "00:06",
+        "arrivesWib": "01:04",
+        "viaMri": true
+      },
+      {
+        "trainId": "5018",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "05:22",
+        "arrivesWib": "06:25",
+        "viaMri": true
+      },
+      {
+        "trainId": "6002",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "06:16",
+        "arrivesWib": "07:16",
+        "viaMri": true
+      },
+      {
+        "trainId": "5032",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "06:37",
+        "arrivesWib": "07:34",
+        "viaMri": true
+      },
+      {
+        "trainId": "6004",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "06:41",
+        "arrivesWib": "07:36",
+        "viaMri": true
+      },
+      {
+        "trainId": "4010",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "06:43",
+        "arrivesWib": "07:46",
+        "viaMri": true
+      },
+      {
+        "trainId": "5034",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "06:52",
+        "arrivesWib": "07:54",
+        "viaMri": true
+      },
+      {
+        "trainId": "5038",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "07:22",
+        "arrivesWib": "08:29",
+        "viaMri": true
+      },
+      {
+        "trainId": "4014",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "07:42",
+        "arrivesWib": "08:46",
+        "viaMri": true
+      },
+      {
+        "trainId": "4016",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "07:54",
+        "arrivesWib": "08:50",
+        "viaMri": true
+      },
+      {
+        "trainId": "5048",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "08:06",
+        "arrivesWib": "09:07",
+        "viaMri": true
+      },
+      {
+        "trainId": "5046A",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "08:07",
+        "arrivesWib": "09:14",
+        "viaMri": true
+      },
+      {
+        "trainId": "5050",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "08:16",
+        "arrivesWib": "09:19",
+        "viaMri": true
+      },
+      {
+        "trainId": "4022",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "08:52",
+        "arrivesWib": "10:00",
+        "viaMri": true
+      },
+      {
+        "trainId": "4026",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "09:20",
+        "arrivesWib": "10:21",
+        "viaMri": true
+      },
+      {
+        "trainId": "5060",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "09:23",
+        "arrivesWib": "09:57",
+        "viaMri": true
+      },
+      {
+        "trainId": "6016",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "09:28",
+        "arrivesWib": "10:25",
+        "viaMri": true
+      },
+      {
+        "trainId": "5062",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "09:37",
+        "arrivesWib": "10:14",
+        "viaMri": true
+      },
+      {
+        "trainId": "4028",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "09:51",
+        "arrivesWib": "10:48",
+        "viaMri": true
+      },
+      {
+        "trainId": "5066",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "09:58",
+        "arrivesWib": "10:34",
+        "viaMri": true
+      },
+      {
+        "trainId": "6020",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "10:42",
+        "arrivesWib": "11:42",
+        "viaMri": true
+      },
+      {
+        "trainId": "5080",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "11:18",
+        "arrivesWib": "11:56",
+        "viaMri": true
+      },
+      {
+        "trainId": "5082",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "11:28",
+        "arrivesWib": "12:24",
+        "viaMri": true
+      },
+      {
+        "trainId": "5084",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "11:37",
+        "arrivesWib": "12:37",
+        "viaMri": true
+      },
+      {
+        "trainId": "6024",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "11:43",
+        "arrivesWib": "12:49",
+        "viaMri": true
+      },
+      {
+        "trainId": "5086",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "11:52",
+        "arrivesWib": "12:59",
+        "viaMri": true
+      },
+      {
+        "trainId": "5088",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "12:14",
+        "arrivesWib": "13:13",
+        "viaMri": true
+      },
+      {
+        "trainId": "5090",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "12:23",
+        "arrivesWib": "12:58",
+        "viaMri": true
+      },
+      {
+        "trainId": "6028",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "12:37",
+        "arrivesWib": "13:36",
+        "viaMri": true
+      },
+      {
+        "trainId": "5094",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "12:48",
+        "arrivesWib": "13:44",
+        "viaMri": true
+      },
+      {
+        "trainId": "4046",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "13:06",
+        "arrivesWib": "14:02",
+        "viaMri": true
+      },
+      {
+        "trainId": "5100",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "13:17",
+        "arrivesWib": "14:20",
+        "viaMri": true
+      },
+      {
+        "trainId": "4048",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "13:23",
+        "arrivesWib": "14:21",
+        "viaMri": true
+      },
+      {
+        "trainId": "5102",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "13:23",
+        "arrivesWib": "14:04",
+        "viaMri": true
+      },
+      {
+        "trainId": "4052",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "13:57",
+        "arrivesWib": "14:58",
+        "viaMri": true
+      },
+      {
+        "trainId": "6036",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "14:07",
+        "arrivesWib": "15:03",
+        "viaMri": true
+      },
+      {
+        "trainId": "6038",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "14:20",
+        "arrivesWib": "15:20",
+        "viaMri": true
+      },
+      {
+        "trainId": "4056",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "14:27",
+        "arrivesWib": "15:24",
+        "viaMri": true
+      },
+      {
+        "trainId": "5112",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "14:44",
+        "arrivesWib": "15:41",
+        "viaMri": true
+      },
+      {
+        "trainId": "4058",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "14:47",
+        "arrivesWib": "15:50",
+        "viaMri": true
+      },
+      {
+        "trainId": "5114",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "14:58",
+        "arrivesWib": "15:55",
+        "viaMri": true
+      },
+      {
+        "trainId": "4060",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "15:23",
+        "arrivesWib": "16:19",
+        "viaMri": true
+      },
+      {
+        "trainId": "5120",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "15:28",
+        "arrivesWib": "16:08",
+        "viaMri": true
+      },
+      {
+        "trainId": "5122",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "15:37",
+        "arrivesWib": "16:36",
+        "viaMri": true
+      },
+      {
+        "trainId": "6048",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "16:08",
+        "arrivesWib": "17:06",
+        "viaMri": true
+      },
+      {
+        "trainId": "5126",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "16:20",
+        "arrivesWib": "17:19",
+        "viaMri": true
+      },
+      {
+        "trainId": "5118",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "16:22",
+        "arrivesWib": "17:25",
+        "viaMri": true
+      },
+      {
+        "trainId": "5128",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "16:28",
+        "arrivesWib": "17:03",
+        "viaMri": true
+      },
+      {
+        "trainId": "4070",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "17:07",
+        "arrivesWib": "18:03",
+        "viaMri": true
+      },
+      {
+        "trainId": "5136",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "17:17",
+        "arrivesWib": "18:13",
+        "viaMri": true
+      },
+      {
+        "trainId": "4072",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "17:19",
+        "arrivesWib": "18:16",
+        "viaMri": true
+      },
+      {
+        "trainId": "6054",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "17:37",
+        "arrivesWib": "18:35",
+        "viaMri": true
+      },
+      {
+        "trainId": "5140",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "17:42",
+        "arrivesWib": "18:16",
+        "viaMri": true
+      },
+      {
+        "trainId": "5142",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "17:47",
+        "arrivesWib": "18:44",
+        "viaMri": true
+      },
+      {
+        "trainId": "6056",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "17:52",
+        "arrivesWib": "18:56",
+        "viaMri": true
+      },
+      {
+        "trainId": "5146",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "18:07",
+        "arrivesWib": "18:50",
+        "viaMri": true
+      },
+      {
+        "trainId": "4078",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "18:14",
+        "arrivesWib": "19:14",
+        "viaMri": true
+      },
+      {
+        "trainId": "5148",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "18:22",
+        "arrivesWib": "19:19",
+        "viaMri": true
+      },
+      {
+        "trainId": "6060",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "18:43",
+        "arrivesWib": "19:49",
+        "viaMri": true
+      },
+      {
+        "trainId": "4080",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "18:45",
+        "arrivesWib": "19:41",
+        "viaMri": true
+      },
+      {
+        "trainId": "4082",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "18:57",
+        "arrivesWib": "19:55",
+        "viaMri": true
+      },
+      {
+        "trainId": "5152",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "19:07",
+        "arrivesWib": "19:45",
+        "viaMri": true
+      },
+      {
+        "trainId": "4086",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "19:21",
+        "arrivesWib": "20:19",
+        "viaMri": true
+      },
+      {
+        "trainId": "5156",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "19:22",
+        "arrivesWib": "20:20",
+        "viaMri": true
+      },
+      {
+        "trainId": "5158",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "19:37",
+        "arrivesWib": "20:42",
+        "viaMri": true
+      },
+      {
+        "trainId": "5160",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "19:52",
+        "arrivesWib": "20:26",
+        "viaMri": true
+      },
+      {
+        "trainId": "6066",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "20:07",
+        "arrivesWib": "21:13",
+        "viaMri": true
+      },
+      {
+        "trainId": "5166",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "20:22",
+        "arrivesWib": "21:28",
+        "viaMri": true
+      },
+      {
+        "trainId": "4094",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "20:39",
+        "arrivesWib": "21:44",
+        "viaMri": true
+      },
+      {
+        "trainId": "5154A",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "20:58",
+        "arrivesWib": "22:03",
+        "viaMri": true
+      },
+      {
+        "trainId": "5174",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "21:14",
+        "arrivesWib": "22:15",
+        "viaMri": true
+      },
+      {
+        "trainId": "4100",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "21:36",
+        "arrivesWib": "22:34",
+        "viaMri": true
+      },
+      {
+        "trainId": "5176",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "21:39",
+        "arrivesWib": "22:41",
+        "viaMri": true
+      },
+      {
+        "trainId": "5162",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "22:11",
+        "arrivesWib": "23:05",
+        "viaMri": true
+      },
+      {
+        "trainId": "5182",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "22:12",
+        "arrivesWib": "23:09",
+        "viaMri": true
+      },
+      {
+        "trainId": "6078",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "22:20",
+        "arrivesWib": "23:16",
+        "viaMri": true
+      },
+      {
+        "trainId": "5186",
+        "destId": "CKR",
+        "route": "ANGKE-CIKARANG",
+        "timeWib": "22:37",
+        "arrivesWib": "23:37",
+        "viaMri": true
+      },
+      {
+        "trainId": "6080",
+        "destId": "CKR",
+        "route": "KAMPUNGBANDAN-CIKARANG",
+        "timeWib": "22:57",
+        "arrivesWib": "00:05",
         "viaMri": false
       }
     ]

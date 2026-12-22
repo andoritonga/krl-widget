@@ -1,13 +1,24 @@
 package com.ando.krlwidget.ui
 
+import android.Manifest
+import android.app.TimePickerDialog
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
 import android.view.LayoutInflater
-import android.widget.Button
+import android.view.View
+import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.ando.krlwidget.R
@@ -15,26 +26,63 @@ import com.ando.krlwidget.data.CommuteMode
 import com.ando.krlwidget.data.CommuteRoute
 import com.ando.krlwidget.data.CommuteTimeResolver
 import com.ando.krlwidget.data.ScheduleRepository
+import com.ando.krlwidget.data.TrainSchedule
+import com.ando.krlwidget.data.UpcomingTrain
+import com.ando.krlwidget.data.UrgencyLevel
 import com.ando.krlwidget.widget.KrlScheduleWidgetProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.format.DateTimeFormatter
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var repo: ScheduleRepository
     private var selectedPreviewRoute: CommuteRoute = CommuteRoute.TLM_BERANGKAT
+    private var customJumpMinute: Int? = null // null = "Sekarang"
+    private var currentHeroTrain: UpcomingTrain? = null
+
     private val uiJob = Job()
     private val uiScope = CoroutineScope(Dispatchers.Main + uiJob)
+    private val tickerHandler = Handler(Looper.getMainLooper())
+    private val clockFmt = DateTimeFormatter.ofPattern("HH:mm:ss")
 
-    private lateinit var tvAutoModeInfo: TextView
+    private lateinit var appRoot: LinearLayout
+    private lateinit var tvLiveClock: TextView
     private lateinit var tvSyncInfo: TextView
-    private lateinit var tvSelectedRouteDesc: TextView
+    private lateinit var tvListHeader: TextView
+    private lateinit var heroStationRoute: TextView
+    private lateinit var heroUrgencyBadge: TextView
+    private lateinit var heroTime: TextView
+    private lateinit var heroDestKa: TextView
+    private lateinit var heroLiveCountdown: TextView
+    private lateinit var heroTransitCard: TextView
+    private lateinit var btnSyncNow: TextView
+    private lateinit var timeJumpContainer: LinearLayout
     private lateinit var listContainer: LinearLayout
-    private lateinit var btnSyncNow: Button
     private lateinit var tabViews: Map<CommuteRoute, TextView>
+
+    private var pendingReminderTrain: UpcomingTrain? = null
+    private val notifPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val train = pendingReminderTrain
+        pendingReminderTrain = null
+        if (granted && train != null) {
+            showReminderDialog(train)
+        } else if (!granted) {
+            Toast.makeText(this, "Izin notifikasi diperlukan untuk pengingat kereta", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private val liveTicker = object : Runnable {
+        override fun run() {
+            updateLiveClockAndCountdown()
+            tickerHandler.postDelayed(this, 1000L)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,17 +91,26 @@ class MainActivity : AppCompatActivity() {
         repo = ScheduleRepository(this)
         selectedPreviewRoute = repo.getActiveRoute()
 
-        tvAutoModeInfo = findViewById(R.id.tv_auto_mode_info)
+        appRoot = findViewById(R.id.app_root)
+        tvLiveClock = findViewById(R.id.tv_live_clock)
         tvSyncInfo = findViewById(R.id.tv_sync_info)
-        tvSelectedRouteDesc = findViewById(R.id.tv_selected_route_desc)
-        listContainer = findViewById(R.id.list_container)
+        tvListHeader = findViewById(R.id.tv_list_header)
+        heroStationRoute = findViewById(R.id.hero_station_route)
+        heroUrgencyBadge = findViewById(R.id.hero_urgency_badge)
+        heroTime = findViewById(R.id.hero_time)
+        heroDestKa = findViewById(R.id.hero_dest_ka)
+        heroLiveCountdown = findViewById(R.id.hero_live_countdown)
+        heroTransitCard = findViewById(R.id.hero_transit_card)
         btnSyncNow = findViewById(R.id.btn_sync_now)
+        timeJumpContainer = findViewById(R.id.time_jump_container)
+        listContainer = findViewById(R.id.list_container)
 
         tabViews = mapOf(
             CommuteRoute.TLM_BERANGKAT to findViewById(R.id.tab_tlm),
             CommuteRoute.KLDB_PULANG to findViewById(R.id.tab_kldb),
             CommuteRoute.THB_PULANG to findViewById(R.id.tab_thb),
-            CommuteRoute.RU_PULANG to findViewById(R.id.tab_ru)
+            CommuteRoute.RU_PULANG to findViewById(R.id.tab_ru),
+            CommuteRoute.SUD_PULANG to findViewById(R.id.tab_sud)
         )
 
         tabViews.forEach { (route, view) ->
@@ -63,11 +120,11 @@ class MainActivity : AppCompatActivity() {
                     repo.setSelectedPulangRoute(route)
                     KrlScheduleWidgetProvider.refreshAllWidgets(this)
                 }
-                renderUi()
+                renderAll()
             }
         }
 
-        findViewById<Button>(R.id.btn_pin_widget).setOnClickListener {
+        findViewById<TextView>(R.id.btn_pin_widget).setOnClickListener {
             pinWidgetToHomeScreen()
         }
 
@@ -75,12 +132,27 @@ class MainActivity : AppCompatActivity() {
             syncNow()
         }
 
-        renderUi()
+        findViewById<TextView>(R.id.btn_settings).setOnClickListener {
+            showSettingsDialog()
+        }
+
+        findViewById<TextView>(R.id.btn_hero_remind).setOnClickListener {
+            currentHeroTrain?.let { requestReminderFor(it) }
+        }
+
+        renderAll()
     }
 
     override fun onResume() {
         super.onResume()
-        renderUi()
+        renderAll()
+        tickerHandler.removeCallbacks(liveTicker)
+        tickerHandler.post(liveTicker)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        tickerHandler.removeCallbacks(liveTicker)
     }
 
     override fun onDestroy() {
@@ -88,66 +160,326 @@ class MainActivity : AppCompatActivity() {
         uiJob.cancel()
     }
 
-    private fun renderUi() {
-        val now = CommuteTimeResolver.nowWib()
-        val autoMode = CommuteTimeResolver.autoModeFor(now)
-        val modeDesc = if (autoMode == CommuteMode.BERANGKAT) {
-            "Mode Otomatis: Berangkat (01:00–11:59 WIB)"
-        } else {
-            "Mode Otomatis: Pulang (12:00–00:59 WIB)"
+    private fun renderAll() {
+        // Aurora backdrop matches active route mood
+        appRoot.setBackgroundResource(
+            if (selectedPreviewRoute.mode == CommuteMode.BERANGKAT) {
+                R.drawable.bg_aurora_berangkat
+            } else {
+                R.drawable.bg_aurora_pulang
+            }
+        )
+
+        tvSyncInfo.text = repo.getLastSyncSummary()
+
+        // Station pills
+        val sudVisible = repo.isSudirmanEnabled()
+        tabViews[CommuteRoute.SUD_PULANG]?.visibility = if (sudVisible) View.VISIBLE else View.GONE
+        if (!sudVisible && selectedPreviewRoute == CommuteRoute.SUD_PULANG) {
+            selectedPreviewRoute = CommuteRoute.KLDB_PULANG
         }
-        tvAutoModeInfo.text = modeDesc
-        tvSyncInfo.text = "Sumber data: ${repo.getLastSyncSummary()}"
 
-        val activeText = ContextCompat.getColor(this, R.color.brand_on_primary)
-        val inactiveText = ContextCompat.getColor(this, R.color.chip_inactive_text)
-
+        val activeText = ContextCompat.getColor(this, R.color.glass_pill_active_text)
+        val inactiveText = ContextCompat.getColor(this, R.color.app_text_primary)
         tabViews.forEach { (route, view) ->
-            val isSelected = route == selectedPreviewRoute
+            val selected = route == selectedPreviewRoute
             view.setBackgroundResource(
-                if (isSelected) R.drawable.chip_active_bg else R.drawable.chip_inactive_bg
+                if (selected) R.drawable.glass_pill_active_bg else R.drawable.glass_pill_bg
             )
-            view.setTextColor(if (isSelected) activeText else inactiveText)
+            view.setTextColor(if (selected) activeText else inactiveText)
         }
 
-        tvSelectedRouteDesc.text =
+        // Hero card always shows the real next train from NOW
+        val now = CommuteTimeResolver.nowWib()
+        val realNext = repo.getUpcomingTrains(selectedPreviewRoute, now, limit = 1).firstOrNull()
+        currentHeroTrain = realNext
+        renderHeroCard(realNext)
+
+        // Time-jump pills
+        renderTimeJumpPills()
+
+        // Schedule list (from NOW or from chosen jump hour)
+        val trains = if (customJumpMinute == null) {
+            tvListHeader.text = "Jadwal Berikutnya"
+            repo.getUpcomingTrains(selectedPreviewRoute, now, limit = 25)
+        } else {
+            val hhmm = TrainSchedule.formatHHmm(customJumpMinute!!)
+            tvListHeader.text = "Jadwal mulai $hhmm WIB"
+            repo.getUpcomingTrainsFromMinute(selectedPreviewRoute, customJumpMinute!!, limit = 25)
+        }
+
+        renderScheduleList(trains, isJumpMode = customJumpMinute != null)
+        updateLiveClockAndCountdown()
+    }
+
+    private fun renderHeroCard(next: UpcomingTrain?) {
+        heroStationRoute.text =
             "${selectedPreviewRoute.stationName} → ${selectedPreviewRoute.destinationLabel}"
 
-        val trains = repo.getUpcomingTrains(selectedPreviewRoute, now, limit = 20)
+        if (next == null) {
+            heroTime.text = "--:--"
+            heroDestKa.text = "Tidak ada jadwal"
+            heroLiveCountdown.text = "-"
+            heroUrgencyBadge.text = "-"
+            heroTransitCard.visibility = View.GONE
+            return
+        }
+
+        heroTime.text = next.schedule.timeWib
+        heroDestKa.text = "${next.destinationDisplay()}  •  KA ${next.schedule.trainId}"
+        heroUrgencyBadge.text = next.urgencyLabel()
+        applyAppUrgencyStyle(heroUrgencyBadge, next.urgency())
+
+        if (selectedPreviewRoute == CommuteRoute.RU_PULANG) {
+            val transit = repo.findSmartTransitForRu(next.schedule)
+            if (transit != null) {
+                heroTransitCard.visibility = View.VISIBLE
+                heroTransitCard.text =
+                    "🚆 Smart Transit: Tiba Tn. Abang ~${transit.arriveThbWib} → Sambung KA ${transit.connectingTrain.trainId} (${transit.connectingTrain.timeWib} • tunggu ${transit.waitMinutes} mnt) → Cikarang"
+            } else {
+                heroTransitCard.visibility = View.GONE
+            }
+        } else {
+            heroTransitCard.visibility = View.GONE
+        }
+    }
+
+    private fun updateLiveClockAndCountdown() {
+        val now = CommuteTimeResolver.nowWib()
+        val autoMode = repo.getAutoMode(now)
+        val modeLabel = if (autoMode == CommuteMode.BERANGKAT) "Auto Berangkat" else "Auto Pulang"
+        tvLiveClock.text = "${now.format(clockFmt)} WIB • $modeLabel"
+
+        val next = currentHeroTrain ?: return
+        if (next.isTomorrow) {
+            heroLiveCountdown.text = "Besok • ${next.schedule.timeWib}"
+            return
+        }
+        val depSec = next.schedule.departureMinuteOfDay() * 60
+        val nowSec = now.hour * 3600 + now.minute * 60 + now.second
+        val diffSec = depSec - nowSec
+        if (diffSec < 0) {
+            // Train just departed — refresh everything cleanly!
+            renderAll()
+            return
+        }
+        val h = diffSec / 3600
+        val m = (diffSec % 3600) / 60
+        val s = diffSec % 60
+        heroLiveCountdown.text = when {
+            h > 0 -> "${h}j ${m}m ${s}d"
+            m > 0 -> "$m mnt ${s.toString().padStart(2, '0')} dtk"
+            else -> "$s dtk lagi!"
+        }
+    }
+
+    private fun renderTimeJumpPills() {
+        timeJumpContainer.removeAllViews()
+        val presets = listOf(
+            "Sekarang" to null,
+            "05:00" to 5 * 60,
+            "06:00" to 6 * 60,
+            "07:00" to 7 * 60,
+            "16:00" to 16 * 60,
+            "17:00" to 17 * 60,
+            "18:00" to 18 * 60,
+            "19:00" to 19 * 60,
+            "20:00" to 20 * 60
+        )
+
+        val activeText = ContextCompat.getColor(this, R.color.glass_pill_active_text)
+        val inactiveText = ContextCompat.getColor(this, R.color.app_text_primary)
+        val dp = resources.displayMetrics.density
+
+        for ((label, minVal) in presets) {
+            val isSelected = customJumpMinute == minVal
+            val pill = createTimePill(label, isSelected, activeText, inactiveText, dp)
+            pill.setOnClickListener {
+                customJumpMinute = minVal
+                renderAll()
+            }
+            timeJumpContainer.addView(pill)
+        }
+
+        val isCustom = customJumpMinute != null && presets.none { it.second == customJumpMinute }
+        val customLabel = if (isCustom) {
+            "🕒 ${TrainSchedule.formatHHmm(customJumpMinute!!)}"
+        } else {
+            "Pilih Jam"
+        }
+        val customPill = createTimePill(customLabel, isCustom, activeText, inactiveText, dp)
+        customPill.setOnClickListener {
+            val now = CommuteTimeResolver.nowWib()
+            val initH = customJumpMinute?.div(60) ?: now.hour
+            val initM = customJumpMinute?.rem(60) ?: now.minute
+            TimePickerDialog(this, { _, hour, minute ->
+                customJumpMinute = hour * 60 + minute
+                renderAll()
+            }, initH, initM, true).show()
+        }
+        timeJumpContainer.addView(customPill)
+    }
+
+    private fun createTimePill(
+        label: String,
+        selected: Boolean,
+        activeText: Int,
+        inactiveText: Int,
+        dp: Float
+    ): TextView {
+        return TextView(this).apply {
+            text = label
+            textSize = 12f
+            gravity = Gravity.CENTER
+            setPadding((12 * dp).toInt(), 0, (12 * dp).toInt(), 0)
+            setBackgroundResource(if (selected) R.drawable.glass_pill_active_bg else R.drawable.glass_pill_bg)
+            setTextColor(if (selected) activeText else inactiveText)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                (30 * dp).toInt()
+            ).apply {
+                marginEnd = (6 * dp).toInt()
+            }
+        }
+    }
+
+    private fun renderScheduleList(trains: List<UpcomingTrain>, isJumpMode: Boolean) {
         listContainer.removeAllViews()
         val inflater = LayoutInflater.from(this)
-
-        val soonTextColor = ContextCompat.getColor(this, R.color.countdown_soon_text)
-        val normalTextColor = ContextCompat.getColor(this, R.color.countdown_normal_text)
 
         for (train in trains) {
             val row = inflater.inflate(R.layout.item_train_row, listContainer, false)
             row.findViewById<TextView>(R.id.item_time).text = train.schedule.timeWib
             row.findViewById<TextView>(R.id.item_dest).text = train.destinationDisplay()
-            row.findViewById<TextView>(R.id.item_ka).text = "KA ${train.schedule.trainId}"
-            val countdownTv = row.findViewById<TextView>(R.id.item_countdown)
-            countdownTv.text = train.countdownDisplay()
+            row.findViewById<TextView>(R.id.item_ka).text =
+                "KA ${train.schedule.trainId} • Tap untuk pengingat 🔔"
 
-            val isSoon = !train.isTomorrow && train.minutesUntil <= 10
-            countdownTv.setBackgroundResource(
-                if (isSoon) R.drawable.countdown_soon_bg else R.drawable.countdown_normal_bg
-            )
-            countdownTv.setTextColor(if (isSoon) soonTextColor else normalTextColor)
+            val countdownTv = row.findViewById<TextView>(R.id.item_countdown)
+            if (isJumpMode) {
+                countdownTv.text = if (train.isTomorrow) "Besok" else "+${train.countdownDisplay()}"
+                applyAppUrgencyStyle(countdownTv, UrgencyLevel.TOMORROW)
+            } else {
+                countdownTv.text = train.countdownDisplay()
+                applyAppUrgencyStyle(countdownTv, train.urgency())
+            }
+
+            val transitTv = row.findViewById<TextView>(R.id.item_transit_info)
+            if (selectedPreviewRoute == CommuteRoute.RU_PULANG) {
+                val transit = repo.findSmartTransitForRu(train.schedule)
+                if (transit != null) {
+                    transitTv.visibility = View.VISIBLE
+                    transitTv.text =
+                        "🚆 Tiba THB ~${transit.arriveThbWib} → KA ${transit.connectingTrain.trainId} (${transit.connectingTrain.timeWib} • tunggu ${transit.waitMinutes} mnt) → Cikarang"
+                } else {
+                    transitTv.visibility = View.GONE
+                }
+            } else {
+                transitTv.visibility = View.GONE
+            }
+
+            row.setOnClickListener {
+                requestReminderFor(train)
+            }
             listContainer.addView(row)
         }
     }
 
+    private fun applyAppUrgencyStyle(tv: TextView, urgency: UrgencyLevel) {
+        val (bgRes, textRes) = when (urgency) {
+            UrgencyLevel.CRITICAL -> R.drawable.urgency_critical_bg to R.color.app_urgency_critical_text
+            UrgencyLevel.HURRY -> R.drawable.urgency_hurry_bg to R.color.app_urgency_hurry_text
+            UrgencyLevel.SAFE -> R.drawable.urgency_safe_bg to R.color.app_urgency_safe_text
+            UrgencyLevel.TOMORROW -> R.drawable.urgency_tomorrow_bg to R.color.app_urgency_tomorrow_text
+        }
+        tv.setBackgroundResource(bgRes)
+        tv.setTextColor(ContextCompat.getColor(this, textRes))
+    }
+
+    private fun requestReminderFor(train: UpcomingTrain) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                pendingReminderTrain = train
+                notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                return
+            }
+        }
+        showReminderDialog(train)
+    }
+
+    private fun showReminderDialog(train: UpcomingTrain) {
+        val now = CommuteTimeResolver.nowWib()
+        val nowMin = now.hour * 60 + now.minute
+        val depMin = train.schedule.departureMinuteOfDay()
+        val actualMinutesUntil = if (depMin >= nowMin) depMin - nowMin else (1440 - nowMin) + depMin
+
+        val options = arrayOf("5 menit sebelum", "10 menit sebelum", "15 menit sebelum")
+        val leadTimes = intArrayOf(5, 10, 15)
+
+        AlertDialog.Builder(this)
+            .setTitle("Pengingat KA ${train.schedule.trainId} (${train.schedule.timeWib} WIB)")
+            .setItems(options) { _, which ->
+                val lead = leadTimes[which]
+                val scheduled = TrainReminderReceiver.scheduleReminder(
+                    context = this,
+                    stationName = selectedPreviewRoute.stationName,
+                    destination = train.destinationDisplay(),
+                    trainId = train.schedule.trainId,
+                    timeWib = train.schedule.timeWib,
+                    minutesUntilDeparture = actualMinutesUntil,
+                    minutesBefore = lead
+                )
+                val msg = if (scheduled) {
+                    "Pengingat dipasang $lead menit sebelum ${train.schedule.timeWib} WIB"
+                } else {
+                    "Waktu keberangkatan kurang dari $lead menit lagi"
+                }
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun showSettingsDialog() {
+        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_settings, null)
+        val etBerangkat = dialogView.findViewById<EditText>(R.id.et_berangkat_hour)
+        val etPulang = dialogView.findViewById<EditText>(R.id.et_pulang_hour)
+        val cbSudirman = dialogView.findViewById<CheckBox>(R.id.cb_enable_sudirman)
+
+        etBerangkat.setText(repo.getBerangkatStartHour().toString())
+        etPulang.setText(repo.getPulangStartHour().toString())
+        cbSudirman.isChecked = repo.isSudirmanEnabled()
+
+        AlertDialog.Builder(this)
+            .setTitle("Pengaturan Jadwal & Stasiun")
+            .setView(dialogView)
+            .setPositiveButton("Simpan") { _, _ ->
+                val bHour = etBerangkat.text.toString().toIntOrNull()?.coerceIn(0, 23) ?: 1
+                val pHour = etPulang.text.toString().toIntOrNull()?.coerceIn(0, 23) ?: 12
+                repo.setScheduleHours(bHour, pHour)
+                repo.setSudirmanEnabled(cbSudirman.isChecked)
+                KrlScheduleWidgetProvider.refreshAllWidgets(this)
+                renderAll()
+                Toast.makeText(this, "Pengaturan disimpan", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
     private fun syncNow() {
         btnSyncNow.isEnabled = false
-        btnSyncNow.text = "Syncing..."
+        btnSyncNow.alpha = 0.5f
         uiScope.launch {
             val result = repo.syncAllFromApi()
             withContext(Dispatchers.Main) {
                 btnSyncNow.isEnabled = true
-                btnSyncNow.text = "Sync API"
+                btnSyncNow.alpha = 1f
                 Toast.makeText(this@MainActivity, result.message, Toast.LENGTH_SHORT).show()
                 KrlScheduleWidgetProvider.refreshAllWidgets(this@MainActivity)
-                renderUi()
+                renderAll()
             }
         }
     }

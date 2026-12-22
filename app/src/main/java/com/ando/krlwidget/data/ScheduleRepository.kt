@@ -23,10 +23,45 @@ class ScheduleRepository(private val context: Context) {
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    fun getBerangkatStartHour(): Int = prefs.getInt(KEY_BERANGKAT_START_HOUR, 1).coerceIn(0, 23)
+
+    fun getPulangStartHour(): Int = prefs.getInt(KEY_PULANG_START_HOUR, 12).coerceIn(0, 23)
+
+    fun setScheduleHours(berangkatStart: Int, pulangStart: Int) {
+        prefs.edit()
+            .putInt(KEY_BERANGKAT_START_HOUR, berangkatStart.coerceIn(0, 23))
+            .putInt(KEY_PULANG_START_HOUR, pulangStart.coerceIn(0, 23))
+            .remove(KEY_OVERRIDE_MODE)
+            .remove(KEY_OVERRIDE_WINDOW)
+            .apply()
+    }
+
+    fun isSudirmanEnabled(): Boolean = prefs.getBoolean(KEY_INCLUDE_SUDIRMAN, false)
+
+    fun setSudirmanEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_INCLUDE_SUDIRMAN, enabled).apply()
+        if (!enabled && getSelectedPulangRoute() == CommuteRoute.SUD_PULANG) {
+            setSelectedPulangRoute(CommuteRoute.KLDB_PULANG)
+        }
+    }
+
+    fun getEnabledPulangRoutes(): List<CommuteRoute> {
+        val base = mutableListOf(
+            CommuteRoute.KLDB_PULANG,
+            CommuteRoute.THB_PULANG,
+            CommuteRoute.RU_PULANG
+        )
+        if (isSudirmanEnabled()) {
+            base.add(CommuteRoute.SUD_PULANG)
+        }
+        return base
+    }
+
     fun getSelectedPulangRoute(): CommuteRoute {
         val code = prefs.getString(KEY_SELECTED_PULANG_STATION, CommuteRoute.KLDB_PULANG.stationCode)
         val route = CommuteRoute.fromStationCode(code)
-        return if (route.mode == CommuteMode.PULANG) route else CommuteRoute.KLDB_PULANG
+        val enabled = getEnabledPulangRoutes()
+        return if (route in enabled) route else CommuteRoute.KLDB_PULANG
     }
 
     fun setSelectedPulangRoute(route: CommuteRoute) {
@@ -34,9 +69,24 @@ class ScheduleRepository(private val context: Context) {
         prefs.edit().putString(KEY_SELECTED_PULANG_STATION, route.stationCode).apply()
     }
 
+    fun cycleSelectedPulangRoute(): CommuteRoute {
+        val enabled = getEnabledPulangRoutes()
+        val current = getSelectedPulangRoute()
+        val idx = enabled.indexOf(current).coerceAtLeast(0)
+        val next = enabled[(idx + 1) % enabled.size]
+        setSelectedPulangRoute(next)
+        return next
+    }
+
+    fun getAutoMode(now: ZonedDateTime = CommuteTimeResolver.nowWib()): CommuteMode {
+        return CommuteTimeResolver.autoModeFor(now, getBerangkatStartHour(), getPulangStartHour())
+    }
+
     fun getActiveMode(now: ZonedDateTime = CommuteTimeResolver.nowWib()): CommuteMode {
-        val autoMode = CommuteTimeResolver.autoModeFor(now)
-        val currentWindow = CommuteTimeResolver.windowKeyFor(now)
+        val bStart = getBerangkatStartHour()
+        val pStart = getPulangStartHour()
+        val autoMode = CommuteTimeResolver.autoModeFor(now, bStart, pStart)
+        val currentWindow = CommuteTimeResolver.windowKeyFor(now, bStart, pStart)
         val savedWindow = prefs.getString(KEY_OVERRIDE_WINDOW, null)
         val savedOverride = prefs.getString(KEY_OVERRIDE_MODE, null)
 
@@ -47,15 +97,21 @@ class ScheduleRepository(private val context: Context) {
     }
 
     fun isManualModeOverride(now: ZonedDateTime = CommuteTimeResolver.nowWib()): Boolean {
-        val currentWindow = CommuteTimeResolver.windowKeyFor(now)
+        val currentWindow = CommuteTimeResolver.windowKeyFor(
+            now,
+            getBerangkatStartHour(),
+            getPulangStartHour()
+        )
         val savedWindow = prefs.getString(KEY_OVERRIDE_WINDOW, null)
         val savedOverride = prefs.getString(KEY_OVERRIDE_MODE, null)
         return savedWindow == currentWindow && savedOverride != null
     }
 
     fun toggleModeOverride(now: ZonedDateTime = CommuteTimeResolver.nowWib()) {
-        val autoMode = CommuteTimeResolver.autoModeFor(now)
-        val currentWindow = CommuteTimeResolver.windowKeyFor(now)
+        val bStart = getBerangkatStartHour()
+        val pStart = getPulangStartHour()
+        val autoMode = CommuteTimeResolver.autoModeFor(now, bStart, pStart)
+        val currentWindow = CommuteTimeResolver.windowKeyFor(now, bStart, pStart)
         val currentActive = getActiveMode(now)
         val nextMode = if (currentActive == CommuteMode.BERANGKAT) {
             CommuteMode.PULANG
@@ -74,13 +130,6 @@ class ScheduleRepository(private val context: Context) {
                 .putString(KEY_OVERRIDE_WINDOW, currentWindow)
                 .apply()
         }
-    }
-
-    fun clearModeOverride() {
-        prefs.edit()
-            .remove(KEY_OVERRIDE_MODE)
-            .remove(KEY_OVERRIDE_WINDOW)
-            .apply()
     }
 
     fun getActiveRoute(now: ZonedDateTime = CommuteTimeResolver.nowWib()): CommuteRoute {
@@ -112,19 +161,26 @@ class ScheduleRepository(private val context: Context) {
         now: ZonedDateTime = CommuteTimeResolver.nowWib(),
         limit: Int = 5
     ): List<UpcomingTrain> {
+        val nowMin = now.hour * 60 + now.minute
+        return getUpcomingTrainsFromMinute(route, nowMin, limit)
+    }
+
+    fun getUpcomingTrainsFromMinute(
+        route: CommuteRoute,
+        fromMinuteOfDay: Int,
+        limit: Int = 20
+    ): List<UpcomingTrain> {
         val all = getSchedulesFor(route).sortedBy { it.departureMinuteOfDay() }
         if (all.isEmpty()) return emptyList()
 
-        val nowMin = now.hour * 60 + now.minute
         val result = mutableListOf<UpcomingTrain>()
-
         for (item in all) {
             val depMin = item.departureMinuteOfDay()
-            if (depMin >= nowMin) {
+            if (depMin >= fromMinuteOfDay) {
                 result.add(
                     UpcomingTrain(
                         schedule = item,
-                        minutesUntil = depMin - nowMin,
+                        minutesUntil = depMin - fromMinuteOfDay,
                         isTomorrow = false
                     )
                 )
@@ -132,13 +188,12 @@ class ScheduleRepository(private val context: Context) {
             }
         }
 
-        // Fill remaining slots with earliest trains of tomorrow
         for (item in all) {
             val depMin = item.departureMinuteOfDay()
             result.add(
                 UpcomingTrain(
                     schedule = item,
-                    minutesUntil = (24 * 60 - nowMin) + depMin,
+                    minutesUntil = (24 * 60 - fromMinuteOfDay) + depMin,
                     isTomorrow = true
                 )
             )
@@ -146,6 +201,31 @@ class ScheduleRepository(private val context: Context) {
         }
 
         return result
+    }
+
+    /**
+     * Smart Transit Calculator for BSD commute:
+     * Rawa Buntu (RU) -> Tanah Abang (THB) -> Cikarang (CKR)
+     */
+    fun findSmartTransitForRu(ruTrain: TrainSchedule): TransitConnection? {
+        val depMin = ruTrain.departureMinuteOfDay()
+        val arrMin = ruTrain.arrivalMinuteOfDay() ?: ((depMin + DEFAULT_RU_TO_THB_MIN) % 1440)
+        val arriveWib = TrainSchedule.formatHHmm(arrMin)
+        val earliestConnectMin = arrMin + MIN_TRANSFER_BUFFER_MIN
+
+        val thbTrains = getSchedulesFor(CommuteRoute.THB_PULANG)
+            .sortedBy { it.departureMinuteOfDay() }
+        if (thbTrains.isEmpty()) return null
+
+        val match = thbTrains.firstOrNull { it.departureMinuteOfDay() >= earliestConnectMin }
+            ?: return null
+
+        val wait = match.departureMinuteOfDay() - arrMin
+        return TransitConnection(
+            arriveThbWib = arriveWib,
+            connectingTrain = match,
+            waitMinutes = wait
+        )
     }
 
     suspend fun syncAllFromApi(): SyncResult = withContext(Dispatchers.IO) {
@@ -197,7 +277,7 @@ class ScheduleRepository(private val context: Context) {
             connectTimeout = 10_000
             readTimeout = 10_000
             setRequestProperty("Accept", "application/json")
-            setRequestProperty("User-Agent", "KRLWidget-Android/1.0")
+            setRequestProperty("User-Agent", "KRLWidget-Android/2.0")
         }
         try {
             if (conn.responseCode !in 200..299) {
@@ -227,13 +307,12 @@ class ScheduleRepository(private val context: Context) {
             val trainId = obj.optString("train_id", "")
             val destId = obj.optString("station_destination_id", "")
             val routeName = obj.optString("route", "")
-            val departsAt = obj.optString("departs_at", "")
-            val timeWib = utcTimestampToWibHHmm(departsAt) ?: continue
+            val timeWib = utcTimestampToWibHHmm(obj.optString("departs_at", "")) ?: continue
+            val arrivesWib = utcTimestampToWibHHmm(obj.optString("arrives_at", ""))
 
             val viaMri = if (mriTrainIds.isNotEmpty()) {
                 mriTrainIds.contains(trainId) || destId == "AK"
             } else {
-                // Verified pattern from GAPEKA: Cikarang-KPB via Manggarai uses 5xxx train numbers
                 destId == "AK" || (destId == "KPB" && trainId.startsWith("5"))
             }
 
@@ -242,6 +321,7 @@ class ScheduleRepository(private val context: Context) {
                 CommuteRoute.KLDB_PULANG -> destId == "CKR"
                 CommuteRoute.THB_PULANG -> destId == "CKR"
                 CommuteRoute.RU_PULANG -> destId == "THB"
+                CommuteRoute.SUD_PULANG -> destId == "CKR"
             }
 
             if (!matches) continue
@@ -254,6 +334,7 @@ class ScheduleRepository(private val context: Context) {
                     destId = destId,
                     route = routeName,
                     timeWib = timeWib,
+                    arrivesWib = arrivesWib,
                     viaMri = viaMri
                 )
             )
@@ -267,9 +348,7 @@ class ScheduleRepository(private val context: Context) {
         val utcHour = match.groupValues[1].toIntOrNull() ?: return null
         val utcMin = match.groupValues[2].toIntOrNull() ?: return null
         val wibTotalMin = (utcHour * 60 + utcMin + 7 * 60) % (24 * 60)
-        val hh = (wibTotalMin / 60).toString().padStart(2, '0')
-        val mm = (wibTotalMin % 60).toString().padStart(2, '0')
-        return "$hh:$mm"
+        return TrainSchedule.formatHHmm(wibTotalMin)
     }
 
     private fun serializeList(items: List<TrainSchedule>): String {
@@ -281,6 +360,9 @@ class ScheduleRepository(private val context: Context) {
                     put("destId", item.destId)
                     put("route", item.route)
                     put("timeWib", item.timeWib)
+                    if (!item.arrivesWib.isNullOrBlank()) {
+                        put("arrivesWib", item.arrivesWib)
+                    }
                     put("viaMri", item.viaMri)
                 }
             )
@@ -300,6 +382,7 @@ class ScheduleRepository(private val context: Context) {
                             destId = obj.optString("destId", ""),
                             route = obj.optString("route", ""),
                             timeWib = obj.optString("timeWib", "00:00"),
+                            arrivesWib = obj.optString("arrivesWib", "").ifBlank { null },
                             viaMri = obj.optBoolean("viaMri", false)
                         )
                     )
@@ -328,7 +411,12 @@ class ScheduleRepository(private val context: Context) {
         private const val KEY_OVERRIDE_MODE = "override_mode"
         private const val KEY_OVERRIDE_WINDOW = "override_window"
         private const val KEY_LAST_SYNC_MS = "last_sync_ms"
+        private const val KEY_BERANGKAT_START_HOUR = "berangkat_start_hour"
+        private const val KEY_PULANG_START_HOUR = "pulang_start_hour"
+        private const val KEY_INCLUDE_SUDIRMAN = "include_sudirman"
         private const val API_BASE_URL = "https://api.comuline.com/v1/schedule"
+        private const val DEFAULT_RU_TO_THB_MIN = 31
+        private const val MIN_TRANSFER_BUFFER_MIN = 4
         private val TIME_REGEX = Regex("""(\d{2}):(\d{2}):\d{2}""")
     }
 }

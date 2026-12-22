@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Frosted translucent base -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/widget_glass_fill" />
+            <corners android:radius="26dp" />
+        </shape>
+    </item>
+    <!-- Top specular liquid-glass sheen -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="@color/widget_glass_sheen_top"
+                android:centerColor="#00FFFFFF"
+                android:endColor="#00FFFFFF"
+                android:type="linear" />
+            <corners android:radius="26dp" />
+            <stroke
+                android:width="1dp"
+                android:color="@color/widget_glass_border" />
+        </shape>
+    </item>
+</layer-list>

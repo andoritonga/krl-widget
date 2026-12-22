@@ -1,22 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_bg">#FFFFFF</color>
-    <color name="widget_border">#E2E8F0</color>
-    <color name="row_bg">#F4F7FB</color>
-    <color name="text_primary">#0F172A</color>
-    <color name="text_secondary">#475569</color>
-    <color name="text_muted">#64748B</color>
-    <color name="brand_primary">#0077CC</color>
-    <color name="brand_on_primary">#FFFFFF</color>
-    <color name="chip_inactive_bg">#EEF2F6</color>
-    <color name="chip_inactive_text">#334155</color>
-    <color name="badge_berangkat_bg">#E0F2FE</color>
+    <!-- Widget Adaptive Frosted Liquid Glass (Light) -->
+    <color name="widget_glass_fill">#CCF4F8FF</color>
+    <color name="widget_glass_sheen_top">#70FFFFFF</color>
+    <color name="widget_glass_border">#CCFFFFFF</color>
+    <color name="widget_chip_bg">#55FFFFFF</color>
+    <color name="widget_chip_border">#99FFFFFF</color>
+    <color name="widget_chip_active_fill">#E60284C7</color>
+    <color name="widget_text_primary">#0B1324</color>
+    <color name="widget_text_secondary">#334155</color>
+    <color name="widget_text_muted">#475569</color>
+    <color name="widget_on_accent">#FFFFFF</color>
+
+    <!-- App Liquid Glass (Always over rich Aurora backdrop) -->
+    <color name="app_text_primary">#F8FAFC</color>
+    <color name="app_text_secondary">#CBD5E1</color>
+    <color name="app_text_muted">#94A3B8</color>
+    <color name="glass_card_fill">#22FFFFFF</color>
+    <color name="glass_card_border">#48FFFFFF</color>
+    <color name="glass_hero_fill">#2EFFFFFF</color>
+    <color name="glass_hero_border">#66FFFFFF</color>
+    <color name="glass_pill_fill">#1FFFFFFF</color>
+    <color name="glass_pill_border">#3DFFFFFF</color>
+    <color name="glass_pill_active_fill">#E638BDF8</color>
+    <color name="glass_pill_active_text">#042035</color>
+
+    <!-- Mode & Urgency Accents -->
+    <color name="brand_primary">#38BDF8</color>
+    <color name="brand_on_primary">#042035</color>
+    <color name="badge_berangkat_fill">#3838BDF8</color>
+    <color name="badge_berangkat_border">#807DD3FC</color>
     <color name="badge_berangkat_text">#0369A1</color>
-    <color name="badge_pulang_bg">#FEF3C7</color>
+    <color name="badge_pulang_fill">#38F59E0B</color>
+    <color name="badge_pulang_border">#80FCD34D</color>
     <color name="badge_pulang_text">#B45309</color>
-    <color name="countdown_soon_bg">#DCFCE7</color>
-    <color name="countdown_soon_text">#15803D</color>
-    <color name="countdown_normal_bg">#E2E8F0</color>
-    <color name="countdown_normal_text">#334155</color>
-    <color name="app_bg">#F8FAFC</color>
+
+    <color name="urgency_safe_fill">#3010B981</color>
+    <color name="urgency_safe_border">#7034D399</color>
+    <color name="urgency_safe_text">#047857</color>
+
+    <color name="urgency_hurry_fill">#36F59E0B</color>
+    <color name="urgency_hurry_border">#80FBBF24</color>
+    <color name="urgency_hurry_text">#B45309</color>
+
+    <color name="urgency_critical_fill">#3DF43F5E</color>
+    <color name="urgency_critical_border">#90FB7185</color>
+    <color name="urgency_critical_text">#BE123C</color>
+
+    <color name="urgency_tomorrow_fill">#2464748B</color>
+    <color name="urgency_tomorrow_border">#5594A3B8</color>
+    <color name="urgency_tomorrow_text">#334155</color>
+
+    <!-- App-specific high-contrast urgency text on dark aurora -->
+    <color name="app_urgency_safe_text">#6EE7B7</color>
+    <color name="app_urgency_hurry_text">#FDE68A</color>
+    <color name="app_urgency_critical_text">#FDA4AF</color>
+    <color name="app_urgency_tomorrow_text">#CBD5E1</color>
+    <color name="app_transit_fill">#2838BDF8</color>
+    <color name="app_transit_border">#557DD3FC</color>
 </resources>
