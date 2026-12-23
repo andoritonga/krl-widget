@@ -6,9 +6,9 @@
     android:background="@drawable/widget_glass_pill_bg"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingLeft="10dp"
+    android:paddingLeft="12dp"
     android:paddingTop="6dp"
-    android:paddingRight="10dp"
+    android:paddingRight="12dp"
     android:paddingBottom="6dp">
 
     <TextView
@@ -16,9 +16,10 @@
         android:layout_width="wrap_content"
         android:layout_height="28dp"
         android:background="@drawable/widget_chip_inactive_bg"
+        android:fontFamily="sans-serif-medium"
         android:gravity="center"
-        android:paddingLeft="8dp"
-        android:paddingRight="8dp"
+        android:paddingLeft="9dp"
+        android:paddingRight="9dp"
         android:text="TLM"
         android:textColor="@color/widget_text_primary"
         android:textSize="12sp"
@@ -27,7 +28,7 @@
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="9dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -35,8 +36,10 @@
             android:id="@+id/w21_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
             android:includeFontPadding="false"
-            android:letterSpacing="-0.02"
+            android:letterSpacing="-0.03"
             android:text="06:23"
             android:textColor="@color/widget_text_primary"
             android:textSize="28sp"
@@ -47,6 +50,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
             android:maxLines="1"
             android:text="→ Angke"
             android:textColor="@color/widget_text_secondary"
@@ -59,6 +63,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/urgency_safe_bg"
+        android:fontFamily="sans-serif-medium"
+        android:fontFeatureSettings="tnum"
         android:paddingLeft="10dp"
         android:paddingTop="5dp"
         android:paddingRight="10dp"

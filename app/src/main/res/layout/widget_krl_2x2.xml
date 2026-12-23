@@ -5,9 +5,9 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_glass_bg"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="14dp">
 
-    <!-- Top row: Station pill + refresh -->
+    <!-- Top row: Station pill + vector refresh -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -22,6 +22,7 @@
             android:layout_weight="1"
             android:background="@drawable/widget_chip_inactive_bg"
             android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
             android:gravity="center_vertical"
             android:maxLines="1"
             android:paddingLeft="10dp"
@@ -31,16 +32,15 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
-        <TextView
+        <ImageView
             android:id="@+id/w22_refresh"
             android:layout_width="28dp"
             android:layout_height="28dp"
             android:background="@drawable/widget_chip_inactive_bg"
-            android:gravity="center"
-            android:text="↻"
-            android:textColor="@color/widget_text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:contentDescription="Refresh"
+            android:padding="6dp"
+            android:src="@drawable/ic_refresh"
+            android:tint="@color/widget_text_primary" />
     </LinearLayout>
 
     <!-- Center Hero: Giant Next Train Time + Countdown -->
@@ -56,6 +56,8 @@
             android:id="@+id/w22_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
             android:includeFontPadding="false"
             android:letterSpacing="-0.03"
             android:text="06:23"
@@ -69,6 +71,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
             android:maxLines="1"
             android:text="→ Angke • via MRI"
             android:textColor="@color/widget_text_secondary"
@@ -79,8 +82,10 @@
             android:id="@+id/w22_countdown"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="7dp"
             android:background="@drawable/urgency_safe_bg"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
             android:paddingLeft="11dp"
             android:paddingTop="4dp"
             android:paddingRight="11dp"
@@ -97,6 +102,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
+        android:fontFeatureSettings="tnum"
         android:maxLines="1"
         android:text="Lanjut: 06:37"
         android:textColor="@color/widget_text_muted"

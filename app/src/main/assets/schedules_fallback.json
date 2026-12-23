@@ -1,16 +1,8 @@
 {
-  "generatedAt": "2026-12-22T09:57:48.611Z",
-  "source": "comuline.com",
+  "generatedAt": "2026-12-23T02:38:38.333Z",
+  "source": "comuline.com (GAPEKA 2025 fresh only)",
   "stations": {
     "TLM": [
-      {
-        "trainId": "5025",
-        "destId": "AK",
-        "route": "CIKARANG-ANGKE",
-        "timeWib": "04:16",
-        "arrivesWib": "05:29",
-        "viaMri": true
-      },
       {
         "trainId": "5027",
         "destId": "AK",
@@ -36,27 +28,11 @@
         "viaMri": true
       },
       {
-        "trainId": "5503",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "04:48",
-        "arrivesWib": "06:07",
-        "viaMri": true
-      },
-      {
         "trainId": "5507",
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "04:48",
         "arrivesWib": "06:12",
-        "viaMri": true
-      },
-      {
-        "trainId": "5031",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "04:55",
-        "arrivesWib": "06:13",
         "viaMri": true
       },
       {
@@ -108,35 +84,11 @@
         "viaMri": true
       },
       {
-        "trainId": "5513",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "06:29",
-        "arrivesWib": "07:49",
-        "viaMri": true
-      },
-      {
-        "trainId": "5515A",
-        "destId": "AK",
-        "route": "CIKARANG-ANGKE",
-        "timeWib": "06:42",
-        "arrivesWib": "07:58",
-        "viaMri": true
-      },
-      {
         "trainId": "5517",
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "06:49",
         "arrivesWib": "08:12",
-        "viaMri": true
-      },
-      {
-        "trainId": "5517A",
-        "destId": "AK",
-        "route": "CIKARANG-ANGKE",
-        "timeWib": "06:50",
-        "arrivesWib": "08:09",
         "viaMri": true
       },
       {
@@ -156,14 +108,6 @@
         "viaMri": true
       },
       {
-        "trainId": "5051",
-        "destId": "AK",
-        "route": "CIKARANG-ANGKE",
-        "timeWib": "07:28",
-        "arrivesWib": "08:43",
-        "viaMri": true
-      },
-      {
         "trainId": "5063",
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
@@ -177,14 +121,6 @@
         "route": "CIKARANG-ANGKE",
         "timeWib": "08:05",
         "arrivesWib": "09:17",
-        "viaMri": true
-      },
-      {
-        "trainId": "5529B",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "08:15",
-        "arrivesWib": "09:37",
         "viaMri": true
       },
       {
@@ -268,35 +204,11 @@
         "viaMri": true
       },
       {
-        "trainId": "5083A",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "11:13",
-        "arrivesWib": "12:29",
-        "viaMri": true
-      },
-      {
         "trainId": "5539",
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "11:18",
         "arrivesWib": "12:46",
-        "viaMri": true
-      },
-      {
-        "trainId": "5545",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "11:23",
-        "arrivesWib": "12:46",
-        "viaMri": true
-      },
-      {
-        "trainId": "5087",
-        "destId": "AK",
-        "route": "CIKARANG-ANGKE",
-        "timeWib": "11:35",
-        "arrivesWib": "12:44",
         "viaMri": true
       },
       {
@@ -316,14 +228,6 @@
         "viaMri": true
       },
       {
-        "trainId": "5093",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "12:04",
-        "arrivesWib": "13:28",
-        "viaMri": true
-      },
-      {
         "trainId": "5543",
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
@@ -337,14 +241,6 @@
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "12:42",
         "arrivesWib": "14:11",
-        "viaMri": true
-      },
-      {
-        "trainId": "5099",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "12:47",
-        "arrivesWib": "14:07",
         "viaMri": true
       },
       {
@@ -364,14 +260,6 @@
         "viaMri": true
       },
       {
-        "trainId": "5555",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "13:21",
-        "arrivesWib": "14:44",
-        "viaMri": true
-      },
-      {
         "trainId": "5547",
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
@@ -385,14 +273,6 @@
         "route": "CIKARANG-ANGKE",
         "timeWib": "13:36",
         "arrivesWib": "14:52",
-        "viaMri": true
-      },
-      {
-        "trainId": "5107",
-        "destId": "AK",
-        "route": "CIKARANG-ANGKE",
-        "timeWib": "13:41",
-        "arrivesWib": "14:58",
         "viaMri": true
       },
       {
@@ -412,27 +292,11 @@
         "viaMri": true
       },
       {
-        "trainId": "5121",
-        "destId": "AK",
-        "route": "CIKARANG-ANGKE",
-        "timeWib": "15:18",
-        "arrivesWib": "16:28",
-        "viaMri": true
-      },
-      {
         "trainId": "5133",
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "15:28",
         "arrivesWib": "16:41",
-        "viaMri": true
-      },
-      {
-        "trainId": "5569",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "15:41",
-        "arrivesWib": "17:09",
         "viaMri": true
       },
       {
@@ -452,35 +316,11 @@
         "viaMri": true
       },
       {
-        "trainId": "5127",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "15:56",
-        "arrivesWib": "17:14",
-        "viaMri": true
-      },
-      {
-        "trainId": "5129",
-        "destId": "AK",
-        "route": "CIKARANG-ANGKE",
-        "timeWib": "16:05",
-        "arrivesWib": "17:18",
-        "viaMri": true
-      },
-      {
         "trainId": "5145",
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "16:11",
         "arrivesWib": "17:28",
-        "viaMri": true
-      },
-      {
-        "trainId": "5131",
-        "destId": "AK",
-        "route": "CIKARANG-ANGKE",
-        "timeWib": "16:27",
-        "arrivesWib": "17:39",
         "viaMri": true
       },
       {
@@ -492,35 +332,11 @@
         "viaMri": true
       },
       {
-        "trainId": "5135A",
-        "destId": "AK",
-        "route": "CIKARANG-ANGKE",
-        "timeWib": "16:46",
-        "arrivesWib": "18:03",
-        "viaMri": true
-      },
-      {
         "trainId": "5151",
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "16:56",
         "arrivesWib": "18:07",
-        "viaMri": true
-      },
-      {
-        "trainId": "5137",
-        "destId": "AK",
-        "route": "CIKARANG-ANGKE",
-        "timeWib": "16:59",
-        "arrivesWib": "18:13",
-        "viaMri": true
-      },
-      {
-        "trainId": "5577A",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "17:25",
-        "arrivesWib": "18:45",
         "viaMri": true
       },
       {
@@ -540,14 +356,6 @@
         "viaMri": true
       },
       {
-        "trainId": "5583",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "18:13",
-        "arrivesWib": "19:39",
-        "viaMri": true
-      },
-      {
         "trainId": "5567",
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
@@ -556,35 +364,11 @@
         "viaMri": true
       },
       {
-        "trainId": "5149",
-        "destId": "AK",
-        "route": "CIKARANG-ANGKE",
-        "timeWib": "18:29",
-        "arrivesWib": "19:40",
-        "viaMri": true
-      },
-      {
-        "trainId": "5585",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "18:34",
-        "arrivesWib": "19:59",
-        "viaMri": true
-      },
-      {
         "trainId": "5167",
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "18:38",
         "arrivesWib": "19:51",
-        "viaMri": true
-      },
-      {
-        "trainId": "5153A",
-        "destId": "AK",
-        "route": "CIKARANG-ANGKE",
-        "timeWib": "18:50",
-        "arrivesWib": "20:08",
         "viaMri": true
       },
       {
@@ -604,27 +388,11 @@
         "viaMri": true
       },
       {
-        "trainId": "5587B",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "19:15",
-        "arrivesWib": "20:46",
-        "viaMri": true
-      },
-      {
         "trainId": "5575",
         "destId": "KPB",
         "route": "CIKARANG-KAMPUNGBANDAN",
         "timeWib": "19:24",
         "arrivesWib": "20:47",
-        "viaMri": true
-      },
-      {
-        "trainId": "5589",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "19:40",
-        "arrivesWib": "20:59",
         "viaMri": true
       },
       {
@@ -636,27 +404,11 @@
         "viaMri": true
       },
       {
-        "trainId": "5163",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "20:14",
-        "arrivesWib": "21:37",
-        "viaMri": true
-      },
-      {
         "trainId": "5181",
         "destId": "AK",
         "route": "CIKARANG-ANGKE",
         "timeWib": "20:14",
         "arrivesWib": "21:32",
-        "viaMri": true
-      },
-      {
-        "trainId": "5165",
-        "destId": "AK",
-        "route": "CIKARANG-ANGKE",
-        "timeWib": "20:40",
-        "arrivesWib": "21:50",
         "viaMri": true
       },
       {
@@ -673,14 +425,6 @@
         "route": "CIKARANG-ANGKE",
         "timeWib": "21:12",
         "arrivesWib": "22:28",
-        "viaMri": true
-      },
-      {
-        "trainId": "5597",
-        "destId": "KPB",
-        "route": "CIKARANG-KAMPUNGBANDAN",
-        "timeWib": "21:19",
-        "arrivesWib": "22:37",
         "viaMri": true
       },
       {
@@ -706,14 +450,6 @@
         "timeWib": "22:24",
         "arrivesWib": "23:42",
         "viaMri": true
-      },
-      {
-        "trainId": "5183A",
-        "destId": "AK",
-        "route": "CIKARANG-ANGKE",
-        "timeWib": "22:39",
-        "arrivesWib": "23:50",
-        "viaMri": true
       }
     ],
     "KLDB": [
@@ -723,14 +459,6 @@
         "route": "ANGKE-CIKARANG",
         "timeWib": "00:01",
         "arrivesWib": "00:36",
-        "viaMri": false
-      },
-      {
-        "trainId": "5174A",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "00:03",
-        "arrivesWib": "00:40",
         "viaMri": false
       },
       {
@@ -766,14 +494,6 @@
         "viaMri": false
       },
       {
-        "trainId": "4000",
-        "destId": "CKR",
-        "route": "JAKARTAKOTA-CIKARANG",
-        "timeWib": "04:56",
-        "arrivesWib": "05:32",
-        "viaMri": false
-      },
-      {
         "trainId": "5008",
         "destId": "CKR",
         "route": "MANGGARAI-CIKARANG",
@@ -796,14 +516,6 @@
         "timeWib": "05:35",
         "arrivesWib": "05:49",
         "viaMri": true
-      },
-      {
-        "trainId": "4002",
-        "destId": "CKR",
-        "route": "JAKARTAKOTA-CIKARANG",
-        "timeWib": "05:39",
-        "arrivesWib": "06:15",
-        "viaMri": false
       },
       {
         "trainId": "5018",
@@ -846,27 +558,11 @@
         "viaMri": false
       },
       {
-        "trainId": "5032",
-        "destId": "CKR",
-        "route": "ANGKE-CIKARANG",
-        "timeWib": "06:58",
-        "arrivesWib": "07:34",
-        "viaMri": true
-      },
-      {
         "trainId": "6004",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "07:02",
         "arrivesWib": "07:36",
-        "viaMri": true
-      },
-      {
-        "trainId": "4010",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "07:04",
-        "arrivesWib": "07:46",
         "viaMri": true
       },
       {
@@ -894,22 +590,6 @@
         "viaMri": true
       },
       {
-        "trainId": "4014",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "08:04",
-        "arrivesWib": "08:46",
-        "viaMri": true
-      },
-      {
-        "trainId": "4016",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "08:16",
-        "arrivesWib": "08:50",
-        "viaMri": true
-      },
-      {
         "trainId": "5516",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
@@ -923,14 +603,6 @@
         "route": "ANGKE-CIKARANG",
         "timeWib": "08:29",
         "arrivesWib": "09:07",
-        "viaMri": true
-      },
-      {
-        "trainId": "5046A",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "08:34",
-        "arrivesWib": "09:14",
         "viaMri": true
       },
       {
@@ -950,14 +622,6 @@
         "viaMri": false
       },
       {
-        "trainId": "4022",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "09:18",
-        "arrivesWib": "10:00",
-        "viaMri": true
-      },
-      {
         "trainId": "5522",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
@@ -971,14 +635,6 @@
         "route": "ANGKE-CIKARANG",
         "timeWib": "09:43",
         "arrivesWib": "09:57",
-        "viaMri": true
-      },
-      {
-        "trainId": "4026",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "09:45",
-        "arrivesWib": "10:21",
         "viaMri": true
       },
       {
@@ -1003,14 +659,6 @@
         "route": "ANGKE-CIKARANG",
         "timeWib": "09:59",
         "arrivesWib": "10:14",
-        "viaMri": true
-      },
-      {
-        "trainId": "4028",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "10:12",
-        "arrivesWib": "10:48",
         "viaMri": true
       },
       {
@@ -1126,14 +774,6 @@
         "viaMri": false
       },
       {
-        "trainId": "4046",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "13:26",
-        "arrivesWib": "14:02",
-        "viaMri": true
-      },
-      {
         "trainId": "5100",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
@@ -1148,14 +788,6 @@
         "timeWib": "13:42",
         "arrivesWib": "13:57",
         "viaMri": false
-      },
-      {
-        "trainId": "4048",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "13:44",
-        "arrivesWib": "14:21",
-        "viaMri": true
       },
       {
         "trainId": "5102",
@@ -1174,14 +806,6 @@
         "viaMri": false
       },
       {
-        "trainId": "4052",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "14:21",
-        "arrivesWib": "14:58",
-        "viaMri": true
-      },
-      {
         "trainId": "6036",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
@@ -1198,14 +822,6 @@
         "viaMri": true
       },
       {
-        "trainId": "4056",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "14:48",
-        "arrivesWib": "15:24",
-        "viaMri": true
-      },
-      {
         "trainId": "5112",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
@@ -1214,27 +830,11 @@
         "viaMri": true
       },
       {
-        "trainId": "4058",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "15:08",
-        "arrivesWib": "15:50",
-        "viaMri": true
-      },
-      {
         "trainId": "5114",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "15:18",
         "arrivesWib": "15:55",
-        "viaMri": true
-      },
-      {
-        "trainId": "4060",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "15:43",
-        "arrivesWib": "16:19",
         "viaMri": true
       },
       {
@@ -1262,14 +862,6 @@
         "viaMri": true
       },
       {
-        "trainId": "5118",
-        "destId": "CKR",
-        "route": "ANGKE-CIKARANG",
-        "timeWib": "16:43",
-        "arrivesWib": "17:25",
-        "viaMri": true
-      },
-      {
         "trainId": "5126",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
@@ -1286,27 +878,11 @@
         "viaMri": true
       },
       {
-        "trainId": "4070",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "17:28",
-        "arrivesWib": "18:03",
-        "viaMri": true
-      },
-      {
         "trainId": "5136",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "17:37",
         "arrivesWib": "18:13",
-        "viaMri": true
-      },
-      {
-        "trainId": "4072",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "17:40",
-        "arrivesWib": "18:16",
         "viaMri": true
       },
       {
@@ -1358,14 +934,6 @@
         "viaMri": true
       },
       {
-        "trainId": "4078",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "18:37",
-        "arrivesWib": "19:14",
-        "viaMri": true
-      },
-      {
         "trainId": "5148",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
@@ -1374,27 +942,11 @@
         "viaMri": true
       },
       {
-        "trainId": "4080",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "19:05",
-        "arrivesWib": "19:41",
-        "viaMri": true
-      },
-      {
         "trainId": "6060",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "19:05",
         "arrivesWib": "19:49",
-        "viaMri": true
-      },
-      {
-        "trainId": "4082",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "19:19",
-        "arrivesWib": "19:55",
         "viaMri": true
       },
       {
@@ -1411,14 +963,6 @@
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "19:31",
         "arrivesWib": "19:45",
-        "viaMri": true
-      },
-      {
-        "trainId": "4086",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "19:43",
-        "arrivesWib": "20:19",
         "viaMri": true
       },
       {
@@ -1462,14 +1006,6 @@
         "viaMri": true
       },
       {
-        "trainId": "5586",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "20:32",
-        "arrivesWib": "21:10",
-        "viaMri": false
-      },
-      {
         "trainId": "5570",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
@@ -1510,28 +1046,12 @@
         "viaMri": false
       },
       {
-        "trainId": "4094",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "21:08",
-        "arrivesWib": "21:44",
-        "viaMri": true
-      },
-      {
         "trainId": "5576",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "21:20",
         "arrivesWib": "22:03",
         "viaMri": false
-      },
-      {
-        "trainId": "5154A",
-        "destId": "CKR",
-        "route": "ANGKE-CIKARANG",
-        "timeWib": "21:23",
-        "arrivesWib": "22:03",
-        "viaMri": true
       },
       {
         "trainId": "5174",
@@ -1542,35 +1062,11 @@
         "viaMri": true
       },
       {
-        "trainId": "4100",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "21:56",
-        "arrivesWib": "22:34",
-        "viaMri": true
-      },
-      {
         "trainId": "5176",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "22:03",
         "arrivesWib": "22:41",
-        "viaMri": true
-      },
-      {
-        "trainId": "5594",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "22:16",
-        "arrivesWib": "23:00",
-        "viaMri": false
-      },
-      {
-        "trainId": "5162",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "22:30",
-        "arrivesWib": "23:05",
         "viaMri": true
       },
       {
@@ -1632,27 +1128,11 @@
         "viaMri": true
       },
       {
-        "trainId": "5032",
-        "destId": "CKR",
-        "route": "ANGKE-CIKARANG",
-        "timeWib": "06:32",
-        "arrivesWib": "07:34",
-        "viaMri": true
-      },
-      {
         "trainId": "6004",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "06:36",
         "arrivesWib": "07:36",
-        "viaMri": true
-      },
-      {
-        "trainId": "4010",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "06:38",
-        "arrivesWib": "07:46",
         "viaMri": true
       },
       {
@@ -1672,22 +1152,6 @@
         "viaMri": true
       },
       {
-        "trainId": "4014",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "07:37",
-        "arrivesWib": "08:46",
-        "viaMri": true
-      },
-      {
-        "trainId": "4016",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "07:49",
-        "arrivesWib": "08:50",
-        "viaMri": true
-      },
-      {
         "trainId": "5048",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
@@ -1696,35 +1160,11 @@
         "viaMri": true
       },
       {
-        "trainId": "5046A",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "08:02",
-        "arrivesWib": "09:14",
-        "viaMri": true
-      },
-      {
         "trainId": "5050",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "08:11",
         "arrivesWib": "09:19",
-        "viaMri": true
-      },
-      {
-        "trainId": "4022",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "08:47",
-        "arrivesWib": "10:00",
-        "viaMri": true
-      },
-      {
-        "trainId": "4026",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "09:15",
-        "arrivesWib": "10:21",
         "viaMri": true
       },
       {
@@ -1749,14 +1189,6 @@
         "route": "ANGKE-CIKARANG",
         "timeWib": "09:32",
         "arrivesWib": "10:14",
-        "viaMri": true
-      },
-      {
-        "trainId": "4028",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "09:46",
-        "arrivesWib": "10:48",
         "viaMri": true
       },
       {
@@ -1848,14 +1280,6 @@
         "viaMri": true
       },
       {
-        "trainId": "4046",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "13:01",
-        "arrivesWib": "14:02",
-        "viaMri": true
-      },
-      {
         "trainId": "5100",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
@@ -1864,27 +1288,11 @@
         "viaMri": true
       },
       {
-        "trainId": "4048",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "13:18",
-        "arrivesWib": "14:21",
-        "viaMri": true
-      },
-      {
         "trainId": "5102",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "13:18",
         "arrivesWib": "14:04",
-        "viaMri": true
-      },
-      {
-        "trainId": "4052",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "13:52",
-        "arrivesWib": "14:58",
         "viaMri": true
       },
       {
@@ -1904,14 +1312,6 @@
         "viaMri": true
       },
       {
-        "trainId": "4056",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "14:22",
-        "arrivesWib": "15:24",
-        "viaMri": true
-      },
-      {
         "trainId": "5112",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
@@ -1920,27 +1320,11 @@
         "viaMri": true
       },
       {
-        "trainId": "4058",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "14:42",
-        "arrivesWib": "15:50",
-        "viaMri": true
-      },
-      {
         "trainId": "5114",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "14:53",
         "arrivesWib": "15:55",
-        "viaMri": true
-      },
-      {
-        "trainId": "4060",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "15:18",
-        "arrivesWib": "16:19",
         "viaMri": true
       },
       {
@@ -1976,14 +1360,6 @@
         "viaMri": true
       },
       {
-        "trainId": "5118",
-        "destId": "CKR",
-        "route": "ANGKE-CIKARANG",
-        "timeWib": "16:17",
-        "arrivesWib": "17:25",
-        "viaMri": true
-      },
-      {
         "trainId": "5128",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
@@ -1992,27 +1368,11 @@
         "viaMri": true
       },
       {
-        "trainId": "4070",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "17:02",
-        "arrivesWib": "18:03",
-        "viaMri": true
-      },
-      {
         "trainId": "5136",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "17:12",
         "arrivesWib": "18:13",
-        "viaMri": true
-      },
-      {
-        "trainId": "4072",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "17:14",
-        "arrivesWib": "18:16",
         "viaMri": true
       },
       {
@@ -2056,14 +1416,6 @@
         "viaMri": true
       },
       {
-        "trainId": "4078",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "18:09",
-        "arrivesWib": "19:14",
-        "viaMri": true
-      },
-      {
         "trainId": "5148",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
@@ -2080,35 +1432,11 @@
         "viaMri": true
       },
       {
-        "trainId": "4080",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "18:40",
-        "arrivesWib": "19:41",
-        "viaMri": true
-      },
-      {
-        "trainId": "4082",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "18:52",
-        "arrivesWib": "19:55",
-        "viaMri": true
-      },
-      {
         "trainId": "5152",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "19:02",
         "arrivesWib": "19:45",
-        "viaMri": true
-      },
-      {
-        "trainId": "4086",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "19:16",
-        "arrivesWib": "20:19",
         "viaMri": true
       },
       {
@@ -2152,22 +1480,6 @@
         "viaMri": true
       },
       {
-        "trainId": "4094",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "20:34",
-        "arrivesWib": "21:44",
-        "viaMri": true
-      },
-      {
-        "trainId": "5154A",
-        "destId": "CKR",
-        "route": "ANGKE-CIKARANG",
-        "timeWib": "20:52",
-        "arrivesWib": "22:03",
-        "viaMri": true
-      },
-      {
         "trainId": "5174",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
@@ -2176,27 +1488,11 @@
         "viaMri": true
       },
       {
-        "trainId": "4100",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "21:31",
-        "arrivesWib": "22:34",
-        "viaMri": true
-      },
-      {
         "trainId": "5176",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "21:34",
         "arrivesWib": "22:41",
-        "viaMri": true
-      },
-      {
-        "trainId": "5162",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "22:06",
-        "arrivesWib": "23:05",
         "viaMri": true
       },
       {
@@ -2266,14 +1562,6 @@
         "viaMri": false
       },
       {
-        "trainId": "1627",
-        "destId": "THB",
-        "route": "TIGARAKSA-TANAHABANG",
-        "timeWib": "05:04",
-        "arrivesWib": "05:37",
-        "viaMri": false
-      },
-      {
         "trainId": "1621",
         "destId": "THB",
         "route": "SERPONG-TANAHABANG",
@@ -2287,14 +1575,6 @@
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "05:16",
         "arrivesWib": "05:47",
-        "viaMri": false
-      },
-      {
-        "trainId": "1631",
-        "destId": "THB",
-        "route": "SERPONG-TANAHABANG",
-        "timeWib": "05:24",
-        "arrivesWib": "05:57",
         "viaMri": false
       },
       {
@@ -2314,14 +1594,6 @@
         "viaMri": false
       },
       {
-        "trainId": "1639A",
-        "destId": "THB",
-        "route": "SERPONG-TANAHABANG",
-        "timeWib": "06:04",
-        "arrivesWib": "06:37",
-        "viaMri": false
-      },
-      {
         "trainId": "1633",
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
@@ -2338,35 +1610,11 @@
         "viaMri": false
       },
       {
-        "trainId": "1643A",
-        "destId": "THB",
-        "route": "TIGARAKSA-TANAHABANG",
-        "timeWib": "06:24",
-        "arrivesWib": "06:57",
-        "viaMri": false
-      },
-      {
         "trainId": "1637",
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "06:26",
         "arrivesWib": "06:57",
-        "viaMri": false
-      },
-      {
-        "trainId": "1645A",
-        "destId": "THB",
-        "route": "RANGKASBITUNG-TANAHABANG",
-        "timeWib": "06:34",
-        "arrivesWib": "07:07",
-        "viaMri": false
-      },
-      {
-        "trainId": "1647",
-        "destId": "THB",
-        "route": "RANGKASBITUNG-TANAHABANG",
-        "timeWib": "06:44",
-        "arrivesWib": "07:17",
         "viaMri": false
       },
       {
@@ -2394,14 +1642,6 @@
         "viaMri": false
       },
       {
-        "trainId": "1655",
-        "destId": "THB",
-        "route": "RANGKASBITUNG-TANAHABANG",
-        "timeWib": "07:24",
-        "arrivesWib": "07:57",
-        "viaMri": false
-      },
-      {
         "trainId": "1649",
         "destId": "THB",
         "route": "PARUNGPANJANG-TANAHABANG",
@@ -2423,14 +1663,6 @@
         "route": "SERPONG-TANAHABANG",
         "timeWib": "07:47",
         "arrivesWib": "08:18",
-        "viaMri": false
-      },
-      {
-        "trainId": "1663",
-        "destId": "THB",
-        "route": "RANGKASBITUNG-TANAHABANG",
-        "timeWib": "08:04",
-        "arrivesWib": "08:37",
         "viaMri": false
       },
       {
@@ -2490,27 +1722,11 @@
         "viaMri": false
       },
       {
-        "trainId": "1679A",
-        "destId": "THB",
-        "route": "RANGKASBITUNG-TANAHABANG",
-        "timeWib": "09:21",
-        "arrivesWib": "09:55",
-        "viaMri": false
-      },
-      {
         "trainId": "1673",
         "destId": "THB",
         "route": "SERPONG-TANAHABANG",
         "timeWib": "09:27",
         "arrivesWib": "09:58",
-        "viaMri": false
-      },
-      {
-        "trainId": "1681A",
-        "destId": "THB",
-        "route": "TIGARAKSA-TANAHABANG",
-        "timeWib": "09:31",
-        "arrivesWib": "10:05",
         "viaMri": false
       },
       {
@@ -2527,14 +1743,6 @@
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "09:47",
         "arrivesWib": "10:18",
-        "viaMri": false
-      },
-      {
-        "trainId": "1687",
-        "destId": "THB",
-        "route": "RANGKASBITUNG-TANAHABANG",
-        "timeWib": "10:04",
-        "arrivesWib": "10:37",
         "viaMri": false
       },
       {
@@ -2586,14 +1794,6 @@
         "viaMri": false
       },
       {
-        "trainId": "1703A",
-        "destId": "THB",
-        "route": "RANGKASBITUNG-TANAHABANG",
-        "timeWib": "11:14",
-        "arrivesWib": "11:47",
-        "viaMri": false
-      },
-      {
         "trainId": "1695",
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
@@ -2642,14 +1842,6 @@
         "viaMri": false
       },
       {
-        "trainId": "1719A",
-        "destId": "THB",
-        "route": "PARUNGPANJANG-TANAHABANG",
-        "timeWib": "12:44",
-        "arrivesWib": "13:17",
-        "viaMri": false
-      },
-      {
         "trainId": "1711",
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
@@ -2679,14 +1871,6 @@
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "13:29",
         "arrivesWib": "13:59",
-        "viaMri": false
-      },
-      {
-        "trainId": "1727A",
-        "destId": "THB",
-        "route": "PARUNGPANJANG-TANAHABANG",
-        "timeWib": "13:34",
-        "arrivesWib": "14:07",
         "viaMri": false
       },
       {
@@ -2759,14 +1943,6 @@
         "route": "PARUNGPANJANG-TANAHABANG",
         "timeWib": "15:29",
         "arrivesWib": "15:59",
-        "viaMri": false
-      },
-      {
-        "trainId": "1751A",
-        "destId": "THB",
-        "route": "PARUNGPANJANG-TANAHABANG",
-        "timeWib": "15:34",
-        "arrivesWib": "16:07",
         "viaMri": false
       },
       {
@@ -3010,14 +2186,6 @@
         "viaMri": false
       },
       {
-        "trainId": "1811",
-        "destId": "THB",
-        "route": "RANGKASBITUNG-TANAHABANG",
-        "timeWib": "20:50",
-        "arrivesWib": "21:23",
-        "viaMri": false
-      },
-      {
         "trainId": "1801",
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
@@ -3042,35 +2210,11 @@
         "viaMri": false
       },
       {
-        "trainId": "1817",
-        "destId": "THB",
-        "route": "RANGKASBITUNG-TANAHABANG",
-        "timeWib": "21:34",
-        "arrivesWib": "22:07",
-        "viaMri": false
-      },
-      {
-        "trainId": "1819",
-        "destId": "THB",
-        "route": "RANGKASBITUNG-TANAHABANG",
-        "timeWib": "21:49",
-        "arrivesWib": "22:22",
-        "viaMri": false
-      },
-      {
         "trainId": "1809",
         "destId": "THB",
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "21:50",
         "arrivesWib": "22:21",
-        "viaMri": false
-      },
-      {
-        "trainId": "1821",
-        "destId": "THB",
-        "route": "RANGKASBITUNG-TANAHABANG",
-        "timeWib": "22:05",
-        "arrivesWib": "22:38",
         "viaMri": false
       },
       {
@@ -3087,22 +2231,6 @@
         "route": "RANGKASBITUNG-TANAHABANG",
         "timeWib": "22:29",
         "arrivesWib": "23:00",
-        "viaMri": false
-      },
-      {
-        "trainId": "1825",
-        "destId": "THB",
-        "route": "RANGKASBITUNG-TANAHABANG",
-        "timeWib": "22:33",
-        "arrivesWib": "23:06",
-        "viaMri": false
-      },
-      {
-        "trainId": "1829",
-        "destId": "THB",
-        "route": "PARUNGPANJANG-TANAHABANG",
-        "timeWib": "23:00",
-        "arrivesWib": "23:33",
         "viaMri": false
       }
     ],
@@ -3132,27 +2260,11 @@
         "viaMri": true
       },
       {
-        "trainId": "5032",
-        "destId": "CKR",
-        "route": "ANGKE-CIKARANG",
-        "timeWib": "06:37",
-        "arrivesWib": "07:34",
-        "viaMri": true
-      },
-      {
         "trainId": "6004",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "06:41",
         "arrivesWib": "07:36",
-        "viaMri": true
-      },
-      {
-        "trainId": "4010",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "06:43",
-        "arrivesWib": "07:46",
         "viaMri": true
       },
       {
@@ -3172,22 +2284,6 @@
         "viaMri": true
       },
       {
-        "trainId": "4014",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "07:42",
-        "arrivesWib": "08:46",
-        "viaMri": true
-      },
-      {
-        "trainId": "4016",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "07:54",
-        "arrivesWib": "08:50",
-        "viaMri": true
-      },
-      {
         "trainId": "5048",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
@@ -3196,35 +2292,11 @@
         "viaMri": true
       },
       {
-        "trainId": "5046A",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "08:07",
-        "arrivesWib": "09:14",
-        "viaMri": true
-      },
-      {
         "trainId": "5050",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "08:16",
         "arrivesWib": "09:19",
-        "viaMri": true
-      },
-      {
-        "trainId": "4022",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "08:52",
-        "arrivesWib": "10:00",
-        "viaMri": true
-      },
-      {
-        "trainId": "4026",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "09:20",
-        "arrivesWib": "10:21",
         "viaMri": true
       },
       {
@@ -3249,14 +2321,6 @@
         "route": "ANGKE-CIKARANG",
         "timeWib": "09:37",
         "arrivesWib": "10:14",
-        "viaMri": true
-      },
-      {
-        "trainId": "4028",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "09:51",
-        "arrivesWib": "10:48",
         "viaMri": true
       },
       {
@@ -3348,14 +2412,6 @@
         "viaMri": true
       },
       {
-        "trainId": "4046",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "13:06",
-        "arrivesWib": "14:02",
-        "viaMri": true
-      },
-      {
         "trainId": "5100",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
@@ -3364,27 +2420,11 @@
         "viaMri": true
       },
       {
-        "trainId": "4048",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "13:23",
-        "arrivesWib": "14:21",
-        "viaMri": true
-      },
-      {
         "trainId": "5102",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "13:23",
         "arrivesWib": "14:04",
-        "viaMri": true
-      },
-      {
-        "trainId": "4052",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "13:57",
-        "arrivesWib": "14:58",
         "viaMri": true
       },
       {
@@ -3404,14 +2444,6 @@
         "viaMri": true
       },
       {
-        "trainId": "4056",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "14:27",
-        "arrivesWib": "15:24",
-        "viaMri": true
-      },
-      {
         "trainId": "5112",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
@@ -3420,27 +2452,11 @@
         "viaMri": true
       },
       {
-        "trainId": "4058",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "14:47",
-        "arrivesWib": "15:50",
-        "viaMri": true
-      },
-      {
         "trainId": "5114",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "14:58",
         "arrivesWib": "15:55",
-        "viaMri": true
-      },
-      {
-        "trainId": "4060",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "15:23",
-        "arrivesWib": "16:19",
         "viaMri": true
       },
       {
@@ -3476,14 +2492,6 @@
         "viaMri": true
       },
       {
-        "trainId": "5118",
-        "destId": "CKR",
-        "route": "ANGKE-CIKARANG",
-        "timeWib": "16:22",
-        "arrivesWib": "17:25",
-        "viaMri": true
-      },
-      {
         "trainId": "5128",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
@@ -3492,27 +2500,11 @@
         "viaMri": true
       },
       {
-        "trainId": "4070",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "17:07",
-        "arrivesWib": "18:03",
-        "viaMri": true
-      },
-      {
         "trainId": "5136",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "17:17",
         "arrivesWib": "18:13",
-        "viaMri": true
-      },
-      {
-        "trainId": "4072",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "17:19",
-        "arrivesWib": "18:16",
         "viaMri": true
       },
       {
@@ -3556,14 +2548,6 @@
         "viaMri": true
       },
       {
-        "trainId": "4078",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "18:14",
-        "arrivesWib": "19:14",
-        "viaMri": true
-      },
-      {
         "trainId": "5148",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
@@ -3580,35 +2564,11 @@
         "viaMri": true
       },
       {
-        "trainId": "4080",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "18:45",
-        "arrivesWib": "19:41",
-        "viaMri": true
-      },
-      {
-        "trainId": "4082",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "18:57",
-        "arrivesWib": "19:55",
-        "viaMri": true
-      },
-      {
         "trainId": "5152",
         "destId": "CKR",
         "route": "KAMPUNGBANDAN-CIKARANG",
         "timeWib": "19:07",
         "arrivesWib": "19:45",
-        "viaMri": true
-      },
-      {
-        "trainId": "4086",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "19:21",
-        "arrivesWib": "20:19",
         "viaMri": true
       },
       {
@@ -3652,22 +2612,6 @@
         "viaMri": true
       },
       {
-        "trainId": "4094",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "20:39",
-        "arrivesWib": "21:44",
-        "viaMri": true
-      },
-      {
-        "trainId": "5154A",
-        "destId": "CKR",
-        "route": "ANGKE-CIKARANG",
-        "timeWib": "20:58",
-        "arrivesWib": "22:03",
-        "viaMri": true
-      },
-      {
         "trainId": "5174",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
@@ -3676,27 +2620,11 @@
         "viaMri": true
       },
       {
-        "trainId": "4100",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "21:36",
-        "arrivesWib": "22:34",
-        "viaMri": true
-      },
-      {
         "trainId": "5176",
         "destId": "CKR",
         "route": "ANGKE-CIKARANG",
         "timeWib": "21:39",
         "arrivesWib": "22:41",
-        "viaMri": true
-      },
-      {
-        "trainId": "5162",
-        "destId": "CKR",
-        "route": "KAMPUNGBANDAN-CIKARANG",
-        "timeWib": "22:11",
-        "arrivesWib": "23:05",
         "viaMri": true
       },
       {

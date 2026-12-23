@@ -7,6 +7,7 @@ import android.app.TimePickerDialog
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -16,13 +17,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
-import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.ando.krlwidget.R
@@ -34,6 +34,8 @@ import com.ando.krlwidget.data.TrainSchedule
 import com.ando.krlwidget.data.UpcomingTrain
 import com.ando.krlwidget.data.UrgencyLevel
 import com.ando.krlwidget.widget.KrlScheduleWidgetProvider
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.materialswitch.MaterialSwitch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -55,7 +57,7 @@ class MainActivity : AppCompatActivity() {
     private val porosEase = PathInterpolator(0.22f, 1f, 0.36f, 1f)
 
     private lateinit var appRoot: LinearLayout
-    private lateinit var tvLiveDot: TextView
+    private lateinit var tvLiveDot: View
     private lateinit var tvLiveClock: TextView
     private lateinit var tvSyncInfo: TextView
     private lateinit var tvListHeader: TextView
@@ -68,10 +70,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var heroLiveCountdown: TextView
     private lateinit var heroRingSub: TextView
     private lateinit var heroCountdownRing: PorosCountdownRingView
+    private lateinit var heroTransitContainer: LinearLayout
     private lateinit var heroTransitCard: TextView
     private lateinit var kpiNextBackups: TextView
     private lateinit var kpiTotalTrains: TextView
-    private lateinit var btnSyncNow: TextView
+    private lateinit var btnSyncNow: View
+    private lateinit var ivSyncIcon: ImageView
     private lateinit var timeJumpContainer: LinearLayout
     private lateinit var listContainer: LinearLayout
     private lateinit var tabViews: Map<CommuteRoute, TextView>
@@ -86,7 +90,7 @@ class MainActivity : AppCompatActivity() {
         val train = pendingReminderTrain
         pendingReminderTrain = null
         if (granted && train != null) {
-            showReminderDialog(train)
+            showReminderBottomSheet(train)
         } else if (!granted) {
             Toast.makeText(this, "Izin notifikasi diperlukan untuk pengingat kereta", Toast.LENGTH_SHORT).show()
         }
@@ -120,10 +124,12 @@ class MainActivity : AppCompatActivity() {
         heroLiveCountdown = findViewById(R.id.hero_live_countdown)
         heroRingSub = findViewById(R.id.hero_ring_sub)
         heroCountdownRing = findViewById(R.id.hero_countdown_ring)
+        heroTransitContainer = findViewById(R.id.hero_transit_container)
         heroTransitCard = findViewById(R.id.hero_transit_card)
         kpiNextBackups = findViewById(R.id.kpi_next_backups)
         kpiTotalTrains = findViewById(R.id.kpi_total_trains)
         btnSyncNow = findViewById(R.id.btn_sync_now)
+        ivSyncIcon = findViewById(R.id.iv_sync_icon)
         timeJumpContainer = findViewById(R.id.time_jump_container)
         listContainer = findViewById(R.id.list_container)
 
@@ -147,7 +153,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        findViewById<TextView>(R.id.btn_pin_widget).setOnClickListener { v ->
+        findViewById<View>(R.id.btn_pin_widget).setOnClickListener { v ->
             animateTap(v)
             pinWidgetToHomeScreen()
         }
@@ -157,12 +163,12 @@ class MainActivity : AppCompatActivity() {
             syncNow()
         }
 
-        findViewById<TextView>(R.id.btn_settings).setOnClickListener { v ->
+        findViewById<View>(R.id.btn_settings).setOnClickListener { v ->
             animateTap(v)
-            showSettingsDialog()
+            showSettingsBottomSheet()
         }
 
-        findViewById<TextView>(R.id.btn_hero_remind).setOnClickListener { v ->
+        findViewById<View>(R.id.btn_hero_remind).setOnClickListener { v ->
             animateTap(v)
             currentHeroTrain?.let { requestReminderFor(it) }
         }
@@ -191,7 +197,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startLiveDotPulse() {
-        dotPulseAnim = ObjectAnimator.ofFloat(tvLiveDot, View.ALPHA, 1f, 0.3f, 1f).apply {
+        dotPulseAnim = ObjectAnimator.ofFloat(tvLiveDot, View.ALPHA, 1f, 0.25f, 1f).apply {
             duration = 1800L
             repeatCount = ValueAnimator.INFINITE
             start()
@@ -201,14 +207,14 @@ class MainActivity : AppCompatActivity() {
     private fun animateTap(view: View) {
         view.animate().cancel()
         view.animate()
-            .scaleX(0.94f)
-            .scaleY(0.94f)
-            .setDuration(90L)
+            .scaleX(0.95f)
+            .scaleY(0.95f)
+            .setDuration(85L)
             .withEndAction {
                 view.animate()
                     .scaleX(1f)
                     .scaleY(1f)
-                    .setDuration(180L)
+                    .setDuration(170L)
                     .setInterpolator(porosEase)
                     .start()
             }
@@ -220,15 +226,15 @@ class MainActivity : AppCompatActivity() {
         view.animate().cancel()
         view.alpha = 0f
         view.translationY = dy
-        view.scaleX = 0.98f
-        view.scaleY = 0.98f
+        view.scaleX = 0.985f
+        view.scaleY = 0.985f
         view.animate()
             .alpha(1f)
             .translationY(0f)
             .scaleX(1f)
             .scaleY(1f)
             .setStartDelay(delayMs)
-            .setDuration(420L)
+            .setDuration(400L)
             .setInterpolator(porosEase)
             .start()
     }
@@ -255,7 +261,7 @@ class MainActivity : AppCompatActivity() {
         tabViews.forEach { (route, view) ->
             val selected = route == selectedPreviewRoute
             view.setBackgroundResource(
-                if (selected) R.drawable.glass_pill_active_bg else R.drawable.glass_pill_bg
+                if (selected) R.drawable.ripple_glass_pill_active else R.drawable.ripple_glass_pill
             )
             view.setTextColor(if (selected) activeText else inactiveText)
         }
@@ -266,7 +272,6 @@ class MainActivity : AppCompatActivity() {
         currentHeroTrain = realNext
         renderHeroCard(realNext)
 
-        // Mini Bento Telemetry Strip
         val backups = realUpcoming.drop(1).map { it.schedule.timeWib }
         kpiNextBackups.text = if (backups.isNotEmpty()) backups.joinToString(" • ") else "--:--"
         val totalToday = repo.getSchedulesFor(selectedPreviewRoute).size
@@ -274,7 +279,7 @@ class MainActivity : AppCompatActivity() {
 
         if (animateEntrance) {
             animatePorosEnter(heroCard, 0L)
-            animatePorosEnter(bentoKpiStrip, 60L)
+            animatePorosEnter(bentoKpiStrip, 55L)
         }
 
         renderTimeJumpPills()
@@ -303,7 +308,7 @@ class MainActivity : AppCompatActivity() {
             heroRingSub.text = ""
             heroUrgencyBadge.text = "-"
             heroCountdownRing.setProgressAnimated(0.05f)
-            heroTransitCard.visibility = View.GONE
+            heroTransitContainer.visibility = View.GONE
             return
         }
 
@@ -312,7 +317,6 @@ class MainActivity : AppCompatActivity() {
         heroUrgencyBadge.text = next.urgencyLabel()
         applyAppUrgencyStyle(heroUrgencyBadge, next.urgency())
 
-        // Animate Poros radial gauge (30-min window fills up as departure approaches)
         val progress = if (next.isTomorrow) {
             0.12f
         } else {
@@ -323,14 +327,14 @@ class MainActivity : AppCompatActivity() {
         if (selectedPreviewRoute == CommuteRoute.RU_PULANG) {
             val transit = repo.findSmartTransitForRu(next.schedule)
             if (transit != null) {
-                heroTransitCard.visibility = View.VISIBLE
+                heroTransitContainer.visibility = View.VISIBLE
                 heroTransitCard.text =
-                    "🚆 Smart Transit: Tiba Tn. Abang ~${transit.arriveThbWib} → Sambung KA ${transit.connectingTrain.trainId} (${transit.connectingTrain.timeWib} • tunggu ${transit.waitMinutes} mnt) → Cikarang"
+                    "Smart Transit: Tiba Tn. Abang ~${transit.arriveThbWib} → Sambung KA ${transit.connectingTrain.trainId} (${transit.connectingTrain.timeWib} • tunggu ${transit.waitMinutes} mnt) → Cikarang"
             } else {
-                heroTransitCard.visibility = View.GONE
+                heroTransitContainer.visibility = View.GONE
             }
         } else {
-            heroTransitCard.visibility = View.GONE
+            heroTransitContainer.visibility = View.GONE
         }
     }
 
@@ -403,7 +407,7 @@ class MainActivity : AppCompatActivity() {
 
         val isCustom = customJumpMinute != null && presets.none { it.second == customJumpMinute }
         val customLabel = if (isCustom) {
-            "🕒 ${TrainSchedule.formatHHmm(customJumpMinute!!)}"
+            TrainSchedule.formatHHmm(customJumpMinute!!)
         } else {
             "Pilih Jam"
         }
@@ -432,12 +436,16 @@ class MainActivity : AppCompatActivity() {
             text = label
             textSize = 12f
             gravity = Gravity.CENTER
+            isClickable = true
+            isFocusable = true
             setPadding((14 * dp).toInt(), 0, (14 * dp).toInt(), 0)
-            setBackgroundResource(if (selected) R.drawable.glass_pill_active_bg else R.drawable.glass_pill_bg)
+            setBackgroundResource(
+                if (selected) R.drawable.ripple_glass_pill_active else R.drawable.ripple_glass_pill
+            )
             setTextColor(if (selected) activeText else inactiveText)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-                (32 * dp).toInt()
+                (34 * dp).toInt()
             ).apply {
                 marginEnd = (6 * dp).toInt()
             }
@@ -452,8 +460,7 @@ class MainActivity : AppCompatActivity() {
             val row = inflater.inflate(R.layout.item_train_row, listContainer, false)
             row.findViewById<TextView>(R.id.item_time).text = train.schedule.timeWib
             row.findViewById<TextView>(R.id.item_dest).text = train.destinationDisplay()
-            row.findViewById<TextView>(R.id.item_ka).text =
-                "KA ${train.schedule.trainId} • Tap untuk pengingat 🔔"
+            row.findViewById<TextView>(R.id.item_ka).text = "KA ${train.schedule.trainId}"
 
             val countdownTv = row.findViewById<TextView>(R.id.item_countdown)
             if (isJumpMode) {
@@ -464,18 +471,19 @@ class MainActivity : AppCompatActivity() {
                 applyAppUrgencyStyle(countdownTv, train.urgency())
             }
 
+            val transitContainer = row.findViewById<LinearLayout>(R.id.item_transit_container)
             val transitTv = row.findViewById<TextView>(R.id.item_transit_info)
             if (selectedPreviewRoute == CommuteRoute.RU_PULANG) {
                 val transit = repo.findSmartTransitForRu(train.schedule)
                 if (transit != null) {
-                    transitTv.visibility = View.VISIBLE
+                    transitContainer.visibility = View.VISIBLE
                     transitTv.text =
-                        "🚆 Tiba THB ~${transit.arriveThbWib} → KA ${transit.connectingTrain.trainId} (${transit.connectingTrain.timeWib} • tunggu ${transit.waitMinutes} mnt) → Cikarang"
+                        "Tiba THB ~${transit.arriveThbWib} → KA ${transit.connectingTrain.trainId} (${transit.connectingTrain.timeWib} • tunggu ${transit.waitMinutes} mnt) → Cikarang"
                 } else {
-                    transitTv.visibility = View.GONE
+                    transitContainer.visibility = View.GONE
                 }
             } else {
-                transitTv.visibility = View.GONE
+                transitContainer.visibility = View.GONE
             }
 
             row.setOnClickListener { v ->
@@ -485,7 +493,7 @@ class MainActivity : AppCompatActivity() {
             listContainer.addView(row)
 
             if (animate && index < 8) {
-                animatePorosEnter(row, 90L + index * 42L)
+                animatePorosEnter(row, 80L + index * 40L)
             }
         }
     }
@@ -513,22 +521,22 @@ class MainActivity : AppCompatActivity() {
                 return
             }
         }
-        showReminderDialog(train)
+        showReminderBottomSheet(train)
     }
 
-    private fun showReminderDialog(train: UpcomingTrain) {
+    private fun showReminderBottomSheet(train: UpcomingTrain) {
+        val sheet = BottomSheetDialog(this)
+        val view = LayoutInflater.from(this).inflate(R.layout.sheet_reminder, null)
+        view.findViewById<TextView>(R.id.sheet_remind_subtitle).text =
+            "KA ${train.schedule.trainId} • ${train.schedule.timeWib} WIB • ${selectedPreviewRoute.stationName}"
+
         val now = CommuteTimeResolver.nowWib()
         val nowMin = now.hour * 60 + now.minute
         val depMin = train.schedule.departureMinuteOfDay()
         val actualMinutesUntil = if (depMin >= nowMin) depMin - nowMin else (1440 - nowMin) + depMin
 
-        val options = arrayOf("5 menit sebelum", "10 menit sebelum", "15 menit sebelum")
-        val leadTimes = intArrayOf(5, 10, 15)
-
-        AlertDialog.Builder(this)
-            .setTitle("Pengingat KA ${train.schedule.trainId} (${train.schedule.timeWib} WIB)")
-            .setItems(options) { _, which ->
-                val lead = leadTimes[which]
+        fun bindLead(btnId: Int, leadMin: Int) {
+            view.findViewById<View>(btnId).setOnClickListener {
                 val scheduled = TrainReminderReceiver.scheduleReminder(
                     context = this,
                     stationName = selectedPreviewRoute.stationName,
@@ -536,49 +544,60 @@ class MainActivity : AppCompatActivity() {
                     trainId = train.schedule.trainId,
                     timeWib = train.schedule.timeWib,
                     minutesUntilDeparture = actualMinutesUntil,
-                    minutesBefore = lead
+                    minutesBefore = leadMin
                 )
                 val msg = if (scheduled) {
-                    "Pengingat dipasang $lead menit sebelum ${train.schedule.timeWib} WIB"
+                    "Pengingat dipasang $leadMin mnt sebelum ${train.schedule.timeWib} WIB"
                 } else {
-                    "Waktu keberangkatan kurang dari $lead menit lagi"
+                    "Waktu berangkat kurang dari $leadMin menit lagi"
                 }
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                sheet.dismiss()
             }
-            .setNegativeButton("Batal", null)
-            .show()
+        }
+
+        bindLead(R.id.btn_remind_5, 5)
+        bindLead(R.id.btn_remind_10, 10)
+        bindLead(R.id.btn_remind_15, 15)
+
+        sheet.setContentView(view)
+        sheet.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            ?.setBackgroundColor(Color.TRANSPARENT)
+        sheet.show()
     }
 
-    private fun showSettingsDialog() {
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_settings, null)
-        val etBerangkat = dialogView.findViewById<EditText>(R.id.et_berangkat_hour)
-        val etPulang = dialogView.findViewById<EditText>(R.id.et_pulang_hour)
-        val cbSudirman = dialogView.findViewById<CheckBox>(R.id.cb_enable_sudirman)
+    private fun showSettingsBottomSheet() {
+        val sheet = BottomSheetDialog(this)
+        val view = LayoutInflater.from(this).inflate(R.layout.sheet_settings, null)
+        val etBerangkat = view.findViewById<EditText>(R.id.et_berangkat_hour)
+        val etPulang = view.findViewById<EditText>(R.id.et_pulang_hour)
+        val swSudirman = view.findViewById<MaterialSwitch>(R.id.sw_enable_sudirman)
 
         etBerangkat.setText(repo.getBerangkatStartHour().toString())
         etPulang.setText(repo.getPulangStartHour().toString())
-        cbSudirman.isChecked = repo.isSudirmanEnabled()
+        swSudirman.isChecked = repo.isSudirmanEnabled()
 
-        AlertDialog.Builder(this)
-            .setTitle("Pengaturan Jadwal & Stasiun")
-            .setView(dialogView)
-            .setPositiveButton("Simpan") { _, _ ->
-                val bHour = etBerangkat.text.toString().toIntOrNull()?.coerceIn(0, 23) ?: 1
-                val pHour = etPulang.text.toString().toIntOrNull()?.coerceIn(0, 23) ?: 12
-                repo.setScheduleHours(bHour, pHour)
-                repo.setSudirmanEnabled(cbSudirman.isChecked)
-                KrlScheduleWidgetProvider.refreshAllWidgets(this)
-                renderAll(animateEntrance = true)
-                Toast.makeText(this, "Pengaturan disimpan", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Batal", null)
-            .show()
+        view.findViewById<View>(R.id.btn_save_settings).setOnClickListener {
+            val bHour = etBerangkat.text.toString().toIntOrNull()?.coerceIn(0, 23) ?: 1
+            val pHour = etPulang.text.toString().toIntOrNull()?.coerceIn(0, 23) ?: 12
+            repo.setScheduleHours(bHour, pHour)
+            repo.setSudirmanEnabled(swSudirman.isChecked)
+            KrlScheduleWidgetProvider.refreshAllWidgets(this)
+            renderAll(animateEntrance = true)
+            Toast.makeText(this, "Pengaturan disimpan", Toast.LENGTH_SHORT).show()
+            sheet.dismiss()
+        }
+
+        sheet.setContentView(view)
+        sheet.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            ?.setBackgroundColor(Color.TRANSPARENT)
+        sheet.show()
     }
 
     private fun syncNow() {
         btnSyncNow.isEnabled = false
         syncSpinAnim?.cancel()
-        syncSpinAnim = ObjectAnimator.ofFloat(btnSyncNow, View.ROTATION, 0f, 360f).apply {
+        syncSpinAnim = ObjectAnimator.ofFloat(ivSyncIcon, View.ROTATION, 0f, 360f).apply {
             duration = 700L
             repeatCount = ValueAnimator.INFINITE
             interpolator = LinearInterpolator()
@@ -589,7 +608,7 @@ class MainActivity : AppCompatActivity() {
             val result = repo.syncAllFromApi()
             withContext(Dispatchers.Main) {
                 syncSpinAnim?.cancel()
-                btnSyncNow.rotation = 0f
+                ivSyncIcon.rotation = 0f
                 btnSyncNow.isEnabled = true
                 Toast.makeText(this@MainActivity, result.message, Toast.LENGTH_SHORT).show()
                 KrlScheduleWidgetProvider.refreshAllWidgets(this@MainActivity)

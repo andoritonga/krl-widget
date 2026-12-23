@@ -11,7 +11,7 @@
     android:paddingRight="18dp"
     android:paddingBottom="14dp">
 
-    <!-- Poros Topbar -->
+    <!-- Native Topbar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -27,6 +27,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
                 android:letterSpacing="-0.02"
                 android:text="Jadwal KRL"
                 android:textColor="@color/app_text_primary"
@@ -40,19 +41,18 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
+                <View
                     android:id="@+id/tv_live_dot"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="7dp"
+                    android:layout_height="7dp"
                     android:layout_marginEnd="6dp"
-                    android:text="●"
-                    android:textColor="@color/app_urgency_safe_text"
-                    android:textSize="10sp" />
+                    android:background="@drawable/urgency_safe_bg" />
 
                 <TextView
                     android:id="@+id/tv_live_clock"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
                     android:text="06:15:30 WIB • Auto Berangkat"
                     android:textColor="@color/app_text_secondary"
                     android:textSize="12sp"
@@ -60,41 +60,69 @@
             </LinearLayout>
         </LinearLayout>
 
-        <TextView
+        <LinearLayout
             android:id="@+id/btn_pin_widget"
             android:layout_width="wrap_content"
             android:layout_height="38dp"
             android:layout_marginEnd="8dp"
-            android:background="@drawable/glass_pill_bg"
+            android:background="@drawable/ripple_glass_pill"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
-            android:paddingLeft="14dp"
-            android:paddingRight="14dp"
-            android:text="+ Widget"
-            android:textColor="@color/app_text_primary"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:orientation="horizontal"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp">
 
-        <TextView
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="Widget"
+                android:src="@drawable/ic_widgets" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="Widget"
+                android:textColor="@color/app_text_primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <FrameLayout
             android:id="@+id/btn_sync_now"
             android:layout_width="38dp"
             android:layout_height="38dp"
             android:layout_marginEnd="8dp"
-            android:background="@drawable/glass_pill_bg"
-            android:gravity="center"
-            android:text="↻"
-            android:textColor="@color/app_text_primary"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:background="@drawable/ripple_glass_pill"
+            android:clickable="true"
+            android:focusable="true">
 
-        <TextView
+            <ImageView
+                android:id="@+id/iv_sync_icon"
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:layout_gravity="center"
+                android:contentDescription="Sync API"
+                android:src="@drawable/ic_refresh" />
+        </FrameLayout>
+
+        <FrameLayout
             android:id="@+id/btn_settings"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:background="@drawable/glass_pill_bg"
-            android:gravity="center"
-            android:text="⚙"
-            android:textColor="@color/app_text_primary"
-            android:textSize="17sp" />
+            android:background="@drawable/ripple_glass_pill"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:layout_gravity="center"
+                android:contentDescription="Pengaturan"
+                android:src="@drawable/ic_settings" />
+        </FrameLayout>
     </LinearLayout>
 
     <!-- Route Selector Pills -->
@@ -114,7 +142,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="38dp"
                 android:layout_marginEnd="8dp"
-                android:background="@drawable/glass_pill_active_bg"
+                android:background="@drawable/ripple_glass_pill_active"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:paddingLeft="16dp"
                 android:paddingRight="16dp"
@@ -128,7 +159,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="38dp"
                 android:layout_marginEnd="8dp"
-                android:background="@drawable/glass_pill_bg"
+                android:background="@drawable/ripple_glass_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:paddingLeft="16dp"
                 android:paddingRight="16dp"
@@ -142,7 +176,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="38dp"
                 android:layout_marginEnd="8dp"
-                android:background="@drawable/glass_pill_bg"
+                android:background="@drawable/ripple_glass_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:paddingLeft="16dp"
                 android:paddingRight="16dp"
@@ -156,7 +193,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="38dp"
                 android:layout_marginEnd="8dp"
-                android:background="@drawable/glass_pill_bg"
+                android:background="@drawable/ripple_glass_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:paddingLeft="16dp"
                 android:paddingRight="16dp"
@@ -169,7 +209,10 @@
                 android:id="@+id/tab_sud"
                 android:layout_width="wrap_content"
                 android:layout_height="38dp"
-                android:background="@drawable/glass_pill_bg"
+                android:background="@drawable/ripple_glass_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:paddingLeft="16dp"
                 android:paddingRight="16dp"
@@ -215,6 +258,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
                         android:maxLines="1"
                         android:text="Metland Telagamurni → Angke / Kp. Bandan"
                         android:textColor="@color/app_text_secondary"
@@ -226,6 +270,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/urgency_safe_bg"
+                        android:fontFamily="sans-serif-medium"
                         android:paddingLeft="11dp"
                         android:paddingTop="4dp"
                         android:paddingRight="11dp"
@@ -253,11 +298,13 @@
                             android:id="@+id/hero_time"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:letterSpacing="-0.03"
                             android:text="06:23"
                             android:textColor="@color/app_text_primary"
-                            android:textSize="52sp"
+                            android:textSize="54sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -265,30 +312,47 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
+                            android:fontFamily="sans-serif-medium"
                             android:text="Angke • via MRI  •  KA 5049"
                             android:textColor="@color/app_text_secondary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
-                        <TextView
+                        <LinearLayout
                             android:id="@+id/btn_hero_remind"
                             android:layout_width="wrap_content"
-                            android:layout_height="32dp"
+                            android:layout_height="34dp"
                             android:layout_marginTop="12dp"
-                            android:background="@drawable/glass_pill_bg"
+                            android:background="@drawable/ripple_glass_pill"
+                            android:clickable="true"
+                            android:focusable="true"
                             android:gravity="center"
-                            android:paddingLeft="14dp"
-                            android:paddingRight="14dp"
-                            android:text="🔔 Ingatkan Saya"
-                            android:textColor="@color/app_text_primary"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:orientation="horizontal"
+                            android:paddingLeft="13dp"
+                            android:paddingRight="14dp">
+
+                            <ImageView
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:layout_marginEnd="6dp"
+                                android:contentDescription="Ingatkan"
+                                android:src="@drawable/ic_bell" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="Ingatkan Saya"
+                                android:textColor="@color/app_text_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
                     </LinearLayout>
 
                     <!-- Poros Animated Radial Countdown Ring -->
                     <FrameLayout
-                        android:layout_width="96dp"
-                        android:layout_height="96dp"
+                        android:layout_width="100dp"
+                        android:layout_height="100dp"
                         android:layout_marginStart="8dp">
 
                         <com.ando.krlwidget.ui.PorosCountdownRingView
@@ -307,17 +371,19 @@
                                 android:id="@+id/hero_live_countdown"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:fontFeatureSettings="tnum"
                                 android:gravity="center"
                                 android:text="07:42"
                                 android:textColor="@color/app_text_primary"
-                                android:textSize="16sp"
+                                android:textSize="17sp"
                                 android:textStyle="bold" />
 
                             <TextView
                                 android:id="@+id/hero_ring_sub"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="tersisa"
+                                android:text="menit"
                                 android:textColor="@color/app_text_muted"
                                 android:textSize="10sp" />
                         </LinearLayout>
@@ -325,20 +391,36 @@
                 </LinearLayout>
 
                 <!-- Smart Transit Highlight inside Hero Card (Rawa Buntu only) -->
-                <TextView
-                    android:id="@+id/hero_transit_card"
+                <LinearLayout
+                    android:id="@+id/hero_transit_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:background="@drawable/glass_transit_bg"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
                     android:paddingLeft="12dp"
-                    android:paddingTop="8dp"
+                    android:paddingTop="9dp"
                     android:paddingRight="12dp"
-                    android:paddingBottom="8dp"
-                    android:text="🚆 Smart Transit: Tiba Tn. Abang ~17:56 → Sambung KA 5140 (18:02 • tunggu 6 mnt) → Cikarang"
-                    android:textColor="@color/app_text_primary"
-                    android:textSize="12sp"
-                    android:visibility="gone" />
+                    android:paddingBottom="9dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginEnd="8dp"
+                        android:contentDescription="Smart Transit"
+                        android:src="@drawable/ic_train" />
+
+                    <TextView
+                        android:id="@+id/hero_transit_card"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Smart Transit: Tiba Tn. Abang ~17:56 → Sambung KA 5140 (18:02 • tunggu 6 mnt) → Cikarang"
+                        android:textColor="@color/app_text_primary"
+                        android:textSize="12sp" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- Poros Mini Bento Telemetry Strip -->
@@ -361,6 +443,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:letterSpacing="0.04"
                         android:text="CADANGAN BERIKUTNYA"
                         android:textColor="@color/app_text_muted"
                         android:textSize="10sp"
@@ -371,6 +454,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:fontFeatureSettings="tnum"
                         android:text="06:37 • 06:52"
                         android:textColor="@color/app_text_primary"
                         android:textSize="16sp"
@@ -389,7 +474,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="TOTAL JADWAL RUTE"
+                        android:letterSpacing="0.04"
+                        android:text="JADWAL GAPEKA 2025"
                         android:textColor="@color/app_text_muted"
                         android:textSize="10sp"
                         android:textStyle="bold" />
@@ -399,7 +485,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="89 KA / hari"
+                        android:fontFamily="sans-serif-medium"
+                        android:fontFeatureSettings="tnum"
+                        android:text="56 KA / hari"
                         android:textColor="@color/app_text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -419,6 +507,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:fontFamily="sans-serif-medium"
                     android:text="Jadwal Berikutnya"
                     android:textColor="@color/app_text_primary"
                     android:textSize="15sp"
@@ -428,7 +517,7 @@
                     android:id="@+id/tv_sync_info"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Offline GAPEKA"
+                    android:text="GAPEKA 2025"
                     android:textColor="@color/app_text_muted"
                     android:textSize="11sp" />
             </LinearLayout>

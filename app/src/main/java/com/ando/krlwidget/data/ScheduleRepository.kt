@@ -23,6 +23,21 @@ class ScheduleRepository(private val context: Context) {
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    init {
+        // Auto-invalidate stale v1-v3 cache that contained mixed GAPEKA 2024 records
+        if (prefs.getInt(KEY_CACHE_SCHEMA_VERSION, 0) < CURRENT_CACHE_SCHEMA_VERSION) {
+            prefs.edit()
+                .remove(stationCacheKey("TLM"))
+                .remove(stationCacheKey("KLDB"))
+                .remove(stationCacheKey("THB"))
+                .remove(stationCacheKey("RU"))
+                .remove(stationCacheKey("SUD"))
+                .remove(KEY_LAST_SYNC_MS)
+                .putInt(KEY_CACHE_SCHEMA_VERSION, CURRENT_CACHE_SCHEMA_VERSION)
+                .apply()
+        }
+    }
+
     fun getBerangkatStartHour(): Int = prefs.getInt(KEY_BERANGKAT_START_HOUR, 1).coerceIn(0, 23)
 
     fun getPulangStartHour(): Int = prefs.getInt(KEY_PULANG_START_HOUR, 12).coerceIn(0, 23)
@@ -296,11 +311,24 @@ class ScheduleRepository(private val context: Context) {
         rawArray: JSONArray,
         mriTrainIds: Set<String>
     ): List<TrainSchedule> {
+        // Comuline API retains obsolete GAPEKA 2024 rows alongside GAPEKA 2025 rows.
+        // Keep ONLY rows within 2 days of the latest departs_at date in this station payload.
+        var maxEpochDay = Long.MIN_VALUE
+        for (i in 0 until rawArray.length()) {
+            val depDate = extractEpochDay(rawArray.optJSONObject(i)?.optString("departs_at", "") ?: "")
+            if (depDate != null && depDate > maxEpochDay) maxEpochDay = depDate
+        }
+
         val seen = HashSet<String>()
         val list = mutableListOf<TrainSchedule>()
 
         for (i in 0 until rawArray.length()) {
             val obj = rawArray.optJSONObject(i) ?: continue
+            if (maxEpochDay != Long.MIN_VALUE) {
+                val depDate = extractEpochDay(obj.optString("departs_at", ""))
+                if (depDate == null || (maxEpochDay - depDate) > 2L) continue
+            }
+
             val line = obj.optString("line", "")
             if (line.contains("DINAS", ignoreCase = true)) continue
 
@@ -316,12 +344,13 @@ class ScheduleRepository(private val context: Context) {
                 destId == "AK" || (destId == "KPB" && trainId.startsWith("5"))
             }
 
+            val isCikarangTerminal = destId == "CKR" && routeName.uppercase().endsWith("-CIKARANG")
             val matches = when (route) {
                 CommuteRoute.TLM_BERANGKAT -> destId == "AK" || (destId == "KPB" && viaMri)
-                CommuteRoute.KLDB_PULANG -> destId == "CKR"
-                CommuteRoute.THB_PULANG -> destId == "CKR"
+                CommuteRoute.KLDB_PULANG -> isCikarangTerminal
+                CommuteRoute.THB_PULANG -> isCikarangTerminal
                 CommuteRoute.RU_PULANG -> destId == "THB"
-                CommuteRoute.SUD_PULANG -> destId == "CKR"
+                CommuteRoute.SUD_PULANG -> isCikarangTerminal
             }
 
             if (!matches) continue
@@ -341,6 +370,11 @@ class ScheduleRepository(private val context: Context) {
         }
 
         return list.sortedBy { it.departureMinuteOfDay() }
+    }
+
+    private fun extractEpochDay(raw: String): Long? {
+        if (raw.length < 10) return null
+        return runCatching { java.time.LocalDate.parse(raw.substring(0, 10)).toEpochDay() }.getOrNull()
     }
 
     private fun utcTimestampToWibHHmm(raw: String): String? {
@@ -414,6 +448,8 @@ class ScheduleRepository(private val context: Context) {
         private const val KEY_BERANGKAT_START_HOUR = "berangkat_start_hour"
         private const val KEY_PULANG_START_HOUR = "pulang_start_hour"
         private const val KEY_INCLUDE_SUDIRMAN = "include_sudirman"
+        private const val KEY_CACHE_SCHEMA_VERSION = "cache_schema_version"
+        private const val CURRENT_CACHE_SCHEMA_VERSION = 2
         private const val API_BASE_URL = "https://api.comuline.com/v1/schedule"
         private const val DEFAULT_RU_TO_THB_MIN = 31
         private const val MIN_TRANSFER_BUFFER_MIN = 4
