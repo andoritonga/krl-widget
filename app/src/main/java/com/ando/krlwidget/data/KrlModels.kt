@@ -11,12 +11,12 @@ enum class KrlLine(
     val shortName: String,
     val colorHex: String
 ) {
-    ALL("all", "Semua", "Semua", "#1D4ED8"),
+    ALL("all", "Semua", "Semua", "#2225B5"),
     BOGOR("bogor", "Bogor Line", "Bogor", "#DC2626"),
     CIKARANG("cikarang", "Cikarang Line", "Cikarang", "#2563EB"),
     RANGKAS("rangkas", "Rangkasbitung", "Rangkas", "#16A34A"),
     TANGERANG("tangerang", "Tangerang Line", "Tangerang", "#92400E"),
-    PRIOK("priok", "Tanjung Priok", "Tj. Priok", "#DB2777");
+    PRIOK("priok", "Tanjung Priok", "Tj. Priok", "#E91E78");
 
     fun colorInt(): Int = Color.parseColor(colorHex)
 
@@ -29,6 +29,13 @@ enum class CrowdLevel(val label: String) {
     LANCAR("Lancar"),
     SEDANG("Sedang"),
     PADAT("Padat")
+}
+
+enum class UrgencyLevel {
+    CRITICAL, // <= 3 min
+    HURRY,    // 4..10 min
+    SAFE,     // > 10 min
+    TOMORROW
 }
 
 data class StationInfo(
@@ -73,14 +80,23 @@ data class DepartureItem(
     val departureTimeWib: String,
     val departureMinuteOfDay: Int,
     val arrivalTimeWib: String?,
+    val travelMinutes: Int?,
     val minutesUntil: Int,
     val isTomorrow: Boolean,
+    val isLastTrainToday: Boolean,
     val platform: String,
     val crowd: CrowdLevel,
     val fare: String,
     val nextSameDestMinutes: Int?,
     val originStopIndex: Int
 ) {
+    fun urgency(): UrgencyLevel = when {
+        isTomorrow -> UrgencyLevel.TOMORROW
+        minutesUntil <= 3 -> UrgencyLevel.CRITICAL
+        minutesUntil <= 10 -> UrgencyLevel.HURRY
+        else -> UrgencyLevel.SAFE
+    }
+
     fun countdownNumber(): String = when {
         isTomorrow -> "Besok"
         minutesUntil <= 0 -> "0"
@@ -110,11 +126,29 @@ data class DepartureItem(
     }
 
     fun statusLabel(): String = when {
+        isLastTrainToday -> "KA Terakhir"
+        urgency() == UrgencyLevel.CRITICAL -> "Mepet!"
+        urgency() == UrgencyLevel.HURRY -> "Siap-siap"
         train.note.contains("Full Racket", ignoreCase = true) -> "Full Racket"
-        train.note.isNotBlank() && !train.isCancelledOnWeekend() -> "GAPEKA 2026"
         else -> "Tepat Waktu"
     }
+
+    fun travelSummary(): String? {
+        val arr = arrivalTimeWib ?: return null
+        val dur = travelMinutes ?: return null
+        return "$departureTimeWib → $arr ($dur mnt)"
+    }
 }
+
+data class TransitRouteOption(
+    val leg1: DepartureItem,
+    val leg2: DepartureItem,
+    val hubCode: String,
+    val hubName: String,
+    val arriveHubWib: String,
+    val waitMinutes: Int,
+    val totalMinutes: Int
+)
 
 data class FavoriteRoute(
     val originCode: String,

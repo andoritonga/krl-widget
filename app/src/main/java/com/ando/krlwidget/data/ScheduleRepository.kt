@@ -90,25 +90,40 @@ class ScheduleRepository(private val context: Context) {
             .apply()
     }
 
+    fun cyclePulangOrigin(): String {
+        val current = getPulangRoute()
+        val pool = QUICK_PULANG_ORIGINS.toMutableList()
+        if (current.originCode !in pool) {
+            pool.add(0, current.originCode)
+        }
+        val idx = pool.indexOf(current.originCode).coerceAtLeast(0)
+        val nextOrigin = pool[(idx + 1) % pool.size]
+        setPulangRoute(nextOrigin, current.destCode)
+        return nextOrigin
+    }
+
     data class Widget2x2State(
         val isPulang: Boolean,
         val route: FavoriteRoute,
         val originName: String,
         val targetDestName: String,
-        val departure: DepartureItem?
+        val departure: DepartureItem?,
+        val backupTimes: List<String>
     )
 
     fun getWidget2x2State(now: ZonedDateTime = CommuteTimeResolver.nowWib()): Widget2x2State {
         val pulang = isPulangTime(now)
         val route = if (pulang) getPulangRoute() else getPergiRoute()
-        val dep = getDepartures(
+        val upcoming = getDepartures(
             originCode = route.originCode,
             destCode = route.destCode,
             lineFilter = KrlLine.ALL,
             fromMinuteOfDay = null,
             now = now,
-            limit = 1
-        ).firstOrNull()
+            limit = 3
+        )
+        val dep = upcoming.firstOrNull()
+        val backups = upcoming.drop(1).map { it.departureTimeWib }
         val targetDestName = when {
             route.destCode != ANY_DEST -> getStationName(route.destCode)
             dep != null -> dep.destName
@@ -119,7 +134,8 @@ class ScheduleRepository(private val context: Context) {
             route = route,
             originName = getStationName(route.originCode),
             targetDestName = targetDestName,
-            departure = dep
+            departure = dep,
+            backupTimes = backups
         )
     }
 
@@ -169,6 +185,16 @@ class ScheduleRepository(private val context: Context) {
         }
     }
 
+    fun moveFavorite(index: Int, delta: Int): Boolean {
+        val current = getFavorites().toMutableList()
+        val target = index + delta
+        if (index !in current.indices || target !in current.indices) return false
+        val item = current.removeAt(index)
+        current.add(target, item)
+        saveFavorites(current)
+        return true
+    }
+
     private fun saveFavorites(list: List<FavoriteRoute>) {
         val arr = JSONArray()
         for (fav in list) {
@@ -201,6 +227,7 @@ class ScheduleRepository(private val context: Context) {
             val depMin: Int,
             val depWib: String,
             val arrWib: String?,
+            val arrMin: Int,
             val stopSpan: Int
         )
 
@@ -229,6 +256,7 @@ class ScheduleRepository(private val context: Context) {
                     depMin = originStop.minuteOfDay,
                     depWib = originStop.timeWib,
                     arrWib = targetStop.timeWib,
+                    arrMin = targetStop.minuteOfDay,
                     stopSpan = (destIdx - originIdx).coerceAtLeast(1)
                 )
             )
@@ -237,7 +265,7 @@ class ScheduleRepository(private val context: Context) {
         if (candidates.isEmpty()) return emptyList()
         candidates.sortBy { it.depMin }
 
-        // Group departure minutes by train terminus for "Berikutnya X mnt" calculation
+        // Group departure minutes by train terminus for "Berikutnya X mnt" & "KA Terakhir"
         val depMinsByDest = candidates.groupBy { it.train.destCode }
             .mapValues { entry -> entry.value.map { it.depMin }.sorted() }
 
@@ -263,6 +291,8 @@ class ScheduleRepository(private val context: Context) {
             }
             val destMinutesList = depMinsByDest[c.train.destCode].orEmpty()
             val nextSameMin = findNextSameDestinationMinutes(destMinutesList, c.depMin, refMin, isTomorrow)
+            val isLastToday = !isTomorrow && destMinutesList.isNotEmpty() && c.depMin == destMinutesList.last()
+            val travelMin = ((c.arrMin - c.depMin) + 1440) % 1440
 
             DepartureItem(
                 train = c.train,
@@ -273,8 +303,10 @@ class ScheduleRepository(private val context: Context) {
                 departureTimeWib = c.depWib,
                 departureMinuteOfDay = c.depMin,
                 arrivalTimeWib = c.arrWib,
+                travelMinutes = travelMin.takeIf { it > 0 },
                 minutesUntil = minutesUntil,
                 isTomorrow = isTomorrow,
+                isLastTrainToday = isLastToday,
                 platform = estimatePlatform(originCode, c.train.line, c.train.destCode, c.train.relasi),
                 crowd = estimateCrowd(c.depMin, c.train.line, weekend),
                 fare = estimateFare(c.stopSpan),
@@ -282,6 +314,68 @@ class ScheduleRepository(private val context: Context) {
                 originStopIndex = c.originIdx
             )
         }
+    }
+
+    /**
+     * Smart 1-transfer Transit Finder across major Jabodetabek KRL hubs
+     * (e.g. Rawa Buntu -> Tanah Abang -> Cikarang, or Bogor -> Manggarai -> Sudirman).
+     */
+    fun findSmartTransitRoutes(
+        originCode: String,
+        destCode: String,
+        now: ZonedDateTime = CommuteTimeResolver.nowWib(),
+        limit: Int = 5
+    ): List<TransitRouteOption> {
+        if (destCode == ANY_DEST || originCode == destCode) return emptyList()
+        val results = mutableListOf<TransitRouteOption>()
+
+        for (hub in TRANSIT_HUBS) {
+            if (hub == originCode || hub == destCode) continue
+            val leg1Candidates = getDepartures(
+                originCode = originCode,
+                destCode = hub,
+                lineFilter = KrlLine.ALL,
+                fromMinuteOfDay = null,
+                now = now,
+                limit = 4
+            )
+            if (leg1Candidates.isEmpty()) continue
+
+            for (leg1 in leg1Candidates) {
+                val arrHubWib = leg1.arrivalTimeWib ?: continue
+                val arrHubMin = CommuteTimeResolver.parseHHmm(arrHubWib)
+                val earliestConnect = (arrHubMin + 4) % 1440
+                val leg2 = getDepartures(
+                    originCode = hub,
+                    destCode = destCode,
+                    lineFilter = KrlLine.ALL,
+                    fromMinuteOfDay = earliestConnect,
+                    now = now,
+                    limit = 1
+                ).firstOrNull() ?: continue
+
+                val waitMin = ((leg2.departureMinuteOfDay - arrHubMin) + 1440) % 1440
+                if (waitMin > 45) continue
+
+                val totalMin = (leg1.travelMinutes ?: 0) + waitMin + (leg2.travelMinutes ?: 0)
+                results.add(
+                    TransitRouteOption(
+                        leg1 = leg1,
+                        leg2 = leg2,
+                        hubCode = hub,
+                        hubName = getStationName(hub),
+                        arriveHubWib = arrHubWib,
+                        waitMinutes = waitMin,
+                        totalMinutes = totalMin
+                    )
+                )
+            }
+        }
+
+        return results
+            .distinctBy { "${it.leg1.train.id}|${it.hubCode}|${it.leg2.train.id}" }
+            .sortedBy { it.leg1.minutesUntil + it.totalMinutes }
+            .take(limit)
     }
 
     /**
@@ -464,6 +558,9 @@ class ScheduleRepository(private val context: Context) {
         val POPULAR_STATIONS = listOf(
             "MRI", "SUD", "THB", "BOO", "BKS", "CKR", "TLM", "KLDB", "RU", "JAKK", "DPB", "DU"
         )
+
+        val QUICK_PULANG_ORIGINS = listOf("THB", "SUD", "KLDB", "MRI")
+        private val TRANSIT_HUBS = listOf("MRI", "THB", "DU", "JAKK", "JNG", "KPB", "CTA")
 
         private val DEFAULT_FAVORITES = listOf(
             FavoriteRoute("MRI", "BOO"),

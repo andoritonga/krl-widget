@@ -30,6 +30,7 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.ando.krlwidget.ACTION_REFRESH" />
                 <action android:name="com.ando.krlwidget.ACTION_AUTO_TICK" />
+                <action android:name="com.ando.krlwidget.ACTION_CYCLE_PULANG" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

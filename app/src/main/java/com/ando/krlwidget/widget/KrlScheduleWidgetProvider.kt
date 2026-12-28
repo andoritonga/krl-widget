@@ -17,6 +17,7 @@ import com.ando.krlwidget.data.CrowdLevel
 import com.ando.krlwidget.data.DepartureItem
 import com.ando.krlwidget.data.KrlLine
 import com.ando.krlwidget.data.ScheduleRepository
+import com.ando.krlwidget.data.UrgencyLevel
 import com.ando.krlwidget.ui.MainActivity
 
 open class KrlScheduleWidgetProvider : AppWidgetProvider() {
@@ -59,6 +60,13 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
+            ACTION_CYCLE_PULANG -> {
+                val repo = ScheduleRepository(context)
+                if (repo.isPulangTime()) {
+                    repo.cyclePulangOrigin()
+                }
+                refreshAllWidgets(context)
+            }
             ACTION_REFRESH, ACTION_AUTO_TICK -> {
                 refreshAllWidgets(context)
                 scheduleNextTick(context)
@@ -69,10 +77,12 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
     companion object {
         const val ACTION_REFRESH = "com.ando.krlwidget.ACTION_REFRESH"
         const val ACTION_AUTO_TICK = "com.ando.krlwidget.ACTION_AUTO_TICK"
+        const val ACTION_CYCLE_PULANG = "com.ando.krlwidget.ACTION_CYCLE_PULANG"
 
         private const val REQ_OPEN_APP = 100
         private const val REQ_REFRESH = 101
         private const val REQ_TICK = 103
+        private const val REQ_CYCLE_PULANG = 104
 
         fun refreshAllWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
@@ -145,25 +155,61 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
                 broadcastPendingIntent(context, ACTION_REFRESH, REQ_REFRESH)
             )
 
-            val modePrefix = if (state.isPulang) "Pulang" else "Pergi"
-            views.setTextViewText(R.id.w22_origin, "$modePrefix • ${state.originName}")
+            // POROS Cobalt PERGI vs Magenta PULANG badge
+            if (state.isPulang) {
+                views.setTextViewText(R.id.w22_mode_badge, "PULANG")
+                views.setInt(R.id.w22_mode_badge, "setBackgroundResource", R.drawable.mode_pill_pulang)
+                views.setTextViewText(R.id.w22_origin, "${state.originName} ⇄")
+                views.setOnClickPendingIntent(
+                    R.id.w22_origin,
+                    broadcastPendingIntent(context, ACTION_CYCLE_PULANG, REQ_CYCLE_PULANG)
+                )
+            } else {
+                views.setTextViewText(R.id.w22_mode_badge, "PERGI")
+                views.setInt(R.id.w22_mode_badge, "setBackgroundResource", R.drawable.mode_pill_pergi)
+                views.setTextViewText(R.id.w22_origin, "Dari ${state.originName}")
+                views.setOnClickPendingIntent(R.id.w22_origin, openAppPendingIntent(context))
+            }
+
             views.setTextViewText(R.id.w22_dest, state.targetDestName)
 
             val item = state.departure
             if (item != null) {
-                views.setTextViewText(R.id.w22_ka_pill, "● KA ${item.train.shortKaNumber()}")
+                views.setTextViewText(R.id.w22_ka_pill, "KA ${item.train.shortKaNumber()}")
                 views.setInt(R.id.w22_ka_pill, "setBackgroundResource", pillDrawableFor(item.train.line))
                 views.setTextViewText(R.id.w22_cd_num, item.countdownNumber())
-                views.setTextColor(R.id.w22_cd_num, item.train.line.colorInt())
+                views.setTextColor(R.id.w22_cd_num, urgencyColorFor(context, item))
                 views.setTextViewText(R.id.w22_cd_unit, item.countdownUnit())
                 views.setTextViewText(R.id.w22_time, item.departureTimeWib)
+
+                val backupLine = when {
+                    item.isLastTrainToday -> "⚠ KA Terakhir hari ini!"
+                    state.backupTimes.isNotEmpty() -> "Next: ${state.backupTimes.joinToString(" • ")}"
+                    else -> ""
+                }
+                views.setTextViewText(R.id.w22_next_backups, backupLine)
+                views.setTextColor(
+                    R.id.w22_next_backups,
+                    if (item.isLastTrainToday) {
+                        ContextCompat.getColor(context, R.color.poros_danger)
+                    } else {
+                        ContextCompat.getColor(context, R.color.widget_text_muted)
+                    }
+                )
             } else {
-                views.setTextViewText(R.id.w22_ka_pill, "● $modePrefix")
+                views.setTextViewText(R.id.w22_ka_pill, "KRL")
                 views.setTextViewText(R.id.w22_cd_num, "--")
                 views.setTextViewText(R.id.w22_cd_unit, "")
                 views.setTextViewText(R.id.w22_time, "--:--")
+                views.setTextViewText(R.id.w22_next_backups, "")
             }
             return views
+        }
+
+        private fun urgencyColorFor(context: Context, item: DepartureItem): Int = when (item.urgency()) {
+            UrgencyLevel.CRITICAL -> ContextCompat.getColor(context, R.color.poros_danger)
+            UrgencyLevel.HURRY -> ContextCompat.getColor(context, R.color.poros_warning)
+            else -> item.train.line.colorInt()
         }
 
         private fun build4x2View(
