@@ -1,34 +1,66 @@
-# Jadwal KRL Widget (Android / Samsung)
+# KRL Kita — Jadwal Commuter Line Jabodetabek & Home Screen Widget (Android)
 
-Aplikasi & Home Screen Widget Android ringan (Kotlin Native, tanpa izin lokasi) untuk memantau jadwal KRL Commuter Line secara otomatis sesuai jam berangkat dan pulang.
+Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline, tanpa izin lokasi / 0% GPS**) untuk memantau jadwal **KRL Commuter Line Jabodetabek** berbasis jadwal resmi **GAPEKA 2026 (Update 7 Desember 2026)** dengan tampilan **POROS Liquid Glass** (Light & Dark Mode).
 
-## Fitur Utama
+---
 
-- **Otomatis Ganti Jadwal Berdasarkan Jam (WIB):**
-  - **Jam Berangkat (`01:00 – 11:59` WIB):** Metland Telagamurni (`TLM`) → **Angke / Kampung Bandan via Manggarai**.
-  - **Jam Pulang (`12:00 – 00:59` WIB):** Pilih instan langsung dari 3 tab chip di widget:
-    - **Klender Baru (`KLDB`)** → Cikarang
-    - **Tn. Abang (`THB`)** → Cikarang
-    - **Rawa Buntu (`RU`)** → Tanah Abang
-- **Instan & Hemat Baterai (0% GPS):**
-  - Tanpa izin lokasi.
-  - Ganti tab stasiun pulang langsung membaca dari cache lokal (0ms).
-  - Auto-refresh widget memakai `AlarmManager.RTC` (tidak membangunkan HP saat layar mati).
-- **Online API + Cache Offline:**
-  - Sinkronisasi jadwal dari **Comuline Public API** (`https://api.comuline.com/v1/schedule/{CODE}`) otomatis setiap 12 jam via `WorkManager` atau manual lewat tombol `↻` / **Sync API**.
-  - Sudah termasuk **fallback jadwal offline** (`app/src/main/assets/schedules_fallback.json`) sehingga langsung jalan saat baru di-install atau tanpa sinyal.
-- **Dukungan Samsung One UI:**
-  - Adaptive Light & Dark Mode.
-  - Tombol **Pasang Widget** 1-tap langsung dari aplikasi.
+## Fitur Utama (v7.0.0)
 
-## Cara Build `.apk`
+### 1. Jadwal Lengkap GAPEKA 2026 (Offline & Instan 0ms)
+- Mencakup **1.173 perjalanan kereta** di **84 stasiun** seluruh 5 lintas Jabodetabek:
+  - **Bogor Line** (termasuk cabang Nambo)
+  - **Cikarang Loop Line** (via Manggarai & via Pasar Senen–Rajawali)
+  - **Rangkasbitung Line**
+  - **Tangerang Line**
+  - **Tanjung Priok Line**
+- Otomatis memfilter kereta yang batal pada akhir pekan (`Sabtu/Minggu/Libur Nasional Batal`) sesuai kalender WIB.
+- Estimasi peron, durasi tempuh (`jam berangkat → jam tiba`), kepadatan (`Lancar` / `Sedang` / `Padat`), tarif, indikator **KA Terakhir**, serta peringatan urgensi (**Mepet!** ≤ 3 menit, **Siap-siap** 4–10 menit).
 
-### Opsi 1: Otomatis via GitHub Actions (Tanpa Android Studio)
-1. Push repository ini ke GitHub.
-2. Buka tab **Actions** → pilih workflow **Build Android APK**.
-3. Setelah selesai, download artifact **`krl-widget-apk`** (ambil `app-release.apk`).
-4. Transfer ke HP Samsung dan install (aktifkan *Install unknown apps* jika diminta).
+### 2. 3 Ukuran Home Screen Widget (POROS Liquid Glass)
+- **Widget Kecil (2×2) • Auto Pergi / Pulang sesuai Jam WIB:**
+  - **Pagi – 12:59 WIB (`PERGI`):** Otomatis menampilkan rute berangkat (default `Metland Telagamurni → Tanah Abang`).
+  - **≥ 13:00 WIB (`PULANG`):** Otomatis berganti ke rute pulang (default `Tanah Abang → Cikarang`). Ketuk nama stasiun pulang (`⇄`) untuk langsung ganti cepat stasiun pulang (`THB → SUD → KLDB → MRI`) tanpa buka aplikasi.
+  - Dilengkapi baris **Next** (2 kereta cadangan berikutnya) dan badge mode POROS Cobalt (`PERGI`) / Magenta (`PULANG`).
+- **Widget Sedang (4×2) • 2 Rute Favorit Teratas:**
+  - Menampilkan 2 rute teratas dari daftar Favorit Anda secara berdampingan, lengkap dengan nomor KA, peron, countdown, dan jam berangkat.
+- **Widget Besar (4×4) • Daftar Lengkap & Kepadatan:**
+  - Menampilkan hingga 4 tujuan terdekat dari stasiun favorit lengkap dengan accent bar warna koridor, peron, status kepadatan, dan jeda kereta berikutnya.
 
-### Opsi 2: Lokal via Android Studio
-1. Buka folder `krl-widget` di Android Studio.
-2. Tunggu Gradle sync selesai, lalu klik **Build → Build Bundle(s) / APK(s) → Build APK(s)** atau langsung **Run** ke HP Samsung via USB debugging.
+### 3. Smart Transit Otomatis (1× Transit)
+- Jika mencari rute lintas koridor tanpa kereta langsung (misalnya `Rawa Buntu → Cikarang` atau `Bogor → Sudirman`), aplikasi otomatis menghitung pasangan kereta terbaik melalui hub transit utama (`MRI`, `THB`, `DU`, `JAKK`, `JNG`, `KPB`, `CTA`) lengkap dengan waktu tunggu transit & total durasi perjalanan.
+
+### 4. Live Train Position Tracker ("Sedang di Kereta")
+- Ketuk **"Saya Naik Kereta Ini"** di Detail Perjalanan dan pilih stasiun turun.
+- Menampilkan progress perjalanan real-time antar stasiun berdasarkan interpolasi jadwal GAPEKA 2026 per detik WIB (sisa stasiun, persentase segmen, dan estimasi jam tiba).
+- Otomatis memasang **alarm notifikasi 1 stasiun sebelum stasiun turun** agar tidak terlewat jika ketiduran.
+
+### 5. Interactive Zoomable Metro Map + Titik Kereta Live
+- Peta skematis Jabodetabek dengan dukungan **pinch-to-zoom, drag pan, double-tap zoom**, dan filter koridor.
+- Menampilkan **titik kereta yang bergerak live** di atas jalur sesuai jam WIB saat ini.
+- Ketuk stasiun mana saja untuk melihat **3 keberangkatan terdekat** serta tombol cepat **Set Stasiun Asal** / **Set Stasiun Tujuan**.
+
+### 6. Manajemen Favorit & Jadwal Lengkap
+- **Tab Jadwal:** Filter jam cepat (`04:00` – `20:00` / pilih jam manual) dengan toggle tampilan **Kartu** atau **Ringkas** (gaya papan keberangkatan stasiun).
+- **Tab Favorit:** Atur urutan favorit (`↑` / `↓`) untuk menentukan 2 rute teratas di Widget 4×2, serta kustomisasi rute Pergi & Pulang Widget 2×2.
+
+---
+
+## Tech Stack
+- **Language:** Kotlin (Android Native, `minSdk 26` / `targetSdk 35`)
+- **UI:** Custom Canvas Metro Map, POROS Liquid Glass Theme (Day/Night Parity), Material 3 Bottom Sheet, Edge-to-Edge WindowInsets
+- **Widgets:** Android `AppWidgetProvider` (`RemoteViews` 2×2, 4×2, 4×4) + `AlarmManager.RTC` (hemat baterai, tidak membangunkan HP saat layar mati)
+- **Data:** Bundled `gapeka_2026.json` (diektrak dari jadwal resmi GAPEKA 2026 Update 7 Desember 2026)
+- **CI/CD:** GitHub Actions otomatis build Debug & Release APK
+
+---
+
+## Cara Install `.apk`
+
+### Opsi 1: Download Langsung dari GitHub Actions (Tanpa Android Studio)
+1. Buka tab **Actions** di repository ini → pilih workflow **Build Android APK** terbaru yang berstatus hijau (`✓`).
+2. Scroll ke bagian **Artifacts** → unduh **`krl-widget-apk`**.
+3. Ekstrak file zip, ambil `app-release.apk`, lalu install di HP Android Anda (aktifkan *Install unknown apps* jika diminta).
+
+### Opsi 2: Build Lokal via Android Studio
+1. Clone repository ini lalu buka di Android Studio.
+2. Tunggu Gradle sync selesai, kemudian klik **Build → Build Bundle(s) / APK(s) → Build APK(s)** atau jalankan langsung ke perangkat via USB Debugging.
