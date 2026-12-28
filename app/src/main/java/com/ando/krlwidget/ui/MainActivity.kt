@@ -20,7 +20,9 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -328,13 +330,26 @@ class MainActivity : AppCompatActivity() {
     private fun setupListeners() {
         findViewById<View>(R.id.btn_open_settings).setOnClickListener { showSettingsBottomSheet() }
 
-        findViewById<View>(R.id.tile_menu_cari_rute).setOnClickListener { switchTab(Tab.CARI_RUTE) }
-        findViewById<View>(R.id.tile_menu_jadwal).setOnClickListener { switchTab(Tab.JADWAL) }
-        findViewById<View>(R.id.tile_menu_peta).setOnClickListener { switchTab(Tab.PETA) }
-        findViewById<View>(R.id.tile_menu_favorit).setOnClickListener { switchTab(Tab.FAVORIT) }
+        findViewById<View>(R.id.tile_menu_cari_rute).apply {
+            attachPressScale(this)
+            setOnClickListener { switchTab(Tab.CARI_RUTE) }
+        }
+        findViewById<View>(R.id.tile_menu_jadwal).apply {
+            attachPressScale(this)
+            setOnClickListener { switchTab(Tab.JADWAL) }
+        }
+        findViewById<View>(R.id.tile_menu_peta).apply {
+            attachPressScale(this)
+            setOnClickListener { switchTab(Tab.PETA) }
+        }
+        findViewById<View>(R.id.tile_menu_favorit).apply {
+            attachPressScale(this)
+            setOnClickListener { switchTab(Tab.FAVORIT) }
+        }
         findViewById<View>(R.id.btn_home_fav_all).setOnClickListener { switchTab(Tab.FAVORIT) }
         findViewById<View>(R.id.btn_back_from_search).setOnClickListener { switchTab(Tab.BERANDA) }
 
+        attachPressScale(heroNextTrainCard)
         heroNextTrainCard.setOnClickListener {
             val dep = heroDeparture
             if (dep != null) {
@@ -664,28 +679,78 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun switchTab(tab: Tab) {
+        val prevTab = activeTab
         activeTab = tab
-        viewBeranda.visibility = if (tab == Tab.BERANDA) View.VISIBLE else View.GONE
-        viewCariRute.visibility = if (tab == Tab.CARI_RUTE) View.VISIBLE else View.GONE
-        viewJadwal.visibility = if (tab == Tab.JADWAL) View.VISIBLE else View.GONE
-        viewPeta.visibility = if (tab == Tab.PETA) View.VISIBLE else View.GONE
-        viewFavorit.visibility = if (tab == Tab.FAVORIT) View.VISIBLE else View.GONE
+
+        val views = mapOf(
+            Tab.BERANDA to viewBeranda,
+            Tab.CARI_RUTE to viewCariRute,
+            Tab.JADWAL to viewJadwal,
+            Tab.PETA to viewPeta,
+            Tab.FAVORIT to viewFavorit
+        )
+        views.forEach { (t, v) ->
+            v.animate().cancel()
+            if (t == tab) {
+                v.visibility = View.VISIBLE
+            } else {
+                v.visibility = View.GONE
+                v.alpha = 1f
+                v.translationX = 0f
+                v.translationY = 0f
+            }
+        }
+
+        if (prevTab != tab) {
+            val incoming = views[tab]
+            if (incoming != null) {
+                val (startX, startY, duration) = when {
+                    prevTab == Tab.BERANDA && tab == Tab.CARI_RUTE -> Triple(dp(28).toFloat(), 0f, 220L)
+                    prevTab == Tab.CARI_RUTE && tab == Tab.BERANDA -> Triple(-dp(24).toFloat(), 0f, 200L)
+                    else -> Triple(0f, dp(12).toFloat(), 180L)
+                }
+                incoming.alpha = 0f
+                incoming.translationX = startX
+                incoming.translationY = startY
+                incoming.animate()
+                    .alpha(1f)
+                    .translationX(0f)
+                    .translationY(0f)
+                    .setDuration(duration)
+                    .setInterpolator(DecelerateInterpolator(1.6f))
+                    .start()
+            }
+        }
 
         val activeColor = ContextCompat.getColor(this, R.color.poros_primary_ink)
         val mutedColor = ContextCompat.getColor(this, R.color.poros_ink_muted)
 
-        fun styleNav(iconId: Int, textId: Int, selected: Boolean) {
+        fun styleNav(iconId: Int, textId: Int, selected: Boolean, animatePop: Boolean) {
             val icon = findViewById<ImageView>(iconId)
             val label = findViewById<TextView>(textId)
             icon.setColorFilter(if (selected) activeColor else mutedColor)
             label.setTextColor(if (selected) activeColor else mutedColor)
             label.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
+            if (selected && animatePop) {
+                icon.animate().cancel()
+                icon.scaleX = 0.88f
+                icon.scaleY = 0.88f
+                icon.animate()
+                    .scaleX(1.1f)
+                    .scaleY(1.1f)
+                    .setDuration(110L)
+                    .withEndAction {
+                        icon.animate().scaleX(1f).scaleY(1f).setDuration(110L).start()
+                    }
+                    .start()
+            }
         }
 
-        styleNav(R.id.nav_beranda_icon, R.id.nav_beranda_text, tab == Tab.BERANDA || tab == Tab.CARI_RUTE)
-        styleNav(R.id.nav_jadwal_icon, R.id.nav_jadwal_text, tab == Tab.JADWAL)
-        styleNav(R.id.nav_peta_icon, R.id.nav_peta_text, tab == Tab.PETA)
-        styleNav(R.id.nav_favorit_icon, R.id.nav_favorit_text, tab == Tab.FAVORIT)
+        val changed = prevTab != tab
+        styleNav(R.id.nav_beranda_icon, R.id.nav_beranda_text, tab == Tab.BERANDA || tab == Tab.CARI_RUTE, changed && prevTab != Tab.BERANDA && prevTab != Tab.CARI_RUTE)
+        styleNav(R.id.nav_jadwal_icon, R.id.nav_jadwal_text, tab == Tab.JADWAL, changed)
+        styleNav(R.id.nav_peta_icon, R.id.nav_peta_text, tab == Tab.PETA, changed)
+        styleNav(R.id.nav_favorit_icon, R.id.nav_favorit_text, tab == Tab.FAVORIT, changed)
 
         mainScroll.scrollTo(0, 0)
         if (tab == Tab.BERANDA) {
@@ -699,6 +764,22 @@ class MainActivity : AppCompatActivity() {
             renderMapStationDepartures(mapSelectedCode)
         }
         if (tab == Tab.FAVORIT) renderFavorites()
+    }
+
+    private fun attachPressScale(target: View) {
+        target.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    v.animate().cancel()
+                    v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(85L).start()
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    v.animate().cancel()
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(120L).start()
+                }
+            }
+            false
+        }
     }
 
     private fun renderAll() {
