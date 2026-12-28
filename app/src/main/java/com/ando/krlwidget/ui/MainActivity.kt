@@ -104,15 +104,15 @@ class MainActivity : AppCompatActivity() {
     private lateinit var viewPeta: View
     private lateinit var viewFavorit: View
 
-    private var pendingReminder: Pair<DepartureItem, Int>? = null
+    private var pendingNotificationAction: (() -> Unit)? = null
     private val notifPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        val pending = pendingReminder
-        pendingReminder = null
-        if (granted && pending != null) {
-            scheduleReminderNow(pending.first, pending.second)
-        } else if (!granted) {
+        val action = pendingNotificationAction
+        pendingNotificationAction = null
+        if (granted) {
+            action?.invoke()
+        } else {
             Toast.makeText(this, "Izin notifikasi diperlukan untuk pengingat kereta", Toast.LENGTH_SHORT).show()
         }
     }
@@ -1295,15 +1295,17 @@ class MainActivity : AppCompatActivity() {
                     val nowMin = now.hour * 60 + now.minute
                     val minsUntilPrev = ((prevStop.minuteOfDay - nowMin) + 1440) % 1440
                     if (minsUntilPrev in 1..240) {
-                        TrainReminderReceiver.scheduleReminder(
-                            context = this,
-                            stationName = "Bersiap turun di ${chosenStop.stationName}",
-                            destination = "1 stasiun lagi (melintas ${prevStop.stationName})",
-                            trainId = train.shortKaNumber(),
-                            timeWib = chosenStop.timeWib,
-                            minutesUntilDeparture = minsUntilPrev + 1,
-                            minutesBefore = 1
-                        )
+                        withNotificationPermission {
+                            TrainReminderReceiver.scheduleReminder(
+                                context = this,
+                                stationName = "Bersiap turun di ${chosenStop.stationName}",
+                                destination = "1 stasiun lagi (melintas ${prevStop.stationName})",
+                                trainId = train.shortKaNumber(),
+                                timeWib = chosenStop.timeWib,
+                                minutesUntilDeparture = minsUntilPrev + 1,
+                                minutesBefore = 1
+                            )
+                        }
                     }
                 }
 
@@ -1318,19 +1320,25 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun requestReminder(item: DepartureItem, minutesBefore: Int) {
+    private fun withNotificationPermission(action: () -> Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
                 this,
                 Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
             if (!granted) {
-                pendingReminder = item to minutesBefore
+                pendingNotificationAction = action
                 notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 return
             }
         }
-        scheduleReminderNow(item, minutesBefore)
+        action()
+    }
+
+    private fun requestReminder(item: DepartureItem, minutesBefore: Int) {
+        withNotificationPermission {
+            scheduleReminderNow(item, minutesBefore)
+        }
     }
 
     private fun scheduleReminderNow(item: DepartureItem, minutesBefore: Int) {

@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import com.ando.krlwidget.R
 import com.ando.krlwidget.data.CommuteTimeResolver
 
@@ -30,10 +31,15 @@ class TrainReminderReceiver : BroadcastReceiver() {
         }
         nm.createNotificationChannel(channel)
 
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+            return
+        }
+
+        val notifId = (trainId + timeWib).hashCode()
         val openIntent = Intent(context, MainActivity::class.java)
         val openPi = PendingIntent.getActivity(
             context,
-            trainId.hashCode(),
+            notifId,
             openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -47,7 +53,9 @@ class TrainReminderReceiver : BroadcastReceiver() {
             .setContentIntent(openPi)
             .build()
 
-        nm.notify(trainId.hashCode(), notification)
+        runCatching {
+            nm.notify(notifId, notification)
+        }
     }
 
     companion object {

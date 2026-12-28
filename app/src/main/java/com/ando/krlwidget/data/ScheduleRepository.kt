@@ -129,7 +129,9 @@ class ScheduleRepository(private val context: Context) {
     }
 
     fun setSelectedDest(code: String) {
-        prefs.edit().putString(KEY_SELECTED_DEST, code).apply()
+        if (code == ANY_DEST || dataset.stationsByCode.containsKey(code)) {
+            prefs.edit().putString(KEY_SELECTED_DEST, code).apply()
+        }
     }
 
     fun getWidgetStation(): String {
@@ -158,6 +160,8 @@ class ScheduleRepository(private val context: Context) {
     }
 
     fun setPergiRoute(originCode: String, destCode: String) {
+        if (!dataset.stationsByCode.containsKey(originCode)) return
+        if (destCode != ANY_DEST && !dataset.stationsByCode.containsKey(destCode)) return
         prefs.edit()
             .putString(KEY_PERGI_ORIGIN, originCode)
             .putString(KEY_PERGI_DEST, destCode)
@@ -173,6 +177,8 @@ class ScheduleRepository(private val context: Context) {
     }
 
     fun setPulangRoute(originCode: String, destCode: String) {
+        if (!dataset.stationsByCode.containsKey(originCode)) return
+        if (destCode != ANY_DEST && !dataset.stationsByCode.containsKey(destCode)) return
         prefs.edit()
             .putString(KEY_PULANG_ORIGIN, originCode)
             .putString(KEY_PULANG_DEST, destCode)
@@ -257,11 +263,16 @@ class ScheduleRepository(private val context: Context) {
     }
 
     fun addFavorite(originCode: String, destCode: String): Boolean {
+        if (!dataset.stationsByCode.containsKey(originCode)) return false
+        if (destCode != ANY_DEST && !dataset.stationsByCode.containsKey(destCode)) return false
         val current = getFavorites().toMutableList()
         if (current.any { it.originCode == originCode && it.destCode == destCode }) {
             return false
         }
         current.add(0, FavoriteRoute(originCode, destCode))
+        if (current.size > MAX_FAVORITES) {
+            current.subList(MAX_FAVORITES, current.size).clear()
+        }
         saveFavorites(current)
         return true
     }
@@ -633,6 +644,7 @@ class ScheduleRepository(private val context: Context) {
 
     companion object {
         const val ANY_DEST = "*"
+        private const val MAX_FAVORITES = 50
         private const val PREFS_NAME = "krl_gapeka_2026_prefs"
         private const val KEY_SELECTED_ORIGIN = "selected_origin"
         private const val KEY_SELECTED_DEST = "selected_dest"
@@ -669,77 +681,87 @@ class ScheduleRepository(private val context: Context) {
             cachedDataset?.let { return it }
             synchronized(this) {
                 cachedDataset?.let { return it }
-                val text = context.assets.open("gapeka_2026.json")
-                    .bufferedReader()
-                    .use { it.readText() }
-                val root = JSONObject(text)
-                val source = root.optString("source", "GAPEKA 2026")
+                val loaded = runCatching {
+                    val text = context.assets.open("gapeka_2026.json")
+                        .bufferedReader()
+                        .use { it.readText() }
+                    val root = JSONObject(text)
+                    val source = root.optString("source", "GAPEKA 2026")
 
-                val stationsObj = root.optJSONObject("stations") ?: JSONObject()
-                val stationsByCode = HashMap<String, StationInfo>()
-                val keys = stationsObj.keys()
-                while (keys.hasNext()) {
-                    val code = keys.next()
-                    val obj = stationsObj.optJSONObject(code) ?: continue
-                    val name = obj.optString("name", code)
-                    val linesArr = obj.optJSONArray("lines") ?: JSONArray()
-                    val lines = buildList(linesArr.length()) {
-                        for (i in 0 until linesArr.length()) {
-                            add(KrlLine.fromId(linesArr.optString(i)))
+                    val stationsObj = root.optJSONObject("stations") ?: JSONObject()
+                    val stationsByCode = HashMap<String, StationInfo>()
+                    val keys = stationsObj.keys()
+                    while (keys.hasNext()) {
+                        val code = keys.next()
+                        val obj = stationsObj.optJSONObject(code) ?: continue
+                        val name = obj.optString("name", code)
+                        val linesArr = obj.optJSONArray("lines") ?: JSONArray()
+                        val lines = buildList(linesArr.length()) {
+                            for (i in 0 until linesArr.length()) {
+                                add(KrlLine.fromId(linesArr.optString(i)))
+                            }
                         }
+                        stationsByCode[code] = StationInfo(code, name, lines)
                     }
-                    stationsByCode[code] = StationInfo(code, name, lines)
-                }
 
-                val trainsArr = root.optJSONArray("trains") ?: JSONArray()
-                val trains = ArrayList<GapekaTrain>(trainsArr.length())
-                val trainsByStation = HashMap<String, MutableList<GapekaTrain>>()
+                    val trainsArr = root.optJSONArray("trains") ?: JSONArray()
+                    val trains = ArrayList<GapekaTrain>(trainsArr.length())
+                    val trainsByStation = HashMap<String, MutableList<GapekaTrain>>()
 
-                for (i in 0 until trainsArr.length()) {
-                    val obj = trainsArr.optJSONObject(i) ?: continue
-                    val id = obj.optString("id", "")
-                    val line = KrlLine.fromId(obj.optString("line", "cikarang"))
-                    val relasi = obj.optString("relasi", "")
-                    val originCode = obj.optString("origin", "")
-                    val destCode = obj.optString("dest", "")
-                    val note = obj.optString("note", "")
-                    val stopsArr = obj.optJSONArray("stops") ?: JSONArray()
-                    val stops = ArrayList<TrainStop>(stopsArr.length())
-                    for (j in 0 until stopsArr.length()) {
-                        val pair = stopsArr.optJSONArray(j) ?: continue
-                        val stCode = pair.optString(0, "")
-                        val hhmm = pair.optString(1, "00:00")
-                        if (stCode.isNotBlank()) {
-                            stops.add(
-                                TrainStop(
-                                    stationCode = stCode,
-                                    stationName = stationsByCode[stCode]?.name ?: stCode,
-                                    timeWib = hhmm,
-                                    minuteOfDay = CommuteTimeResolver.parseHHmm(hhmm)
+                    for (i in 0 until trainsArr.length()) {
+                        val obj = trainsArr.optJSONObject(i) ?: continue
+                        val id = obj.optString("id", "")
+                        val line = KrlLine.fromId(obj.optString("line", "cikarang"))
+                        val relasi = obj.optString("relasi", "")
+                        val originCode = obj.optString("origin", "")
+                        val destCode = obj.optString("dest", "")
+                        val note = obj.optString("note", "")
+                        val stopsArr = obj.optJSONArray("stops") ?: JSONArray()
+                        val stops = ArrayList<TrainStop>(stopsArr.length())
+                        for (j in 0 until stopsArr.length()) {
+                            val pair = stopsArr.optJSONArray(j) ?: continue
+                            val stCode = pair.optString(0, "")
+                            val hhmm = pair.optString(1, "00:00")
+                            if (stCode.isNotBlank()) {
+                                stops.add(
+                                    TrainStop(
+                                        stationCode = stCode,
+                                        stationName = stationsByCode[stCode]?.name ?: stCode,
+                                        timeWib = hhmm,
+                                        minuteOfDay = CommuteTimeResolver.parseHHmm(hhmm)
+                                    )
                                 )
-                            )
+                            }
+                        }
+                        if (stops.isEmpty()) continue
+                        val train = GapekaTrain(id, line, relasi, originCode, destCode, note, stops)
+                        trains.add(train)
+                        for (stop in stops) {
+                            trainsByStation.getOrPut(stop.stationCode) { ArrayList() }.add(train)
                         }
                     }
-                    if (stops.isEmpty()) continue
-                    val train = GapekaTrain(id, line, relasi, originCode, destCode, note, stops)
-                    trains.add(train)
-                    for (stop in stops) {
-                        trainsByStation.getOrPut(stop.stationCode) { ArrayList() }.add(train)
-                    }
+
+                    val popularOrder = POPULAR_STATIONS.withIndex().associate { it.value to it.index }
+                    val sortedStations = stationsByCode.values.sortedWith(
+                        compareBy<StationInfo> { popularOrder[it.code] ?: 999 }.thenBy { it.name }
+                    )
+
+                    GapekaDataset(
+                        source = source,
+                        stationsByCode = stationsByCode,
+                        sortedStations = sortedStations,
+                        trains = trains,
+                        trainsByStation = trainsByStation
+                    )
+                }.getOrElse {
+                    GapekaDataset(
+                        source = "GAPEKA 2026",
+                        stationsByCode = emptyMap(),
+                        sortedStations = emptyList(),
+                        trains = emptyList(),
+                        trainsByStation = emptyMap()
+                    )
                 }
-
-                val popularOrder = POPULAR_STATIONS.withIndex().associate { it.value to it.index }
-                val sortedStations = stationsByCode.values.sortedWith(
-                    compareBy<StationInfo> { popularOrder[it.code] ?: 999 }.thenBy { it.name }
-                )
-
-                val loaded = GapekaDataset(
-                    source = source,
-                    stationsByCode = stationsByCode,
-                    sortedStations = sortedStations,
-                    trains = trains,
-                    trainsByStation = trainsByStation
-                )
                 cachedDataset = loaded
                 return loaded
             }

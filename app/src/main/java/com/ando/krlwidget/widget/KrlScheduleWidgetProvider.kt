@@ -59,19 +59,6 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        when (intent.action) {
-            ACTION_CYCLE_PULANG -> {
-                val repo = ScheduleRepository(context)
-                if (repo.isPulangTime()) {
-                    repo.cyclePulangOrigin()
-                }
-                refreshAllWidgets(context)
-            }
-            ACTION_REFRESH, ACTION_AUTO_TICK -> {
-                refreshAllWidgets(context)
-                scheduleNextTick(context)
-            }
-        }
     }
 
     companion object {
@@ -402,7 +389,7 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
             action: String,
             requestCode: Int
         ): PendingIntent {
-            val intent = Intent(context, KrlScheduleWidgetProvider::class.java).apply {
+            val intent = Intent(context, WidgetActionReceiver::class.java).apply {
                 this.action = action
             }
             return PendingIntent.getBroadcast(
