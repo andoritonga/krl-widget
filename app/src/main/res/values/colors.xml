@@ -1,69 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Poros Signature Palette (Ultramarine Cobalt + Magenta + Midnight Indigo) -->
-    <color name="poros_bg">#090B1A</color>
-    <color name="poros_surface">#12152E</color>
-    <color name="poros_surface_elevated">#191D3E</color>
-    <color name="poros_primary">#4F5BFF</color>
-    <color name="poros_primary_ink">#818CF8</color>
-    <color name="poros_accent">#FF3B93</color>
-    <color name="poros_border">#24FFFFFF</color>
-    <color name="poros_anchor_border">#4DFF3B93</color>
+    <!-- POROS Design System (Light Default) -->
+    <color name="poros_ground">#EEF2F9</color>
+    <color name="poros_surface">#FFFFFF</color>
+    <color name="poros_elevated">#F8FAFC</color>
+    <color name="poros_border">#1F0F172A</color>
+    <color name="poros_divider">#140F172A</color>
+    <color name="poros_ink_primary">#0F172A</color>
+    <color name="poros_ink_secondary">#334155</color>
+    <color name="poros_ink_muted">#475569</color>
+    <color name="poros_primary">#1D4ED8</color>
+    <color name="poros_primary_hover">#1E40AF</color>
+    <color name="poros_primary_ink">#1D4ED8</color>
+    <color name="poros_primary_soft">#DBEAFE</color>
+    <color name="poros_accent">#0284C7</color>
+    <color name="poros_on_primary">#FFFFFF</color>
 
-    <!-- App Text -->
-    <color name="app_text_primary">#F3F4FB</color>
-    <color name="app_text_secondary">#CBD0EB</color>
-    <color name="app_text_muted">#939AC2</color>
-    <color name="brand_primary">#4F5BFF</color>
-    <color name="brand_on_primary">#FFFFFF</color>
+    <!-- POROS Semantic Status -->
+    <color name="poros_success">#15803D</color>
+    <color name="poros_success_dot">#22C55E</color>
+    <color name="poros_success_soft">#ECFDF5</color>
+    <color name="poros_success_border">#A7F3D0</color>
+    <color name="poros_warning">#B45309</color>
+    <color name="poros_warning_dot">#F59E0B</color>
+    <color name="poros_warning_soft">#FFFBEB</color>
+    <color name="poros_danger">#DC2626</color>
+    <color name="poros_danger_dot">#EF4444</color>
+    <color name="poros_danger_soft">#FEF2F2</color>
 
-    <!-- Glass Pills & Surfaces in App -->
-    <color name="glass_pill_fill">#1D224A</color>
-    <color name="glass_pill_border">#3394A3D6</color>
-    <color name="glass_pill_active_text">#FFFFFF</color>
-    <color name="app_transit_fill">#2A4F5BFF</color>
-    <color name="app_transit_border">#66818CF8</color>
+    <!-- KRL Jabodetabek Corridor Palette -->
+    <color name="krl_bogor">#DC2626</color>
+    <color name="krl_cikarang">#2563EB</color>
+    <color name="krl_rangkas">#16A34A</color>
+    <color name="krl_tangerang">#92400E</color>
+    <color name="krl_priok">#DB2777</color>
 
-    <!-- Widget Adaptive Poros Frosted Liquid Glass (Light Mode) -->
-    <color name="widget_glass_fill">#DCF4F5FF</color>
-    <color name="widget_glass_sheen_top">#90FFFFFF</color>
-    <color name="widget_glass_border">#884F5BFF</color>
-    <color name="widget_chip_bg">#B8FFFFFF</color>
-    <color name="widget_chip_border">#402225B5</color>
-    <color name="widget_chip_active_fill">#2225B5</color>
-    <color name="widget_text_primary">#10132A</color>
-    <color name="widget_text_secondary">#343957</color>
-    <color name="widget_text_muted">#5B6182</color>
-    <color name="widget_on_accent">#FFFFFF</color>
-
-    <!-- Mode Badges -->
-    <color name="badge_berangkat_fill">#284F5BFF</color>
-    <color name="badge_berangkat_border">#804F5BFF</color>
-    <color name="badge_berangkat_text">#2225B5</color>
-    <color name="badge_pulang_fill">#28E91E78</color>
-    <color name="badge_pulang_border">#80E91E78</color>
-    <color name="badge_pulang_text">#C81466</color>
-
-    <!-- Semantic Urgency Pills -->
-    <color name="urgency_safe_fill">#2A15803D</color>
-    <color name="urgency_safe_border">#7A4ADE80</color>
-    <color name="urgency_safe_text">#15803D</color>
-
-    <color name="urgency_hurry_fill">#2EB45309</color>
-    <color name="urgency_hurry_border">#85FBBF24</color>
-    <color name="urgency_hurry_text">#B45309</color>
-
-    <color name="urgency_critical_fill">#38DC2626</color>
-    <color name="urgency_critical_border">#99F87171</color>
-    <color name="urgency_critical_text">#DC2626</color>
-
-    <color name="urgency_tomorrow_fill">#2464748B</color>
-    <color name="urgency_tomorrow_border">#5594A3B8</color>
-    <color name="urgency_tomorrow_text">#343957</color>
-
-    <!-- App High-Contrast Urgency Text on Midnight Indigo -->
-    <color name="app_urgency_safe_text">#4ADE80</color>
-    <color name="app_urgency_hurry_text">#FBBF24</color>
-    <color name="app_urgency_critical_text">#F87171</color>
-    <color name="app_urgency_tomorrow_text">#CBD0EB</color>
+    <!-- Widget Surface (Clean Rounded Card matching reference + Light/Dark parity) -->
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_subcard">#F4F7FC</color>
+    <color name="widget_btn_bg">#F1F5F9</color>
+    <color name="widget_border">#1A0F172A</color>
+    <color name="widget_divider">#120F172A</color>
+    <color name="widget_text_primary">#0F172A</color>
+    <color name="widget_text_secondary">#334155</color>
+    <color name="widget_text_muted">#64748B</color>
+    <color name="widget_live_dot">#6EE7B7</color>
+    <color name="widget_brand_link">#1D4ED8</color>
 </resources>

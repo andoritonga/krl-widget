@@ -1,10 +1,8 @@
 package com.ando.krlwidget.data
 
 import android.content.Context
-import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -17,22 +15,15 @@ class ScheduleSyncWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        val repo = ScheduleRepository(applicationContext)
-        val result = repo.syncAllFromApi()
         KrlScheduleWidgetProvider.refreshAllWidgets(applicationContext)
-        return if (result.success) Result.success() else Result.retry()
+        return Result.success()
     }
 
     companion object {
-        private const val WORK_NAME = "krl_periodic_schedule_sync"
+        private const val WORK_NAME = "krl_gapeka_widget_heartbeat"
 
         fun schedulePeriodicSync(context: Context) {
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .build()
-
-            val request = PeriodicWorkRequestBuilder<ScheduleSyncWorker>(12, TimeUnit.HOURS)
-                .setConstraints(constraints)
+            val request = PeriodicWorkRequestBuilder<ScheduleSyncWorker>(15, TimeUnit.MINUTES)
                 .build()
 
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(

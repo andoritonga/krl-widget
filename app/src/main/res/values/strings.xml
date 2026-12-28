@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Jadwal KRL</string>
-    <string name="widget_name">Jadwal KRL Berangkat &amp; Pulang</string>
-    <string name="widget_description">Otomatis tampilkan KRL Telagamurni (01:00-11:59) dan KRL Pulang Klender Baru / Tn. Abang / Rawa Buntu (12:00-00:59).</string>
+    <string name="app_name">KRL Kita</string>
+    <string name="widget_name">KRL Kita — Jadwal Live</string>
+    <string name="widget_name_small">KRL Kita Kecil (2×2)</string>
+    <string name="widget_name_medium">KRL Kita Sedang (4×2)</string>
+    <string name="widget_name_large">KRL Kita Besar (4×4)</string>
+    <string name="widget_description">Jadwal Commuter Line Jabodetabek GAPEKA 2026 (Update 7 Des 2026) langsung di Home Screen.</string>
 </resources>

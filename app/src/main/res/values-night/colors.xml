@@ -1,22 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Widget Adaptive Poros Frosted Liquid Glass (Dark Mode) -->
-    <color name="widget_glass_fill">#D40D1029</color>
-    <color name="widget_glass_sheen_top">#304F5BFF</color>
-    <color name="widget_glass_border">#58818CF8</color>
-    <color name="widget_chip_bg">#28191D3E</color>
-    <color name="widget_chip_border">#4894A3D6</color>
-    <color name="widget_chip_active_fill">#4F5BFF</color>
-    <color name="widget_text_primary">#F3F4FB</color>
-    <color name="widget_text_secondary">#CBD0EB</color>
-    <color name="widget_text_muted">#939AC2</color>
-    <color name="widget_on_accent">#FFFFFF</color>
+    <!-- POROS Design System (Dark Console Parity) -->
+    <color name="poros_ground">#0B1120</color>
+    <color name="poros_surface">#11192C</color>
+    <color name="poros_elevated">#16213A</color>
+    <color name="poros_border">#1FFFFFFF</color>
+    <color name="poros_divider">#17FFFFFF</color>
+    <color name="poros_ink_primary">#F1F5F9</color>
+    <color name="poros_ink_secondary">#CBD5E1</color>
+    <color name="poros_ink_muted">#94A3B8</color>
+    <color name="poros_primary">#2563EB</color>
+    <color name="poros_primary_hover">#1D4ED8</color>
+    <color name="poros_primary_ink">#60A5FA</color>
+    <color name="poros_primary_soft">#1E3A8A</color>
+    <color name="poros_accent">#38BDF8</color>
+    <color name="poros_on_primary">#FFFFFF</color>
 
-    <!-- Mode & Urgency Text tuned for Dark Poros Glass -->
-    <color name="badge_berangkat_text">#818CF8</color>
-    <color name="badge_pulang_text">#FF6BB0</color>
-    <color name="urgency_safe_text">#4ADE80</color>
-    <color name="urgency_hurry_text">#FBBF24</color>
-    <color name="urgency_critical_text">#F87171</color>
-    <color name="urgency_tomorrow_text">#CBD0EB</color>
+    <!-- POROS Semantic Status (Dark Parity) -->
+    <color name="poros_success">#4ADE80</color>
+    <color name="poros_success_dot">#4ADE80</color>
+    <color name="poros_success_soft">#123025</color>
+    <color name="poros_success_border">#1F5C40</color>
+    <color name="poros_warning">#FBBF24</color>
+    <color name="poros_warning_dot">#FBBF24</color>
+    <color name="poros_warning_soft">#33240B</color>
+    <color name="poros_danger">#F87171</color>
+    <color name="poros_danger_dot">#F87171</color>
+    <color name="poros_danger_soft">#3B1418</color>
+
+    <!-- Widget Surface (Dark Parity) -->
+    <color name="widget_surface">#11192C</color>
+    <color name="widget_subcard">#16213A</color>
+    <color name="widget_btn_bg">#1E2B48</color>
+    <color name="widget_border">#24FFFFFF</color>
+    <color name="widget_divider">#18FFFFFF</color>
+    <color name="widget_text_primary">#F1F5F9</color>
+    <color name="widget_text_secondary">#CBD5E1</color>
+    <color name="widget_text_muted">#94A3B8</color>
+    <color name="widget_live_dot">#4ADE80</color>
+    <color name="widget_brand_link">#60A5FA</color>
 </resources>

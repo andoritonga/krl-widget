@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.KRLWidget" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/brand_primary</item>
-        <item name="colorOnPrimary">@color/brand_on_primary</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">false</item>
+    <style name="Theme.KRLWidget" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/poros_primary</item>
+        <item name="colorOnPrimary">@color/poros_on_primary</item>
+        <item name="android:windowBackground">@color/poros_ground</item>
+        <item name="android:statusBarColor">@color/poros_surface</item>
+        <item name="android:navigationBarColor">@color/poros_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

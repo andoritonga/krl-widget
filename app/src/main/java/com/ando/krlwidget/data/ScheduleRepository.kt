@@ -1,458 +1,455 @@
 package com.ando.krlwidget.data
 
 import android.content.Context
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import androidx.appcompat.app.AppCompatDelegate
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.BufferedReader
-import java.io.InputStreamReader
-import java.net.HttpURLConnection
-import java.net.URL
-import java.time.Instant
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-
-data class SyncResult(
-    val success: Boolean,
-    val updatedStations: Int,
-    val message: String
-)
 
 class ScheduleRepository(private val context: Context) {
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val dataset: GapekaDataset = loadDataset(context)
 
-    init {
-        // Auto-invalidate stale v1-v3 cache that contained mixed GAPEKA 2024 records
-        if (prefs.getInt(KEY_CACHE_SCHEMA_VERSION, 0) < CURRENT_CACHE_SCHEMA_VERSION) {
-            prefs.edit()
-                .remove(stationCacheKey("TLM"))
-                .remove(stationCacheKey("KLDB"))
-                .remove(stationCacheKey("THB"))
-                .remove(stationCacheKey("RU"))
-                .remove(stationCacheKey("SUD"))
-                .remove(KEY_LAST_SYNC_MS)
-                .putInt(KEY_CACHE_SCHEMA_VERSION, CURRENT_CACHE_SCHEMA_VERSION)
-                .apply()
+    fun getSourceLabel(): String = dataset.source
+
+    fun getAllStations(): List<StationInfo> = dataset.sortedStations
+
+    fun getStation(code: String): StationInfo? = dataset.stationsByCode[code]
+
+    fun getStationName(code: String): String = dataset.stationsByCode[code]?.name ?: code
+
+    fun getTotalTrainsCount(): Int = dataset.trains.size
+
+    // --- User Preferences ---
+
+    fun getSelectedOrigin(): String {
+        val saved = prefs.getString(KEY_SELECTED_ORIGIN, "MRI") ?: "MRI"
+        return if (dataset.stationsByCode.containsKey(saved)) saved else "MRI"
+    }
+
+    fun setSelectedOrigin(code: String) {
+        if (dataset.stationsByCode.containsKey(code)) {
+            prefs.edit().putString(KEY_SELECTED_ORIGIN, code).apply()
         }
     }
 
-    fun getBerangkatStartHour(): Int = prefs.getInt(KEY_BERANGKAT_START_HOUR, 1).coerceIn(0, 23)
-
-    fun getPulangStartHour(): Int = prefs.getInt(KEY_PULANG_START_HOUR, 12).coerceIn(0, 23)
-
-    fun setScheduleHours(berangkatStart: Int, pulangStart: Int) {
-        prefs.edit()
-            .putInt(KEY_BERANGKAT_START_HOUR, berangkatStart.coerceIn(0, 23))
-            .putInt(KEY_PULANG_START_HOUR, pulangStart.coerceIn(0, 23))
-            .remove(KEY_OVERRIDE_MODE)
-            .remove(KEY_OVERRIDE_WINDOW)
-            .apply()
+    fun getSelectedDest(): String {
+        val saved = prefs.getString(KEY_SELECTED_DEST, ANY_DEST) ?: ANY_DEST
+        return if (saved == ANY_DEST || dataset.stationsByCode.containsKey(saved)) saved else ANY_DEST
     }
 
-    fun isSudirmanEnabled(): Boolean = prefs.getBoolean(KEY_INCLUDE_SUDIRMAN, false)
+    fun setSelectedDest(code: String) {
+        prefs.edit().putString(KEY_SELECTED_DEST, code).apply()
+    }
 
-    fun setSudirmanEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_INCLUDE_SUDIRMAN, enabled).apply()
-        if (!enabled && getSelectedPulangRoute() == CommuteRoute.SUD_PULANG) {
-            setSelectedPulangRoute(CommuteRoute.KLDB_PULANG)
+    fun getWidgetStation(): String {
+        val saved = prefs.getString(KEY_WIDGET_STATION, "MRI") ?: "MRI"
+        return if (dataset.stationsByCode.containsKey(saved)) saved else "MRI"
+    }
+
+    fun setWidgetStation(code: String) {
+        if (dataset.stationsByCode.containsKey(code)) {
+            prefs.edit().putString(KEY_WIDGET_STATION, code).apply()
         }
     }
 
-    fun getEnabledPulangRoutes(): List<CommuteRoute> {
-        val base = mutableListOf(
-            CommuteRoute.KLDB_PULANG,
-            CommuteRoute.THB_PULANG,
-            CommuteRoute.RU_PULANG
-        )
-        if (isSudirmanEnabled()) {
-            base.add(CommuteRoute.SUD_PULANG)
+    fun getThemeMode(): Int {
+        return prefs.getInt(KEY_THEME_MODE, AppCompatDelegate.MODE_NIGHT_NO)
+    }
+
+    fun setThemeMode(mode: Int) {
+        prefs.edit().putInt(KEY_THEME_MODE, mode).apply()
+    }
+
+    fun getFavorites(): List<FavoriteRoute> {
+        val raw = prefs.getString(KEY_FAVORITES, null)
+        if (raw.isNullOrBlank()) {
+            return DEFAULT_FAVORITES
         }
-        return base
-    }
-
-    fun getSelectedPulangRoute(): CommuteRoute {
-        val code = prefs.getString(KEY_SELECTED_PULANG_STATION, CommuteRoute.KLDB_PULANG.stationCode)
-        val route = CommuteRoute.fromStationCode(code)
-        val enabled = getEnabledPulangRoutes()
-        return if (route in enabled) route else CommuteRoute.KLDB_PULANG
-    }
-
-    fun setSelectedPulangRoute(route: CommuteRoute) {
-        if (route.mode != CommuteMode.PULANG) return
-        prefs.edit().putString(KEY_SELECTED_PULANG_STATION, route.stationCode).apply()
-    }
-
-    fun cycleSelectedPulangRoute(): CommuteRoute {
-        val enabled = getEnabledPulangRoutes()
-        val current = getSelectedPulangRoute()
-        val idx = enabled.indexOf(current).coerceAtLeast(0)
-        val next = enabled[(idx + 1) % enabled.size]
-        setSelectedPulangRoute(next)
-        return next
-    }
-
-    fun getAutoMode(now: ZonedDateTime = CommuteTimeResolver.nowWib()): CommuteMode {
-        return CommuteTimeResolver.autoModeFor(now, getBerangkatStartHour(), getPulangStartHour())
-    }
-
-    fun getActiveMode(now: ZonedDateTime = CommuteTimeResolver.nowWib()): CommuteMode {
-        val bStart = getBerangkatStartHour()
-        val pStart = getPulangStartHour()
-        val autoMode = CommuteTimeResolver.autoModeFor(now, bStart, pStart)
-        val currentWindow = CommuteTimeResolver.windowKeyFor(now, bStart, pStart)
-        val savedWindow = prefs.getString(KEY_OVERRIDE_WINDOW, null)
-        val savedOverride = prefs.getString(KEY_OVERRIDE_MODE, null)
-
-        if (savedWindow == currentWindow && savedOverride != null) {
-            return runCatching { CommuteMode.valueOf(savedOverride) }.getOrDefault(autoMode)
-        }
-        return autoMode
-    }
-
-    fun isManualModeOverride(now: ZonedDateTime = CommuteTimeResolver.nowWib()): Boolean {
-        val currentWindow = CommuteTimeResolver.windowKeyFor(
-            now,
-            getBerangkatStartHour(),
-            getPulangStartHour()
-        )
-        val savedWindow = prefs.getString(KEY_OVERRIDE_WINDOW, null)
-        val savedOverride = prefs.getString(KEY_OVERRIDE_MODE, null)
-        return savedWindow == currentWindow && savedOverride != null
-    }
-
-    fun toggleModeOverride(now: ZonedDateTime = CommuteTimeResolver.nowWib()) {
-        val bStart = getBerangkatStartHour()
-        val pStart = getPulangStartHour()
-        val autoMode = CommuteTimeResolver.autoModeFor(now, bStart, pStart)
-        val currentWindow = CommuteTimeResolver.windowKeyFor(now, bStart, pStart)
-        val currentActive = getActiveMode(now)
-        val nextMode = if (currentActive == CommuteMode.BERANGKAT) {
-            CommuteMode.PULANG
-        } else {
-            CommuteMode.BERANGKAT
-        }
-
-        if (nextMode == autoMode) {
-            prefs.edit()
-                .remove(KEY_OVERRIDE_MODE)
-                .remove(KEY_OVERRIDE_WINDOW)
-                .apply()
-        } else {
-            prefs.edit()
-                .putString(KEY_OVERRIDE_MODE, nextMode.name)
-                .putString(KEY_OVERRIDE_WINDOW, currentWindow)
-                .apply()
-        }
-    }
-
-    fun getActiveRoute(now: ZonedDateTime = CommuteTimeResolver.nowWib()): CommuteRoute {
-        return when (getActiveMode(now)) {
-            CommuteMode.BERANGKAT -> CommuteRoute.TLM_BERANGKAT
-            CommuteMode.PULANG -> getSelectedPulangRoute()
-        }
-    }
-
-    fun getLastSyncSummary(): String {
-        val epochMs = prefs.getLong(KEY_LAST_SYNC_MS, 0L)
-        if (epochMs <= 0L) return "Offline GAPEKA"
-        val dt = Instant.ofEpochMilli(epochMs).atZone(CommuteTimeResolver.WIB_ZONE)
-        val fmt = DateTimeFormatter.ofPattern("dd/MM HH:mm")
-        return "API • ${dt.format(fmt)}"
-    }
-
-    fun getSchedulesFor(route: CommuteRoute): List<TrainSchedule> {
-        val cachedJson = prefs.getString(stationCacheKey(route.stationCode), null)
-        if (!cachedJson.isNullOrBlank()) {
-            val parsed = parseCachedList(cachedJson)
-            if (parsed.isNotEmpty()) return parsed
-        }
-        return loadFallbackSchedules(route.stationCode)
-    }
-
-    fun getUpcomingTrains(
-        route: CommuteRoute,
-        now: ZonedDateTime = CommuteTimeResolver.nowWib(),
-        limit: Int = 5
-    ): List<UpcomingTrain> {
-        val nowMin = now.hour * 60 + now.minute
-        return getUpcomingTrainsFromMinute(route, nowMin, limit)
-    }
-
-    fun getUpcomingTrainsFromMinute(
-        route: CommuteRoute,
-        fromMinuteOfDay: Int,
-        limit: Int = 20
-    ): List<UpcomingTrain> {
-        val all = getSchedulesFor(route).sortedBy { it.departureMinuteOfDay() }
-        if (all.isEmpty()) return emptyList()
-
-        val result = mutableListOf<UpcomingTrain>()
-        for (item in all) {
-            val depMin = item.departureMinuteOfDay()
-            if (depMin >= fromMinuteOfDay) {
-                result.add(
-                    UpcomingTrain(
-                        schedule = item,
-                        minutesUntil = depMin - fromMinuteOfDay,
-                        isTomorrow = false
-                    )
-                )
-                if (result.size >= limit) return result
-            }
-        }
-
-        for (item in all) {
-            val depMin = item.departureMinuteOfDay()
-            result.add(
-                UpcomingTrain(
-                    schedule = item,
-                    minutesUntil = (24 * 60 - fromMinuteOfDay) + depMin,
-                    isTomorrow = true
-                )
-            )
-            if (result.size >= limit) break
-        }
-
-        return result
-    }
-
-    /**
-     * Smart Transit Calculator for BSD commute:
-     * Rawa Buntu (RU) -> Tanah Abang (THB) -> Cikarang (CKR)
-     */
-    fun findSmartTransitForRu(ruTrain: TrainSchedule): TransitConnection? {
-        val depMin = ruTrain.departureMinuteOfDay()
-        val arrMin = ruTrain.arrivalMinuteOfDay() ?: ((depMin + DEFAULT_RU_TO_THB_MIN) % 1440)
-        val arriveWib = TrainSchedule.formatHHmm(arrMin)
-        val earliestConnectMin = arrMin + MIN_TRANSFER_BUFFER_MIN
-
-        val thbTrains = getSchedulesFor(CommuteRoute.THB_PULANG)
-            .sortedBy { it.departureMinuteOfDay() }
-        if (thbTrains.isEmpty()) return null
-
-        val match = thbTrains.firstOrNull { it.departureMinuteOfDay() >= earliestConnectMin }
-            ?: return null
-
-        val wait = match.departureMinuteOfDay() - arrMin
-        return TransitConnection(
-            arriveThbWib = arriveWib,
-            connectingTrain = match,
-            waitMinutes = wait
-        )
-    }
-
-    suspend fun syncAllFromApi(): SyncResult = withContext(Dispatchers.IO) {
-        val mriTrainIds = runCatching { fetchRawStationData("MRI") }
-            .getOrNull()
-            ?.let { arr ->
-                buildSet {
-                    for (i in 0 until arr.length()) {
-                        val tid = arr.optJSONObject(i)?.optString("train_id", "") ?: ""
-                        if (tid.isNotBlank()) add(tid)
-                    }
-                }
-            } ?: emptySet()
-
-        var updated = 0
-        val editor = prefs.edit()
-
-        for (route in CommuteRoute.entries) {
-            val rawArray = runCatching { fetchRawStationData(route.stationCode) }.getOrNull()
-                ?: continue
-            val filtered = filterAndNormalize(route, rawArray, mriTrainIds)
-            if (filtered.isNotEmpty()) {
-                editor.putString(stationCacheKey(route.stationCode), serializeList(filtered))
-                updated++
-            }
-        }
-
-        if (updated > 0) {
-            editor.putLong(KEY_LAST_SYNC_MS, System.currentTimeMillis())
-            editor.apply()
-            SyncResult(
-                success = true,
-                updatedStations = updated,
-                message = "Berhasil update $updated stasiun dari Comuline API"
-            )
-        } else {
-            SyncResult(
-                success = false,
-                updatedStations = 0,
-                message = "Gagal menghubungi API, memakai cache offline"
-            )
-        }
-    }
-
-    private fun fetchRawStationData(stationCode: String): JSONArray {
-        val url = URL("$API_BASE_URL/$stationCode")
-        val conn = (url.openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 10_000
-            readTimeout = 10_000
-            setRequestProperty("Accept", "application/json")
-            setRequestProperty("User-Agent", "KRLWidget-Android/2.0")
-        }
-        try {
-            if (conn.responseCode !in 200..299) {
-                throw IllegalStateException("HTTP ${conn.responseCode} for $stationCode")
-            }
-            val body = BufferedReader(InputStreamReader(conn.inputStream)).use { it.readText() }
-            val json = JSONObject(body)
-            return json.optJSONArray("data") ?: JSONArray()
-        } finally {
-            conn.disconnect()
-        }
-    }
-
-    private fun filterAndNormalize(
-        route: CommuteRoute,
-        rawArray: JSONArray,
-        mriTrainIds: Set<String>
-    ): List<TrainSchedule> {
-        // Comuline API retains obsolete GAPEKA 2024 rows alongside GAPEKA 2025 rows.
-        // Keep ONLY rows within 2 days of the latest departs_at date in this station payload.
-        var maxEpochDay = Long.MIN_VALUE
-        for (i in 0 until rawArray.length()) {
-            val depDate = extractEpochDay(rawArray.optJSONObject(i)?.optString("departs_at", "") ?: "")
-            if (depDate != null && depDate > maxEpochDay) maxEpochDay = depDate
-        }
-
-        val seen = HashSet<String>()
-        val list = mutableListOf<TrainSchedule>()
-
-        for (i in 0 until rawArray.length()) {
-            val obj = rawArray.optJSONObject(i) ?: continue
-            if (maxEpochDay != Long.MIN_VALUE) {
-                val depDate = extractEpochDay(obj.optString("departs_at", ""))
-                if (depDate == null || (maxEpochDay - depDate) > 2L) continue
-            }
-
-            val line = obj.optString("line", "")
-            if (line.contains("DINAS", ignoreCase = true)) continue
-
-            val trainId = obj.optString("train_id", "")
-            val destId = obj.optString("station_destination_id", "")
-            val routeName = obj.optString("route", "")
-            val timeWib = utcTimestampToWibHHmm(obj.optString("departs_at", "")) ?: continue
-            val arrivesWib = utcTimestampToWibHHmm(obj.optString("arrives_at", ""))
-
-            val viaMri = if (mriTrainIds.isNotEmpty()) {
-                mriTrainIds.contains(trainId) || destId == "AK"
-            } else {
-                destId == "AK" || (destId == "KPB" && trainId.startsWith("5"))
-            }
-
-            val isCikarangTerminal = destId == "CKR" && routeName.uppercase().endsWith("-CIKARANG")
-            val matches = when (route) {
-                CommuteRoute.TLM_BERANGKAT -> destId == "AK" || (destId == "KPB" && viaMri)
-                CommuteRoute.KLDB_PULANG -> isCikarangTerminal
-                CommuteRoute.THB_PULANG -> isCikarangTerminal
-                CommuteRoute.RU_PULANG -> destId == "THB"
-                CommuteRoute.SUD_PULANG -> isCikarangTerminal
-            }
-
-            if (!matches) continue
-            val uniqueKey = "$trainId|$timeWib"
-            if (!seen.add(uniqueKey)) continue
-
-            list.add(
-                TrainSchedule(
-                    trainId = trainId,
-                    destId = destId,
-                    route = routeName,
-                    timeWib = timeWib,
-                    arrivesWib = arrivesWib,
-                    viaMri = viaMri
-                )
-            )
-        }
-
-        return list.sortedBy { it.departureMinuteOfDay() }
-    }
-
-    private fun extractEpochDay(raw: String): Long? {
-        if (raw.length < 10) return null
-        return runCatching { java.time.LocalDate.parse(raw.substring(0, 10)).toEpochDay() }.getOrNull()
-    }
-
-    private fun utcTimestampToWibHHmm(raw: String): String? {
-        val match = TIME_REGEX.find(raw) ?: return null
-        val utcHour = match.groupValues[1].toIntOrNull() ?: return null
-        val utcMin = match.groupValues[2].toIntOrNull() ?: return null
-        val wibTotalMin = (utcHour * 60 + utcMin + 7 * 60) % (24 * 60)
-        return TrainSchedule.formatHHmm(wibTotalMin)
-    }
-
-    private fun serializeList(items: List<TrainSchedule>): String {
-        val arr = JSONArray()
-        for (item in items) {
-            arr.put(
-                JSONObject().apply {
-                    put("trainId", item.trainId)
-                    put("destId", item.destId)
-                    put("route", item.route)
-                    put("timeWib", item.timeWib)
-                    if (!item.arrivesWib.isNullOrBlank()) {
-                        put("arrivesWib", item.arrivesWib)
-                    }
-                    put("viaMri", item.viaMri)
-                }
-            )
-        }
-        return arr.toString()
-    }
-
-    private fun parseCachedList(rawJson: String): List<TrainSchedule> {
         return runCatching {
-            val arr = JSONArray(rawJson)
+            val arr = JSONArray(raw)
             buildList(arr.length()) {
                 for (i in 0 until arr.length()) {
                     val obj = arr.optJSONObject(i) ?: continue
-                    add(
-                        TrainSchedule(
-                            trainId = obj.optString("trainId", ""),
-                            destId = obj.optString("destId", ""),
-                            route = obj.optString("route", ""),
-                            timeWib = obj.optString("timeWib", "00:00"),
-                            arrivesWib = obj.optString("arrivesWib", "").ifBlank { null },
-                            viaMri = obj.optBoolean("viaMri", false)
-                        )
-                    )
+                    val o = obj.optString("origin", "")
+                    val d = obj.optString("dest", ANY_DEST)
+                    if (o.isNotBlank() && dataset.stationsByCode.containsKey(o)) {
+                        add(FavoriteRoute(o, d))
+                    }
                 }
             }
-        }.getOrDefault(emptyList())
+        }.getOrDefault(DEFAULT_FAVORITES)
     }
 
-    private fun loadFallbackSchedules(stationCode: String): List<TrainSchedule> {
-        return runCatching {
-            val text = context.assets.open("schedules_fallback.json")
-                .bufferedReader()
-                .use { it.readText() }
-            val root = JSONObject(text)
-            val stations = root.optJSONObject("stations") ?: return emptyList()
-            val arr = stations.optJSONArray(stationCode) ?: return emptyList()
-            parseCachedList(arr.toString())
-        }.getOrDefault(emptyList())
+    fun addFavorite(originCode: String, destCode: String): Boolean {
+        val current = getFavorites().toMutableList()
+        if (current.any { it.originCode == originCode && it.destCode == destCode }) {
+            return false
+        }
+        current.add(0, FavoriteRoute(originCode, destCode))
+        saveFavorites(current)
+        return true
     }
 
-    private fun stationCacheKey(code: String) = "cache_station_$code"
+    fun removeFavorite(index: Int) {
+        val current = getFavorites().toMutableList()
+        if (index in current.indices) {
+            current.removeAt(index)
+            saveFavorites(current)
+        }
+    }
+
+    private fun saveFavorites(list: List<FavoriteRoute>) {
+        val arr = JSONArray()
+        for (fav in list) {
+            arr.put(JSONObject().apply {
+                put("origin", fav.originCode)
+                put("dest", fav.destCode)
+            })
+        }
+        prefs.edit().putString(KEY_FAVORITES, arr.toString()).apply()
+    }
+
+    // --- Core GAPEKA 2026 Query Engine ---
+
+    fun getDepartures(
+        originCode: String,
+        destCode: String? = null,
+        lineFilter: KrlLine = KrlLine.ALL,
+        fromMinuteOfDay: Int? = null,
+        now: ZonedDateTime = CommuteTimeResolver.nowWib(),
+        limit: Int = 30
+    ): List<DepartureItem> {
+        val trainsAtOrigin = dataset.trainsByStation[originCode] ?: return emptyList()
+        val refMin = fromMinuteOfDay ?: (now.hour * 60 + now.minute)
+        val weekend = CommuteTimeResolver.isWeekend(now)
+        val filterDest = destCode?.takeIf { it.isNotBlank() && it != ANY_DEST && it != originCode }
+
+        data class Candidate(
+            val train: GapekaTrain,
+            val originIdx: Int,
+            val depMin: Int,
+            val depWib: String,
+            val arrWib: String?,
+            val stopSpan: Int
+        )
+
+        val candidates = mutableListOf<Candidate>()
+        for (train in trainsAtOrigin) {
+            if (lineFilter != KrlLine.ALL && train.line != lineFilter) continue
+            if (weekend && train.isCancelledOnWeekend()) continue
+
+            val originIdx = train.stops.indexOfFirst { it.stationCode == originCode }
+            if (originIdx < 0 || originIdx >= train.stops.lastIndex) continue
+
+            val destIdx = if (filterDest != null) {
+                val idx = train.stops.indexOfFirst { it.stationCode == filterDest }
+                if (idx <= originIdx) continue
+                idx
+            } else {
+                train.stops.lastIndex
+            }
+
+            val originStop = train.stops[originIdx]
+            val targetStop = train.stops[destIdx]
+            candidates.add(
+                Candidate(
+                    train = train,
+                    originIdx = originIdx,
+                    depMin = originStop.minuteOfDay,
+                    depWib = originStop.timeWib,
+                    arrWib = targetStop.timeWib,
+                    stopSpan = (destIdx - originIdx).coerceAtLeast(1)
+                )
+            )
+        }
+
+        if (candidates.isEmpty()) return emptyList()
+        candidates.sortBy { it.depMin }
+
+        // Group departure minutes by train terminus for "Berikutnya X mnt" calculation
+        val depMinsByDest = candidates.groupBy { it.train.destCode }
+            .mapValues { entry -> entry.value.map { it.depMin }.sorted() }
+
+        val ordered = mutableListOf<Pair<Candidate, Boolean>>()
+        for (c in candidates) {
+            if (c.depMin >= refMin) {
+                ordered.add(c to false)
+                if (ordered.size >= limit) break
+            }
+        }
+        if (ordered.size < limit) {
+            for (c in candidates) {
+                ordered.add(c to true)
+                if (ordered.size >= limit) break
+            }
+        }
+
+        return ordered.map { (c, isTomorrow) ->
+            val minutesUntil = if (isTomorrow) {
+                (1440 - refMin) + c.depMin
+            } else {
+                c.depMin - refMin
+            }
+            val destMinutesList = depMinsByDest[c.train.destCode].orEmpty()
+            val nextSameMin = findNextSameDestinationMinutes(destMinutesList, c.depMin, refMin, isTomorrow)
+
+            DepartureItem(
+                train = c.train,
+                originCode = originCode,
+                originName = getStationName(originCode),
+                destCode = c.train.destCode,
+                destName = getStationName(c.train.destCode),
+                departureTimeWib = c.depWib,
+                departureMinuteOfDay = c.depMin,
+                arrivalTimeWib = c.arrWib,
+                minutesUntil = minutesUntil,
+                isTomorrow = isTomorrow,
+                platform = estimatePlatform(originCode, c.train.line, c.train.destCode, c.train.relasi),
+                crowd = estimateCrowd(c.depMin, c.train.line, weekend),
+                fare = estimateFare(c.stopSpan),
+                nextSameDestMinutes = nextSameMin,
+                originStopIndex = c.originIdx
+            )
+        }
+    }
+
+    /**
+     * Returns upcoming departures for widgets, prioritizing distinct destinations first
+     * (so 4x2 shows 2 distinct favorite routes and 4x4 shows up to 4 distinct destinations
+     * from the widget station, matching the visual layout).
+     */
+    fun getWidgetDepartures(
+        stationCode: String = getWidgetStation(),
+        now: ZonedDateTime = CommuteTimeResolver.nowWib(),
+        limit: Int = 4
+    ): List<DepartureItem> {
+        val all = getDepartures(
+            originCode = stationCode,
+            destCode = null,
+            lineFilter = KrlLine.ALL,
+            fromMinuteOfDay = null,
+            now = now,
+            limit = 32
+        )
+        if (all.size <= limit) return all
+
+        val picked = mutableListOf<DepartureItem>()
+        val seenDest = HashSet<String>()
+        for (item in all) {
+            if (seenDest.add(item.destCode)) {
+                picked.add(item)
+                if (picked.size >= limit) return picked
+            }
+        }
+        // Fill remaining slots with earliest departures not yet picked
+        for (item in all) {
+            if (picked.size >= limit) break
+            if (picked.none { it.train.id == item.train.id && it.departureMinuteOfDay == item.departureMinuteOfDay }) {
+                picked.add(item)
+            }
+        }
+        return picked
+    }
+
+    private fun findNextSameDestinationMinutes(
+        sortedDepMins: List<Int>,
+        currentDepMin: Int,
+        refMin: Int,
+        isTomorrow: Boolean
+    ): Int? {
+        if (sortedDepMins.size < 2) return null
+        val nextDep = sortedDepMins.firstOrNull { it > currentDepMin }
+        return if (nextDep != null) {
+            if (isTomorrow) (1440 - refMin) + nextDep else nextDep - refMin
+        } else {
+            val firstNextDay = sortedDepMins.first()
+            (1440 - refMin) + firstNextDay
+        }
+    }
+
+    private fun estimatePlatform(
+        stationCode: String,
+        line: KrlLine,
+        destCode: String,
+        relasi: String
+    ): String {
+        return when (stationCode) {
+            "MRI" -> when (line) {
+                KrlLine.BOGOR -> if (destCode == "JAKK" || destCode == "MRI") "Peron 9" else "Peron 10"
+                KrlLine.CIKARANG -> when (destCode) {
+                    "AK", "KPB" -> "Peron 6"
+                    else -> "Peron 7"
+                }
+                else -> "Peron 6"
+            }
+            "THB" -> when (line) {
+                KrlLine.RANGKAS -> "Peron 5"
+                KrlLine.CIKARANG -> if (destCode == "CKR" || destCode == "BKS") "Peron 3" else "Peron 2"
+                else -> "Peron 2"
+            }
+            "DU" -> when (line) {
+                KrlLine.TANGERANG -> "Peron 5"
+                else -> if (destCode == "CKR" || destCode == "BKS") "Peron 2" else "Peron 1"
+            }
+            "JAKK" -> when (line) {
+                KrlLine.PRIOK -> "Peron 8"
+                else -> "Peron 11"
+            }
+            "SUD" -> if (destCode == "CKR" || destCode == "BKS") "Peron 2" else "Peron 1"
+            "BKS" -> if (destCode == "CKR") "Peron 4" else "Peron 2"
+            "JNG" -> if (relasi.contains("Pse", ignoreCase = true)) "Peron 5" else "Peron 3"
+            else -> if (destCode == "CKR" || destCode == "BOO" || destCode == "RK" || destCode == "TNG") {
+                "Peron 2"
+            } else {
+                "Peron 1"
+            }
+        }
+    }
+
+    private fun estimateCrowd(depMin: Int, line: KrlLine, weekend: Boolean): CrowdLevel {
+        val hour = depMin / 60
+        if (weekend) {
+            return if (hour in 10..17 && (line == KrlLine.BOGOR || line == KrlLine.CIKARANG)) {
+                CrowdLevel.SEDANG
+            } else {
+                CrowdLevel.LANCAR
+            }
+        }
+        val isMorningPeak = depMin in (6 * 60 + 15)..(9 * 60)
+        val isEveningPeak = depMin in (16 * 60 + 30)..(19 * 60 + 30)
+        val isShoulder = hour in listOf(5, 9, 10, 15, 16, 20)
+
+        return when {
+            (isMorningPeak || isEveningPeak) && (line == KrlLine.BOGOR || line == KrlLine.CIKARANG || line == KrlLine.RANGKAS) ->
+                CrowdLevel.PADAT
+            isMorningPeak || isEveningPeak -> CrowdLevel.SEDANG
+            isShoulder && (line == KrlLine.BOGOR || line == KrlLine.CIKARANG) -> CrowdLevel.SEDANG
+            else -> CrowdLevel.LANCAR
+        }
+    }
+
+    private fun estimateFare(stopSpan: Int): String {
+        val rupiah = when {
+            stopSpan <= 10 -> 3000
+            stopSpan <= 15 -> 4000
+            stopSpan <= 20 -> 5000
+            stopSpan <= 25 -> 6000
+            else -> 8000
+        }
+        return "Rp ${String.format("%,d", rupiah).replace(',', '.')}"
+    }
 
     companion object {
-        private const val PREFS_NAME = "krl_schedule_cache"
-        private const val KEY_SELECTED_PULANG_STATION = "selected_pulang_station"
-        private const val KEY_OVERRIDE_MODE = "override_mode"
-        private const val KEY_OVERRIDE_WINDOW = "override_window"
-        private const val KEY_LAST_SYNC_MS = "last_sync_ms"
-        private const val KEY_BERANGKAT_START_HOUR = "berangkat_start_hour"
-        private const val KEY_PULANG_START_HOUR = "pulang_start_hour"
-        private const val KEY_INCLUDE_SUDIRMAN = "include_sudirman"
-        private const val KEY_CACHE_SCHEMA_VERSION = "cache_schema_version"
-        private const val CURRENT_CACHE_SCHEMA_VERSION = 2
-        private const val API_BASE_URL = "https://api.comuline.com/v1/schedule"
-        private const val DEFAULT_RU_TO_THB_MIN = 31
-        private const val MIN_TRANSFER_BUFFER_MIN = 4
-        private val TIME_REGEX = Regex("""(\d{2}):(\d{2}):\d{2}""")
+        const val ANY_DEST = "*"
+        private const val PREFS_NAME = "krl_gapeka_2026_prefs"
+        private const val KEY_SELECTED_ORIGIN = "selected_origin"
+        private const val KEY_SELECTED_DEST = "selected_dest"
+        private const val KEY_WIDGET_STATION = "widget_station"
+        private const val KEY_FAVORITES = "favorite_routes"
+        private const val KEY_THEME_MODE = "theme_mode"
+
+        val POPULAR_STATIONS = listOf(
+            "MRI", "SUD", "THB", "BOO", "BKS", "CKR", "TLM", "KLDB", "RU", "JAKK", "DPB", "DU"
+        )
+
+        private val DEFAULT_FAVORITES = listOf(
+            FavoriteRoute("MRI", "BOO"),
+            FavoriteRoute("MRI", "CKR"),
+            FavoriteRoute("SUD", "BKS"),
+            FavoriteRoute("TLM", "AK")
+        )
+
+        @Volatile
+        private var cachedDataset: GapekaDataset? = null
+
+        private fun loadDataset(context: Context): GapekaDataset {
+            cachedDataset?.let { return it }
+            synchronized(this) {
+                cachedDataset?.let { return it }
+                val text = context.assets.open("gapeka_2026.json")
+                    .bufferedReader()
+                    .use { it.readText() }
+                val root = JSONObject(text)
+                val source = root.optString("source", "GAPEKA 2026")
+
+                val stationsObj = root.optJSONObject("stations") ?: JSONObject()
+                val stationsByCode = HashMap<String, StationInfo>()
+                val keys = stationsObj.keys()
+                while (keys.hasNext()) {
+                    val code = keys.next()
+                    val obj = stationsObj.optJSONObject(code) ?: continue
+                    val name = obj.optString("name", code)
+                    val linesArr = obj.optJSONArray("lines") ?: JSONArray()
+                    val lines = buildList(linesArr.length()) {
+                        for (i in 0 until linesArr.length()) {
+                            add(KrlLine.fromId(linesArr.optString(i)))
+                        }
+                    }
+                    stationsByCode[code] = StationInfo(code, name, lines)
+                }
+
+                val trainsArr = root.optJSONArray("trains") ?: JSONArray()
+                val trains = ArrayList<GapekaTrain>(trainsArr.length())
+                val trainsByStation = HashMap<String, MutableList<GapekaTrain>>()
+
+                for (i in 0 until trainsArr.length()) {
+                    val obj = trainsArr.optJSONObject(i) ?: continue
+                    val id = obj.optString("id", "")
+                    val line = KrlLine.fromId(obj.optString("line", "cikarang"))
+                    val relasi = obj.optString("relasi", "")
+                    val originCode = obj.optString("origin", "")
+                    val destCode = obj.optString("dest", "")
+                    val note = obj.optString("note", "")
+                    val stopsArr = obj.optJSONArray("stops") ?: JSONArray()
+                    val stops = ArrayList<TrainStop>(stopsArr.length())
+                    for (j in 0 until stopsArr.length()) {
+                        val pair = stopsArr.optJSONArray(j) ?: continue
+                        val stCode = pair.optString(0, "")
+                        val hhmm = pair.optString(1, "00:00")
+                        if (stCode.isNotBlank()) {
+                            stops.add(
+                                TrainStop(
+                                    stationCode = stCode,
+                                    stationName = stationsByCode[stCode]?.name ?: stCode,
+                                    timeWib = hhmm,
+                                    minuteOfDay = CommuteTimeResolver.parseHHmm(hhmm)
+                                )
+                            )
+                        }
+                    }
+                    if (stops.isEmpty()) continue
+                    val train = GapekaTrain(id, line, relasi, originCode, destCode, note, stops)
+                    trains.add(train)
+                    for (stop in stops) {
+                        trainsByStation.getOrPut(stop.stationCode) { ArrayList() }.add(train)
+                    }
+                }
+
+                val popularOrder = POPULAR_STATIONS.withIndex().associate { it.value to it.index }
+                val sortedStations = stationsByCode.values.sortedWith(
+                    compareBy<StationInfo> { popularOrder[it.code] ?: 999 }.thenBy { it.name }
+                )
+
+                val loaded = GapekaDataset(
+                    source = source,
+                    stationsByCode = stationsByCode,
+                    sortedStations = sortedStations,
+                    trains = trains,
+                    trainsByStation = trainsByStation
+                )
+                cachedDataset = loaded
+                return loaded
+            }
+        }
     }
+
+    private data class GapekaDataset(
+        val source: String,
+        val stationsByCode: Map<String, StationInfo>,
+        val sortedStations: List<StationInfo>,
+        val trains: List<GapekaTrain>,
+        val trainsByStation: Map<String, List<GapekaTrain>>
+    )
 }

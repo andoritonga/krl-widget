@@ -1,151 +1,90 @@
 package com.ando.krlwidget.data
 
+import android.graphics.Color
+import java.time.DayOfWeek
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-enum class CommuteMode {
-    BERANGKAT,
-    PULANG
-}
-
-enum class UrgencyLevel {
-    CRITICAL, // <= 3 min
-    HURRY,    // 4..10 min
-    SAFE,     // > 10 min
-    TOMORROW
-}
-
-enum class CommuteRoute(
-    val stationCode: String,
-    val stationName: String,
-    val chipLabel: String,
-    val shortCodeLabel: String,
-    val destinationLabel: String,
-    val mode: CommuteMode
+enum class KrlLine(
+    val id: String,
+    val displayName: String,
+    val shortName: String,
+    val colorHex: String
 ) {
-    TLM_BERANGKAT(
-        stationCode = "TLM",
-        stationName = "Metland Telagamurni",
-        chipLabel = "Telagamurni",
-        shortCodeLabel = "TLM",
-        destinationLabel = "Angke / Kp. Bandan (via MRI)",
-        mode = CommuteMode.BERANGKAT
-    ),
-    KLDB_PULANG(
-        stationCode = "KLDB",
-        stationName = "Klender Baru",
-        chipLabel = "Klender Baru",
-        shortCodeLabel = "KLDB",
-        destinationLabel = "Cikarang",
-        mode = CommuteMode.PULANG
-    ),
-    THB_PULANG(
-        stationCode = "THB",
-        stationName = "Tanah Abang",
-        chipLabel = "Tn. Abang",
-        shortCodeLabel = "THB",
-        destinationLabel = "Cikarang",
-        mode = CommuteMode.PULANG
-    ),
-    RU_PULANG(
-        stationCode = "RU",
-        stationName = "Rawa Buntu",
-        chipLabel = "Rawa Buntu",
-        shortCodeLabel = "RU",
-        destinationLabel = "Tanah Abang",
-        mode = CommuteMode.PULANG
-    ),
-    SUD_PULANG(
-        stationCode = "SUD",
-        stationName = "Sudirman",
-        chipLabel = "Sudirman",
-        shortCodeLabel = "SUD",
-        destinationLabel = "Cikarang",
-        mode = CommuteMode.PULANG
-    );
+    ALL("all", "Semua", "Semua", "#1D4ED8"),
+    BOGOR("bogor", "Bogor Line", "Bogor", "#DC2626"),
+    CIKARANG("cikarang", "Cikarang Line", "Cikarang", "#2563EB"),
+    RANGKAS("rangkas", "Rangkasbitung", "Rangkas", "#16A34A"),
+    TANGERANG("tangerang", "Tangerang Line", "Tangerang", "#92400E"),
+    PRIOK("priok", "Tanjung Priok", "Tj. Priok", "#DB2777");
+
+    fun colorInt(): Int = Color.parseColor(colorHex)
 
     companion object {
-        fun fromStationCode(code: String?): CommuteRoute {
-            return entries.firstOrNull { it.stationCode == code } ?: KLDB_PULANG
-        }
+        fun fromId(id: String?): KrlLine = entries.firstOrNull { it.id == id } ?: CIKARANG
     }
 }
 
-data class TrainSchedule(
-    val trainId: String,
-    val destId: String,
-    val route: String,
-    val timeWib: String,
-    val arrivesWib: String? = null,
-    val viaMri: Boolean = false
-) {
-    fun departureMinuteOfDay(): Int = parseHHmm(timeWib)
-
-    fun arrivalMinuteOfDay(): Int? = arrivesWib?.takeIf { it.isNotBlank() }?.let { parseHHmm(it) }
-
-    companion object {
-        fun parseHHmm(hhmm: String): Int {
-            val parts = hhmm.split(":")
-            if (parts.size != 2) return 0
-            val h = parts[0].toIntOrNull() ?: 0
-            val m = parts[1].toIntOrNull() ?: 0
-            return (h * 60 + m) % (24 * 60)
-        }
-
-        fun formatHHmm(totalMinutes: Int): String {
-            val normalized = ((totalMinutes % 1440) + 1440) % 1440
-            val h = (normalized / 60).toString().padStart(2, '0')
-            val m = (normalized % 60).toString().padStart(2, '0')
-            return "$h:$m"
-        }
-    }
+enum class CrowdLevel(val label: String) {
+    LANCAR("Lancar"),
+    SEDANG("Sedang"),
+    PADAT("Padat")
 }
 
-data class TransitConnection(
-    val arriveThbWib: String,
-    val connectingTrain: TrainSchedule,
-    val waitMinutes: Int
+data class StationInfo(
+    val code: String,
+    val name: String,
+    val lines: List<KrlLine>
 )
 
-data class UpcomingTrain(
-    val schedule: TrainSchedule,
-    val minutesUntil: Int,
-    val isTomorrow: Boolean
+data class TrainStop(
+    val stationCode: String,
+    val stationName: String,
+    val timeWib: String,
+    val minuteOfDay: Int
+)
+
+data class GapekaTrain(
+    val id: String,
+    val line: KrlLine,
+    val relasi: String,
+    val originCode: String,
+    val destCode: String,
+    val note: String,
+    val stops: List<TrainStop>
 ) {
-    fun urgency(): UrgencyLevel = when {
-        isTomorrow -> UrgencyLevel.TOMORROW
-        minutesUntil <= 3 -> UrgencyLevel.CRITICAL
-        minutesUntil <= 10 -> UrgencyLevel.HURRY
-        else -> UrgencyLevel.SAFE
+    fun isCancelledOnWeekend(): Boolean {
+        return note.contains("Batal", ignoreCase = true) &&
+            (note.contains("Sabtu", ignoreCase = true) || note.contains("Minggu", ignoreCase = true))
     }
 
-    fun urgencyLabel(): String = when (urgency()) {
-        UrgencyLevel.CRITICAL -> "Mepet!"
-        UrgencyLevel.HURRY -> "Siap-siap"
-        UrgencyLevel.SAFE -> "Santai"
-        UrgencyLevel.TOMORROW -> "Besok"
+    fun shortKaNumber(): String {
+        val slash = id.indexOf('/')
+        return if (slash > 0) id.substring(0, slash) else id
     }
+}
 
-    fun destinationDisplay(): String = when (schedule.destId) {
-        "AK" -> "Angke • via MRI"
-        "KPB" -> if (schedule.viaMri) "Kp. Bandan • via MRI" else "Kp. Bandan"
-        "CKR" -> "Cikarang"
-        "THB" -> "Tanah Abang"
-        else -> schedule.destId
-    }
-
-    fun shortDestinationDisplay(): String = when (schedule.destId) {
-        "AK" -> "Angke"
-        "KPB" -> "Kp. Bandan"
-        "CKR" -> "Cikarang"
-        "THB" -> "Tn. Abang"
-        else -> schedule.destId
-    }
-
-    fun countdownDisplay(): String = when {
+data class DepartureItem(
+    val train: GapekaTrain,
+    val originCode: String,
+    val originName: String,
+    val destCode: String,
+    val destName: String,
+    val departureTimeWib: String,
+    val departureMinuteOfDay: Int,
+    val arrivalTimeWib: String?,
+    val minutesUntil: Int,
+    val isTomorrow: Boolean,
+    val platform: String,
+    val crowd: CrowdLevel,
+    val fare: String,
+    val nextSameDestMinutes: Int?,
+    val originStopIndex: Int
+) {
+    fun countdownNumber(): String = when {
         isTomorrow -> "Besok"
-        minutesUntil <= 0 -> "Sekarang"
-        minutesUntil < 60 -> "$minutesUntil mnt"
+        minutesUntil <= 0 -> "0"
+        minutesUntil < 60 -> "$minutesUntil"
         else -> {
             val h = minutesUntil / 60
             val m = minutesUntil % 60
@@ -153,49 +92,66 @@ data class UpcomingTrain(
         }
     }
 
-    fun countdownVerboseDisplay(): String = when {
-        isTomorrow -> "Besok • ${schedule.timeWib}"
-        minutesUntil <= 0 -> "Berangkat sekarang"
-        minutesUntil < 60 -> "$minutesUntil mnt lagi"
+    fun countdownUnit(): String = when {
+        isTomorrow -> ""
+        minutesUntil < 60 -> "mnt"
+        else -> ""
+    }
+
+    fun countdownCompact(): String = when {
+        isTomorrow -> "Besok"
+        minutesUntil <= 0 -> "Sekarang"
+        minutesUntil < 60 -> "$minutesUntil mnt"
         else -> {
             val h = minutesUntil / 60
             val m = minutesUntil % 60
-            if (m == 0) "${h} jam lagi" else "${h}j ${m}m lagi"
+            if (m == 0) "${h} jam" else "${h}j ${m}m"
         }
     }
+
+    fun statusLabel(): String = when {
+        train.note.contains("Full Racket", ignoreCase = true) -> "Full Racket"
+        train.note.isNotBlank() && !train.isCancelledOnWeekend() -> "GAPEKA 2026"
+        else -> "Tepat Waktu"
+    }
 }
+
+data class FavoriteRoute(
+    val originCode: String,
+    val destCode: String // "*" means Semua Tujuan
+)
 
 object CommuteTimeResolver {
     val WIB_ZONE: ZoneId = ZoneId.of("Asia/Jakarta")
 
     fun nowWib(): ZonedDateTime = ZonedDateTime.now(WIB_ZONE)
 
-    /**
-     * Default:
-     * 01:00 - 11:59 WIB -> BERANGKAT
-     * 12:00 - 00:59 WIB -> PULANG
-     */
-    fun autoModeFor(
-        now: ZonedDateTime = nowWib(),
-        berangkatStartHour: Int = 1,
-        pulangStartHour: Int = 12
-    ): CommuteMode {
-        val hour = now.hour
-        val isBerangkat = if (berangkatStartHour < pulangStartHour) {
-            hour in berangkatStartHour until pulangStartHour
-        } else {
-            hour >= berangkatStartHour || hour < pulangStartHour
-        }
-        return if (isBerangkat) CommuteMode.BERANGKAT else CommuteMode.PULANG
+    fun isWeekend(now: ZonedDateTime = nowWib()): Boolean {
+        return now.dayOfWeek == DayOfWeek.SATURDAY || now.dayOfWeek == DayOfWeek.SUNDAY
     }
 
-    fun windowKeyFor(
-        now: ZonedDateTime = nowWib(),
-        berangkatStartHour: Int = 1,
-        pulangStartHour: Int = 12
-    ): String {
-        val mode = autoModeFor(now, berangkatStartHour, pulangStartHour)
-        val date = if (now.hour < berangkatStartHour) now.toLocalDate().minusDays(1) else now.toLocalDate()
-        return "${date}_${mode.name}_${berangkatStartHour}_${pulangStartHour}"
+    fun parseHHmm(hhmm: String): Int {
+        val parts = hhmm.split(":")
+        if (parts.size != 2) return 0
+        val h = parts[0].toIntOrNull() ?: 0
+        val m = parts[1].toIntOrNull() ?: 0
+        return ((h * 60 + m) % 1440 + 1440) % 1440
+    }
+
+    fun formatHHmm(totalMinutes: Int): String {
+        val normalized = ((totalMinutes % 1440) + 1440) % 1440
+        val h = (normalized / 60).toString().padStart(2, '0')
+        val m = (normalized % 60).toString().padStart(2, '0')
+        return "$h:$m"
+    }
+
+    fun greetingFor(now: ZonedDateTime = nowWib()): String {
+        val h = now.hour
+        return when {
+            h in 4..10 -> "Selamat Pagi,"
+            h in 11..14 -> "Selamat Siang,"
+            h in 15..17 -> "Selamat Sore,"
+            else -> "Selamat Malam,"
+        }
     }
 }
