@@ -28,6 +28,7 @@ import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -110,9 +111,21 @@ class MainActivity : AppCompatActivity() {
     private lateinit var favoritesListContainer: LinearLayout
 
     private lateinit var viewBeranda: View
+    private lateinit var viewCariRute: View
     private lateinit var viewJadwal: View
     private lateinit var viewPeta: View
     private lateinit var viewFavorit: View
+
+    private lateinit var heroNextTrainCard: View
+    private lateinit var tvHeroModeBadge: TextView
+    private lateinit var tvHeroKaBadge: TextView
+    private lateinit var tvHeroRoute: TextView
+    private lateinit var tvHeroSubtitle: TextView
+    private lateinit var tvHeroCountdown: TextView
+    private lateinit var tvHeroTapHint: TextView
+    private lateinit var homeFavoritesSection: View
+    private lateinit var homeFavoritesContainer: LinearLayout
+    private var heroDeparture: DepartureItem? = null
 
     private var pendingReminder: Pair<DepartureItem, Int>? = null
     private val notifPermissionLauncher = registerForActivityResult(
@@ -141,13 +154,14 @@ class MainActivity : AppCompatActivity() {
                 refreshLiveMapTrains()
             }
             if (tickCount % 30 == 0) {
+                renderHeroNextTrainCard()
                 renderDepartures()
             }
             tickerHandler.postDelayed(this, 1000L)
         }
     }
 
-    private enum class Tab { BERANDA, JADWAL, PETA, FAVORIT }
+    private enum class Tab { BERANDA, CARI_RUTE, JADWAL, PETA, FAVORIT }
 
     private fun tr(idText: String, enText: String): String = AppStrings.t(lang, idText, enText)
 
@@ -165,6 +179,16 @@ class MainActivity : AppCompatActivity() {
 
         bindViews()
         setupListeners()
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (activeTab == Tab.CARI_RUTE) {
+                    switchTab(Tab.BERANDA)
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
         applyLanguageStrings()
         renderQuickStations()
         renderLineFilters()
@@ -194,9 +218,9 @@ class MainActivity : AppCompatActivity() {
     private fun applySystemBarInsets() {
         val root = findViewById<View>(R.id.app_root)
         val header = findViewById<View>(R.id.app_header)
-        val bottomNav = findViewById<View>(R.id.bottom_nav)
+        val bottomNavWrapper = findViewById<View>(R.id.bottom_nav_wrapper)
         val baseHeaderTop = header.paddingTop
-        val baseNavBottom = bottomNav.paddingBottom
+        val baseNavBottom = bottomNavWrapper.paddingBottom
 
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -206,10 +230,10 @@ class MainActivity : AppCompatActivity() {
                 header.paddingRight,
                 header.paddingBottom
             )
-            bottomNav.setPadding(
-                bottomNav.paddingLeft,
-                bottomNav.paddingTop,
-                bottomNav.paddingRight,
+            bottomNavWrapper.setPadding(
+                bottomNavWrapper.paddingLeft,
+                bottomNavWrapper.paddingTop,
+                bottomNavWrapper.paddingRight,
                 baseNavBottom + bars.bottom
             )
             insets
@@ -250,13 +274,36 @@ class MainActivity : AppCompatActivity() {
         favoritesListContainer = findViewById(R.id.favorites_list_container)
 
         viewBeranda = findViewById(R.id.view_beranda)
+        viewCariRute = findViewById(R.id.view_cari_rute)
         viewJadwal = findViewById(R.id.view_jadwal)
         viewPeta = findViewById(R.id.view_peta)
         viewFavorit = findViewById(R.id.view_favorit)
+
+        heroNextTrainCard = findViewById(R.id.hero_next_train_card)
+        tvHeroModeBadge = findViewById(R.id.tv_hero_mode_badge)
+        tvHeroKaBadge = findViewById(R.id.tv_hero_ka_badge)
+        tvHeroRoute = findViewById(R.id.tv_hero_route)
+        tvHeroSubtitle = findViewById(R.id.tv_hero_subtitle)
+        tvHeroCountdown = findViewById(R.id.tv_hero_countdown)
+        tvHeroTapHint = findViewById(R.id.tv_hero_tap_hint)
+        homeFavoritesSection = findViewById(R.id.home_favorites_section)
+        homeFavoritesContainer = findViewById(R.id.home_favorites_container)
     }
 
     private fun applyLanguageStrings() {
         updateClockAndGreeting()
+        findViewById<TextView>(R.id.tv_menu_section_label).text = tr("MENU CEPAT", "QUICK MENU")
+        findViewById<TextView>(R.id.tv_tile_cari_title).text = tr("Cari Rute", "Find Route")
+        findViewById<TextView>(R.id.tv_tile_cari_sub).text = tr("Asal, tujuan & transit", "Origin, dest & transit")
+        findViewById<TextView>(R.id.tv_tile_jadwal_title).text = tr("Jadwal Stasiun", "Station Timetable")
+        findViewById<TextView>(R.id.tv_tile_jadwal_sub).text = tr("Tabel harian lengkap", "Full daily timetable")
+        findViewById<TextView>(R.id.tv_tile_peta_title).text = tr("Peta Live", "Live Map")
+        findViewById<TextView>(R.id.tv_tile_peta_sub).text = tr("Posisi kereta & hub", "Live trains & hubs")
+        findViewById<TextView>(R.id.tv_tile_fav_title).text = tr("Rute Favorit", "Favorite Routes")
+        findViewById<TextView>(R.id.tv_tile_fav_sub).text = tr("Akses cepat 1 ketuk", "1-tap quick access")
+        findViewById<TextView>(R.id.tv_home_fav_header).text = tr("FAVORIT CEPAT", "QUICK FAVORITES")
+        findViewById<TextView>(R.id.btn_home_fav_all).text = tr("Semua ›", "See all ›")
+        findViewById<TextView>(R.id.tv_cari_rute_page_title).text = tr("Cari Rute", "Find Route")
         findViewById<TextView>(R.id.tv_search_label).text = tr("CARI RUTE", "FIND ROUTE")
         findViewById<TextView>(R.id.tv_save_fav_label).text = tr("Simpan", "Save")
         findViewById<TextView>(R.id.tv_departures_header).text = tr("Keberangkatan Terdekat", "Upcoming Departures")
@@ -280,6 +327,28 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         findViewById<View>(R.id.btn_open_settings).setOnClickListener { showSettingsBottomSheet() }
+
+        findViewById<View>(R.id.tile_menu_cari_rute).setOnClickListener { switchTab(Tab.CARI_RUTE) }
+        findViewById<View>(R.id.tile_menu_jadwal).setOnClickListener { switchTab(Tab.JADWAL) }
+        findViewById<View>(R.id.tile_menu_peta).setOnClickListener { switchTab(Tab.PETA) }
+        findViewById<View>(R.id.tile_menu_favorit).setOnClickListener { switchTab(Tab.FAVORIT) }
+        findViewById<View>(R.id.btn_home_fav_all).setOnClickListener { switchTab(Tab.FAVORIT) }
+        findViewById<View>(R.id.btn_back_from_search).setOnClickListener { switchTab(Tab.BERANDA) }
+
+        heroNextTrainCard.setOnClickListener {
+            val dep = heroDeparture
+            if (dep != null) {
+                showDetailBottomSheet(dep)
+            } else {
+                val state = repo.getWidget2x2State()
+                selectedOrigin = state.route.originCode
+                selectedDest = state.route.destCode
+                repo.setSelectedOrigin(selectedOrigin)
+                repo.setSelectedDest(selectedDest)
+                switchTab(Tab.CARI_RUTE)
+                renderAll()
+            }
+        }
 
         findViewById<View>(R.id.btn_select_origin).setOnClickListener {
             showStationPickerDialog(
@@ -404,7 +473,7 @@ class MainActivity : AppCompatActivity() {
             if (selectedDest == selectedOrigin) selectedDest = ScheduleRepository.ANY_DEST
             repo.setSelectedOrigin(selectedOrigin)
             repo.setSelectedDest(selectedDest)
-            switchTab(Tab.BERANDA)
+            switchTab(Tab.CARI_RUTE)
             renderAll()
         }
 
@@ -419,7 +488,7 @@ class MainActivity : AppCompatActivity() {
             }
             selectedDest = mapSelectedCode
             repo.setSelectedDest(selectedDest)
-            switchTab(Tab.BERANDA)
+            switchTab(Tab.CARI_RUTE)
             renderAll()
         }
 
@@ -555,6 +624,7 @@ class MainActivity : AppCompatActivity() {
                 ) { dest ->
                     repo.setPergiRoute(origin, dest)
                     KrlScheduleWidgetProvider.refreshAllWidgets(this)
+                    renderHeroNextTrainCard()
                     refreshSheetLabels()
                 }
             }
@@ -571,6 +641,7 @@ class MainActivity : AppCompatActivity() {
                 ) { dest ->
                     repo.setPulangRoute(origin, dest)
                     KrlScheduleWidgetProvider.refreshAllWidgets(this)
+                    renderHeroNextTrainCard()
                     refreshSheetLabels()
                 }
             }
@@ -595,6 +666,7 @@ class MainActivity : AppCompatActivity() {
     private fun switchTab(tab: Tab) {
         activeTab = tab
         viewBeranda.visibility = if (tab == Tab.BERANDA) View.VISIBLE else View.GONE
+        viewCariRute.visibility = if (tab == Tab.CARI_RUTE) View.VISIBLE else View.GONE
         viewJadwal.visibility = if (tab == Tab.JADWAL) View.VISIBLE else View.GONE
         viewPeta.visibility = if (tab == Tab.PETA) View.VISIBLE else View.GONE
         viewFavorit.visibility = if (tab == Tab.FAVORIT) View.VISIBLE else View.GONE
@@ -610,12 +682,17 @@ class MainActivity : AppCompatActivity() {
             label.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
         }
 
-        styleNav(R.id.nav_beranda_icon, R.id.nav_beranda_text, tab == Tab.BERANDA)
+        styleNav(R.id.nav_beranda_icon, R.id.nav_beranda_text, tab == Tab.BERANDA || tab == Tab.CARI_RUTE)
         styleNav(R.id.nav_jadwal_icon, R.id.nav_jadwal_text, tab == Tab.JADWAL)
         styleNav(R.id.nav_peta_icon, R.id.nav_peta_text, tab == Tab.PETA)
         styleNav(R.id.nav_favorit_icon, R.id.nav_favorit_text, tab == Tab.FAVORIT)
 
         mainScroll.scrollTo(0, 0)
+        if (tab == Tab.BERANDA) {
+            renderHeroNextTrainCard()
+            renderHomeFavoritesPreview()
+        }
+        if (tab == Tab.CARI_RUTE) renderDepartures()
         if (tab == Tab.JADWAL) renderJadwalTab()
         if (tab == Tab.PETA) {
             refreshLiveMapTrains()
@@ -632,12 +709,147 @@ class MainActivity : AppCompatActivity() {
             "${repo.getStationName(selectedDest)} ($selectedDest)"
         }
         renderActiveTripCard()
+        renderHeroNextTrainCard()
+        renderHomeFavoritesPreview()
         renderDepartures()
         renderJadwalTab()
         renderFavorites()
         if (activeTab == Tab.PETA) {
             refreshLiveMapTrains()
             renderMapStationDepartures(mapSelectedCode)
+        }
+    }
+
+    private fun renderHeroNextTrainCard() {
+        val state = repo.getWidget2x2State()
+        val dep = state.departure
+        heroDeparture = dep
+
+        tvHeroModeBadge.text = if (state.isPulang) {
+            tr("● RUTE PULANG", "● EVENING COMMUTE")
+        } else {
+            tr("● RUTE PAGI", "● MORNING COMMUTE")
+        }
+        tvHeroRoute.text = "${state.originName} → ${state.targetDestName}"
+
+        if (dep != null) {
+            tvHeroKaBadge.visibility = View.VISIBLE
+            tvHeroKaBadge.text = "KA ${dep.train.shortKaNumber()}"
+            tvHeroKaBadge.setBackgroundResource(badgeDrawableFor(dep.train.line))
+
+            val crowdText = when (dep.crowdLevel) {
+                CrowdLevel.LANCAR -> tr("Lancar", "Light")
+                CrowdLevel.SEDANG -> tr("Sedang", "Moderate")
+                CrowdLevel.PADAT -> tr("Padat", "Crowded")
+            }
+            val nextInfo = state.backupTimes.firstOrNull()?.let {
+                tr(" • Berikutnya $it", " • Next $it")
+            } ?: ""
+            tvHeroSubtitle.text = tr(
+                "Berangkat ${dep.departureTimeWib} WIB • Peron ${dep.platform} • $crowdText$nextInfo",
+                "Departs ${dep.departureTimeWib} WIB • Platform ${dep.platform} • $crowdText$nextInfo"
+            )
+            tvHeroCountdown.text = when {
+                dep.minutesUntilDeparture <= 0 -> tr("Berangkat sekarang", "Departing now")
+                dep.minutesUntilDeparture < 60 -> tr("${dep.minutesUntilDeparture} mnt lagi", "in ${dep.minutesUntilDeparture} min")
+                else -> {
+                    val h = dep.minutesUntilDeparture / 60
+                    val m = dep.minutesUntilDeparture % 60
+                    if (m == 0) tr("$h jam lagi", "in $h hr") else tr("$h j $m m lagi", "in ${h}h ${m}m")
+                }
+            }
+            tvHeroTapHint.text = tr("Detail kereta ›", "Train details ›")
+        } else {
+            tvHeroKaBadge.visibility = View.GONE
+            tvHeroSubtitle.text = tr(
+                "Belum ada keberangkatan langsung tersisa hari ini",
+                "No remaining direct departures today"
+            )
+            tvHeroCountdown.text = tr("Lihat rute lain", "Browse routes")
+            tvHeroTapHint.text = tr("Cari Rute ›", "Find Route ›")
+        }
+    }
+
+    private fun renderHomeFavoritesPreview() {
+        homeFavoritesContainer.removeAllViews()
+        val favs = repo.getFavorites().take(2)
+        if (favs.isEmpty()) {
+            homeFavoritesSection.visibility = View.GONE
+            return
+        }
+        homeFavoritesSection.visibility = View.VISIBLE
+
+        favs.forEach { fav ->
+            val originName = repo.getStationName(fav.originCode)
+            val destName = if (fav.destCode == ScheduleRepository.ANY_DEST) {
+                tr("Semua Tujuan", "All Destinations")
+            } else {
+                repo.getStationName(fav.destCode)
+            }
+            val nextDep = repo.getDepartures(fav.originCode, fav.destCode, limit = 1).firstOrNull()
+
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.poros_card_bg)
+                val lp = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                lp.bottomMargin = dp(8)
+                layoutParams = lp
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                isClickable = true
+                isFocusable = true
+            }
+
+            val leftCol = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            leftCol.addView(TextView(this).apply {
+                text = "$originName → $destName"
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_primary))
+                textSize = 14f
+                setTypeface(null, Typeface.BOLD)
+                maxLines = 1
+            })
+            leftCol.addView(TextView(this).apply {
+                text = if (nextDep != null) {
+                    tr(
+                        "KA ${nextDep.train.shortKaNumber()} • ${nextDep.departureTimeWib} WIB",
+                        "KA ${nextDep.train.shortKaNumber()} • ${nextDep.departureTimeWib} WIB"
+                    )
+                } else {
+                    tr("Ketuk untuk cek jadwal", "Tap to view schedule")
+                }
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
+                textSize = 12f
+            })
+            row.addView(leftCol)
+
+            row.addView(TextView(this).apply {
+                text = if (nextDep != null) {
+                    if (nextDep.minutesUntilDeparture <= 0) tr("Sekarang", "Now")
+                    else tr("${nextDep.minutesUntilDeparture} mnt", "${nextDep.minutesUntilDeparture} min")
+                } else {
+                    "›"
+                }
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_primary_ink))
+                textSize = 14f
+                setTypeface(null, Typeface.BOLD)
+            })
+
+            row.setOnClickListener {
+                selectedOrigin = fav.originCode
+                jadwalStationCode = fav.originCode
+                selectedDest = fav.destCode
+                repo.setSelectedOrigin(selectedOrigin)
+                repo.setSelectedDest(selectedDest)
+                switchTab(Tab.CARI_RUTE)
+                renderAll()
+            }
+            homeFavoritesContainer.addView(row)
         }
     }
 
@@ -1281,7 +1493,7 @@ class MainActivity : AppCompatActivity() {
                 selectedDest = fav.destCode
                 repo.setSelectedOrigin(selectedOrigin)
                 repo.setSelectedDest(selectedDest)
-                switchTab(Tab.BERANDA)
+                switchTab(Tab.CARI_RUTE)
                 renderAll()
             }
 
@@ -1808,4 +2020,6 @@ class MainActivity : AppCompatActivity() {
         KrlLine.PRIOK -> R.drawable.ka_pill_priok
         KrlLine.ALL -> R.drawable.ka_pill_cikarang
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }

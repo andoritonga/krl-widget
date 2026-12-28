@@ -1,42 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- High-Contrast Commuter Palette (Dark Mode Parity — WCAG AA verified) -->
-    <color name="poros_ground">#0B1020</color>
-    <color name="poros_bg_grad_start">#0B1020</color>
-    <color name="poros_bg_grad_mid">#0B1020</color>
-    <color name="poros_bg_grad_end">#0B1020</color>
+    <!-- Suica Moss & Deep Forest Charcoal Palette (Dark Mode — WCAG AA verified) -->
+    <color name="poros_ground">#101512</color>
+    <color name="poros_bg_grad_start">#0F1411</color>
+    <color name="poros_bg_grad_mid">#141C17</color>
+    <color name="poros_bg_grad_end">#1A261F</color>
 
-    <color name="poros_surface">#131B2E</color>
-    <color name="poros_surface_solid">#131B2E</color>
-    <color name="poros_glass_sheen">#00FFFFFF</color>
-    <color name="poros_elevated">#1C2640</color>
-    <color name="poros_input_border">#334155</color>
-    <color name="poros_border">#23304C</color>
-    <color name="poros_divider">#1E2A44</color>
+    <!-- Frosted Data Surfaces -->
+    <color name="poros_surface">#E818201B</color>
+    <color name="poros_surface_solid">#171F1A</color>
+    <color name="poros_elevated">#222D26</color>
+    <color name="poros_input_border">#36463C</color>
+    <color name="poros_border">#2A372F</color>
+    <color name="poros_divider">#232E27</color>
 
-    <color name="poros_ink_primary">#F1F5F9</color>
-    <color name="poros_ink_secondary">#CBD5E1</color>
-    <color name="poros_ink_muted">#94A3B8</color>
+    <!-- Measured Liquid Glass Tokens (Hero, Quick Menu, Header/Nav) -->
+    <color name="poros_glass_fill">#BA1E2822</color>
+    <color name="poros_glass_hero_fill">#CC1E2C24</color>
+    <color name="poros_glass_nav_fill">#DC17201B</color>
+    <color name="poros_glass_sheen">#248BE5B8</color>
+    <color name="poros_glass_border">#2E8BE5B8</color>
+    <color name="poros_glass_hero_border">#524CD49A</color>
 
-    <color name="poros_primary">#2563EB</color>
-    <color name="poros_primary_hover">#1D4ED8</color>
-    <color name="poros_primary_ink">#60A5FA</color>
-    <color name="poros_primary_soft">#1E3A8A</color>
-    <color name="poros_accent">#F472B6</color>
-    <color name="poros_grad_mid">#1D4ED8</color>
+    <!-- Typography Ink -->
+    <color name="poros_ink_primary">#F0F4F0</color>
+    <color name="poros_ink_secondary">#C4D0C7</color>
+    <color name="poros_ink_muted">#8D9C92</color>
+
+    <!-- Primary Accent: Mint Jade -->
+    <color name="poros_primary">#289368</color>
+    <color name="poros_primary_hover">#1F7A55</color>
+    <color name="poros_primary_ink">#54DB9F</color>
+    <color name="poros_primary_soft">#1A3B2C</color>
+    <color name="poros_accent">#165E41</color>
+    <color name="poros_grad_mid">#1F7A55</color>
     <color name="poros_on_primary">#FFFFFF</color>
 
     <!-- Semantic Status (Dark Parity) -->
-    <color name="poros_success">#4ADE80</color>
-    <color name="poros_success_dot">#4ADE80</color>
-    <color name="poros_success_soft">#143524</color>
-    <color name="poros_success_border">#22543D</color>
-    <color name="poros_warning">#FBBF24</color>
-    <color name="poros_warning_dot">#FBBF24</color>
-    <color name="poros_warning_soft">#3B260A</color>
+    <color name="poros_success">#54DB9F</color>
+    <color name="poros_success_dot">#54DB9F</color>
+    <color name="poros_success_soft">#163526</color>
+    <color name="poros_success_border">#255A40</color>
+    <color name="poros_warning">#F5B942</color>
+    <color name="poros_warning_dot">#F5B942</color>
+    <color name="poros_warning_soft">#3A290D</color>
     <color name="poros_danger">#F87171</color>
     <color name="poros_danger_dot">#F87171</color>
-    <color name="poros_danger_soft">#3D1518</color>
+    <color name="poros_danger_soft">#3C181B</color>
 
     <!-- KRL Corridor Colors (Dark Parity) -->
     <color name="krl_bogor">#EF4444</color>
@@ -45,16 +55,16 @@
     <color name="krl_tangerang">#D97706</color>
     <color name="krl_priok">#EC4899</color>
 
-    <!-- Home Screen Widget Liquid Glass Surface (Dark Mode) -->
-    <color name="widget_surface">#E00E1428</color>
-    <color name="widget_sheen_top">#243B82F6</color>
-    <color name="widget_subcard">#B819223B</color>
-    <color name="widget_btn_bg">#A823304C</color>
-    <color name="widget_border">#4860A5FA</color>
+    <!-- Home Screen Widget Liquid Glass Surface (Suica Moss Dark) -->
+    <color name="widget_surface">#E0121A15</color>
+    <color name="widget_sheen_top">#2654DB9F</color>
+    <color name="widget_subcard">#BF1C2720</color>
+    <color name="widget_btn_bg">#AD25342B</color>
+    <color name="widget_border">#4854DB9F</color>
     <color name="widget_divider">#24FFFFFF</color>
-    <color name="widget_text_primary">#F1F5F9</color>
-    <color name="widget_text_secondary">#CBD5E1</color>
-    <color name="widget_text_muted">#94A3B8</color>
-    <color name="widget_live_dot">#4ADE80</color>
-    <color name="widget_brand_link">#60A5FA</color>
+    <color name="widget_text_primary">#F0F4F0</color>
+    <color name="widget_text_secondary">#C4D0C7</color>
+    <color name="widget_text_muted">#8D9C92</color>
+    <color name="widget_live_dot">#54DB9F</color>
+    <color name="widget_brand_link">#54DB9F</color>
 </resources>
