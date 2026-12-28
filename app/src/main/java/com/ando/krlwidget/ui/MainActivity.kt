@@ -7,11 +7,13 @@ import android.app.AlertDialog
 import android.app.TimePickerDialog
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -37,6 +39,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.ando.krlwidget.R
 import com.ando.krlwidget.data.ActiveTrip
+import com.ando.krlwidget.data.AppUpdateChecker
 import com.ando.krlwidget.data.CommuteTimeResolver
 import com.ando.krlwidget.data.CrowdLevel
 import com.ando.krlwidget.data.DepartureItem
@@ -44,12 +47,17 @@ import com.ando.krlwidget.data.GapekaTrain
 import com.ando.krlwidget.data.KrlLine
 import com.ando.krlwidget.data.LiveTrainPosition
 import com.ando.krlwidget.data.ScheduleRepository
+import com.ando.krlwidget.data.StationHubDirectory
 import com.ando.krlwidget.data.TransitRouteOption
 import com.ando.krlwidget.data.UrgencyLevel
 import com.ando.krlwidget.widget.KrlScheduleWidgetProvider
 import com.ando.krlwidget.widget.KrlWidgetLargeProvider
 import com.ando.krlwidget.widget.KrlWidgetSmallProvider
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 
 class MainActivity : AppCompatActivity() {
@@ -64,6 +72,8 @@ class MainActivity : AppCompatActivity() {
     private var mapSelectedCode: String = "MRI"
     private var mapLineFilter: KrlLine = KrlLine.ALL
     private var liveDotAnim: ObjectAnimator? = null
+    private val uiJob = Job()
+    private val uiScope = CoroutineScope(Dispatchers.Main + uiJob)
 
     private val tickerHandler = Handler(Looper.getMainLooper())
     private val clockFmt = DateTimeFormatter.ofPattern("HH:mm:ss")
@@ -93,12 +103,17 @@ class MainActivity : AppCompatActivity() {
     private lateinit var mapLineFiltersContainer: LinearLayout
     private lateinit var tvMapStationName: TextView
     private lateinit var tvMapStationDesc: TextView
+    private lateinit var mapStationHubGuide: View
+    private lateinit var tvMapHubPlatforms: TextView
+    private lateinit var tvMapHubIntermodal: TextView
     private lateinit var mapStationDepartures: LinearLayout
     private lateinit var mapLegendContainer: LinearLayout
     private lateinit var tvActiveWidgetStation: TextView
     private lateinit var tvPergiRoute: TextView
     private lateinit var tvPulangRoute: TextView
     private lateinit var favoritesListContainer: LinearLayout
+    private lateinit var tvAppVersionInfo: TextView
+    private lateinit var btnCheckUpdate: TextView
 
     private lateinit var viewBeranda: View
     private lateinit var viewJadwal: View
@@ -173,6 +188,7 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         liveDotAnim?.cancel()
+        uiJob.cancel()
     }
 
     private fun startLiveDotPulse() {
@@ -235,12 +251,18 @@ class MainActivity : AppCompatActivity() {
         mapLineFiltersContainer = findViewById(R.id.map_line_filters_container)
         tvMapStationName = findViewById(R.id.tv_map_station_name)
         tvMapStationDesc = findViewById(R.id.tv_map_station_desc)
+        mapStationHubGuide = findViewById(R.id.map_station_hub_guide)
+        tvMapHubPlatforms = findViewById(R.id.tv_map_hub_platforms)
+        tvMapHubIntermodal = findViewById(R.id.tv_map_hub_intermodal)
         mapStationDepartures = findViewById(R.id.map_station_departures)
         mapLegendContainer = findViewById(R.id.map_legend_container)
         tvActiveWidgetStation = findViewById(R.id.tv_active_widget_station)
         tvPergiRoute = findViewById(R.id.tv_pergi_route)
         tvPulangRoute = findViewById(R.id.tv_pulang_route)
         favoritesListContainer = findViewById(R.id.favorites_list_container)
+        tvAppVersionInfo = findViewById(R.id.tv_app_version_info)
+        btnCheckUpdate = findViewById(R.id.btn_check_update)
+        tvAppVersionInfo.text = "KRL Kita v${currentAppVersion()} • GAPEKA 2026"
 
         viewBeranda = findViewById(R.id.view_beranda)
         viewJadwal = findViewById(R.id.view_jadwal)
@@ -318,9 +340,12 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btn_stop_trip).setOnClickListener {
             repo.setActiveTrip(null)
+            LiveTripNotificationReceiver.cancel(this)
             renderActiveTripCard()
             Toast.makeText(this, "Pelacakan perjalanan dihentikan", Toast.LENGTH_SHORT).show()
         }
+
+        btnCheckUpdate.setOnClickListener { checkForAppUpdate() }
 
         activeTripCard.setOnClickListener {
             val trip = repo.getActiveTrip() ?: return@setOnClickListener
@@ -650,6 +675,7 @@ class MainActivity : AppCompatActivity() {
         tvMapStationName.text = "KA ${lt.train.shortKaNumber()} • ${lt.train.line.displayName}"
         tvMapStationDesc.text =
             "Melintas ${lt.fromName} → ${lt.toName} ($pct%) • Tujuan ${repo.getStationName(lt.train.destCode)}"
+        mapStationHubGuide.visibility = View.GONE
 
         mapStationDepartures.removeAllViews()
         val dp = resources.displayMetrics.density
@@ -669,6 +695,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderMapStationDepartures(stationCode: String) {
+        val hubGuide = StationHubDirectory.getGuide(stationCode)
+        if (hubGuide != null) {
+            mapStationHubGuide.visibility = View.VISIBLE
+            tvMapHubPlatforms.text = "Panduan Peron: ${hubGuide.platforms}"
+            tvMapHubIntermodal.text = "Integrasi: ${hubGuide.intermodal.joinToString("  •  ")}"
+        } else {
+            mapStationHubGuide.visibility = View.GONE
+        }
+
         mapStationDepartures.removeAllViews()
         val dp = resources.displayMetrics.density
         val next3 = repo.getDepartures(stationCode, null, KrlLine.ALL, limit = 3)
@@ -1335,6 +1370,7 @@ class MainActivity : AppCompatActivity() {
                 )
                 repo.setActiveTrip(trip)
                 renderActiveTripCard()
+                LiveTripNotificationReceiver.showOrUpdate(this)
 
                 // Schedule wake-up alarm 1 station before alighting if available
                 val alightAbsIdx = originIdx + 1 + which
@@ -1529,6 +1565,61 @@ class MainActivity : AppCompatActivity() {
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
             setBackgroundResource(R.drawable.poros_card_bg)
             setPadding((16 * dp).toInt(), (24 * dp).toInt(), (16 * dp).toInt(), (24 * dp).toInt())
+        }
+    }
+
+    private fun currentAppVersion(): String {
+        return runCatching {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.8.0"
+        }.getOrDefault("1.8.0")
+    }
+
+    private fun checkForAppUpdate() {
+        btnCheckUpdate.isEnabled = false
+        btnCheckUpdate.text = "Mengecek..."
+        val installedVersion = currentAppVersion()
+
+        uiScope.launch {
+            val res = AppUpdateChecker.checkLatestRelease(installedVersion)
+            btnCheckUpdate.isEnabled = true
+            btnCheckUpdate.text = "Cek Update"
+
+            res.onSuccess { info ->
+                if (info.hasUpdate) {
+                    val notesPreview = info.releaseNotes.take(360).ifBlank {
+                        "Versi terbaru KRL Kita sudah tersedia di GitHub Releases."
+                    }
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("Update Tersedia: v${info.latestVersion}")
+                        .setMessage("Versi terpasang: v$installedVersion\n\n$notesPreview")
+                        .setPositiveButton("Download APK") { _, _ ->
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.apkDownloadUrl)))
+                        }
+                        .setNeutralButton("Buka GitHub") { _, _ ->
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.releasePageUrl)))
+                        }
+                        .setNegativeButton("Nanti", null)
+                        .show()
+                } else {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("Sudah Versi Terbaru")
+                        .setMessage("KRL Kita v$installedVersion sudah merupakan rilis terbaru.")
+                        .setPositiveButton("OK", null)
+                        .setNeutralButton("Lihat Releases") { _, _ ->
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.releasePageUrl)))
+                        }
+                        .show()
+                }
+            }.onFailure {
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Cek Update di GitHub")
+                    .setMessage("Tidak dapat memeriksa versi otomatis saat ini. Buka halaman GitHub Releases langsung?")
+                    .setPositiveButton("Buka Releases") { _, _ ->
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AppUpdateChecker.RELEASES_PAGE_URL)))
+                    }
+                    .setNegativeButton("Tutup", null)
+                    .show()
+            }
         }
     }
 

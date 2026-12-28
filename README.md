@@ -4,7 +4,7 @@ Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline, tan
 
 ---
 
-## Fitur Utama (v1.7.0)
+## Fitur Utama (v1.8.0)
 
 ### 1. Jadwal Lengkap GAPEKA 2026 (Offline & Instan 0ms)
 - Mencakup **1.173 perjalanan kereta** di **84 stasiun** seluruh 5 lintas Jabodetabek:
@@ -29,19 +29,19 @@ Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline, tan
 ### 3. Smart Transit Otomatis (1× Transit)
 - Jika mencari rute lintas koridor tanpa kereta langsung (misalnya `Rawa Buntu → Cikarang` atau `Bogor → Sudirman`), aplikasi otomatis menghitung pasangan kereta terbaik melalui hub transit utama (`MRI`, `THB`, `DU`, `JAKK`, `JNG`, `KPB`, `CTA`) lengkap dengan waktu tunggu transit & total durasi perjalanan.
 
-### 4. Live Train Position Tracker ("Sedang di Kereta")
+### 4. Live Train Position Tracker ("Sedang di Kereta") + Notifikasi Lock Screen
 - Ketuk **"Saya Naik Kereta Ini"** di Detail Perjalanan dan pilih stasiun turun.
-- Menampilkan progress perjalanan real-time antar stasiun berdasarkan interpolasi jadwal GAPEKA 2026 per detik WIB (sisa stasiun, persentase segmen, dan estimasi jam tiba).
+- Menampilkan progress perjalanan real-time antar stasiun di dalam aplikasi maupun sebagai **notifikasi berjalan (ongoing) di Lock Screen** lengkap dengan tombol **Selesai**.
 - Otomatis memasang **alarm notifikasi 1 stasiun sebelum stasiun turun** agar tidak terlewat jika ketiduran.
 
-### 5. Interactive Zoomable Metro Map + Ketuk Kereta Live
+### 5. Interactive Zoomable Metro Map + Panduan Peron Hub & Ketuk Kereta Live
 - Peta skematis Jabodetabek dengan dukungan **pinch-to-zoom, drag pan, double-tap zoom**, highlight jalur rel aktif stasiun demi stasiun, dan filter koridor.
 - Menampilkan **titik kereta yang bergerak live** di atas jalur sesuai jam WIB saat ini — **ketuk titik kereta mana saja** untuk melihat info posisi & langsung melacak kereta tersebut.
-- Ketuk stasiun mana saja untuk melihat **3 keberangkatan terdekat** serta tombol cepat **Set Stasiun Asal** / **Set Stasiun Tujuan**.
+- Ketuk stasiun hub (`Manggarai`, `Tanah Abang`, `Sudirman`, `Duri`, `Jakarta Kota`, `Jatinegara`, dll.) untuk melihat **panduan peron & lantai transit**, **integrasi antarmoda** (`MRT`, `LRT`, `KA Bandara`, `TransJakarta`), serta **3 keberangkatan terdekat**.
 
-### 6. Manajemen Favorit & Jadwal Lengkap
+### 6. Manajemen Favorit, Jadwal Lengkap & Cek Update di Dalam Aplikasi
 - **Tab Jadwal:** Filter jam cepat (`04:00` – `20:00` / pilih jam manual) dengan toggle tampilan **Kartu** atau **Ringkas** (gaya papan keberangkatan stasiun).
-- **Tab Favorit:** Atur urutan favorit (`↑` / `↓`) untuk menentukan 2 rute teratas di Widget 4×2, serta kustomisasi rute Pergi & Pulang Widget 2×2.
+- **Tab Favorit:** Atur urutan favorit (`↑` / `↓`) untuk menentukan 2 rute teratas di Widget 4×2, kustomisasi rute Pergi & Pulang Widget 2×2, serta tombol **Cek Update** yang langsung mengecek rilis APK terbaru di GitHub Releases.
 
 ---
 
@@ -56,10 +56,10 @@ Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline, tan
 
 ## Cara Install `.apk`
 
-### Opsi 1: Download Langsung dari GitHub Actions (Tanpa Android Studio)
-1. Buka tab **Actions** di repository ini → pilih workflow **Build Android APK** terbaru yang berstatus hijau (`✓`).
-2. Scroll ke bagian **Artifacts** → unduh **`krl-widget-release-apk`**.
-3. Ekstrak file zip, ambil `app-release.apk`, lalu install di HP Android Anda (aktifkan *Install unknown apps* jika diminta).
+### Opsi 1: Download Langsung dari GitHub Releases (Tanpa Login GitHub)
+1. Buka halaman **[Releases](https://github.com/andoritonga/krl-widget/releases/latest)** di repository ini.
+2. Unduh file **`krl-kita-v*.apk`** terbaru.
+3. Install di HP Android Anda (aktifkan *Install unknown apps* jika diminta). Untuk update berikutnya, cukup tekan tombol **Cek Update** di tab **Favorit** dalam aplikasi.
 
 ### Opsi 2: Build Lokal via Android Studio
 1. Clone repository ini lalu buka di Android Studio.
