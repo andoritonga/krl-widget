@@ -4,155 +4,93 @@
     android:id="@+id/app_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/poros_liquid_bg"
+    android:background="@color/poros_ground"
     android:orientation="vertical">
 
-    <!-- POROS LIQUID GLASS HEADER TOPBAR -->
+    <!-- CLEAN MINIMAL HEADER (Greeting + App Name | Live Clock + Settings Button) -->
     <LinearLayout
         android:id="@+id/app_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/poros_surface"
-        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingStart="18dp"
         android:paddingTop="14dp"
-        android:paddingEnd="18dp"
+        android:paddingEnd="16dp"
         android:paddingBottom="12dp">
 
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tv_greeting"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Selamat Pagi,"
-                        android:textColor="@color/poros_ink_muted"
-                        android:textSize="13sp"
-                        android:textStyle="normal" />
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/poros_status_normal_bg"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingStart="8dp"
-                        android:paddingTop="3dp"
-                        android:paddingEnd="9dp"
-                        android:paddingBottom="3dp">
-
-                        <View
-                            android:id="@+id/view_live_dot"
-                            android:layout_width="7dp"
-                            android:layout_height="7dp"
-                            android:background="@drawable/dot_live_green" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="5dp"
-                            android:text="GAPEKA 2026"
-                            android:textColor="@color/poros_success"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="KRL Jabodetabek"
-                    android:textColor="@color/poros_ink_primary"
-                    android:textSize="21sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Live Clock WIB -->
-            <LinearLayout
+            <TextView
+                android:id="@+id/tv_greeting"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
-                android:gravity="end"
-                android:orientation="vertical">
+                android:text="Selamat Siang,"
+                android:textColor="@color/poros_ink_muted"
+                android:textSize="13sp" />
 
-                <TextView
-                    android:id="@+id/tv_live_clock"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="monospace"
-                    android:text="10:35"
-                    android:textColor="@color/poros_ink_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="WIB"
-                    android:textColor="@color/poros_ink_muted"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Pin Widget Button -->
-            <FrameLayout
-                android:id="@+id/btn_pin_widget"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/poros_input_bg"
-                android:clickable="true"
-                android:contentDescription="Pasang Widget"
-                android:focusable="true">
-
-                <ImageView
-                    android:layout_width="17dp"
-                    android:layout_height="17dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_widgets"
-                    app:tint="@color/poros_ink_secondary" />
-            </FrameLayout>
-
-            <!-- Theme Toggle Button -->
-            <FrameLayout
-                android:id="@+id/btn_theme_toggle"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="@drawable/poros_input_bg"
-                android:clickable="true"
-                android:contentDescription="Ganti Tema"
-                android:focusable="true">
-
-                <ImageView
-                    android:id="@+id/iv_theme_icon"
-                    android:layout_width="17dp"
-                    android:layout_height="17dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_moon"
-                    app:tint="@color/poros_ink_secondary" />
-            </FrameLayout>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:text="KRL Kita"
+                android:textColor="@color/poros_ink_primary"
+                android:textSize="22sp"
+                android:textStyle="bold" />
         </LinearLayout>
+
+        <!-- Live Clock WIB -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_live_clock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="13:45"
+                android:textColor="@color/poros_ink_primary"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="WIB"
+                android:textColor="@color/poros_ink_muted"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Unified Settings Button (44x44dp minimum tap target per R-03) -->
+        <FrameLayout
+            android:id="@+id/btn_open_settings"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/poros_input_bg"
+            android:clickable="true"
+            android:contentDescription="Pengaturan"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_settings"
+                app:tint="@color/poros_ink_primary" />
+        </FrameLayout>
     </LinearLayout>
 
-    <!-- Header Divider -->
+    <!-- Crisp Header Bottom Border -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
@@ -174,7 +112,7 @@
             android:paddingStart="16dp"
             android:paddingTop="16dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="24dp">
+            android:paddingBottom="28dp">
 
             <!-- ================= VIEW 1: BERANDA ================= -->
             <LinearLayout
@@ -188,7 +126,7 @@
                     android:id="@+id/active_trip_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="14dp"
+                    android:layout_marginBottom="16dp"
                     android:background="@drawable/poros_banner_bg"
                     android:clickable="true"
                     android:focusable="true"
@@ -207,7 +145,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:letterSpacing="0.06"
+                            android:letterSpacing="0.05"
                             android:text="● SEDANG DI KERETA • KA 5112"
                             android:textColor="#E0E7FF"
                             android:textSize="11sp"
@@ -221,9 +159,9 @@
                             android:clickable="true"
                             android:focusable="true"
                             android:paddingStart="10dp"
-                            android:paddingTop="4dp"
+                            android:paddingTop="5dp"
                             android:paddingEnd="10dp"
-                            android:paddingBottom="4dp"
+                            android:paddingBottom="5dp"
                             android:text="Selesai"
                             android:textColor="#FFFFFF"
                             android:textSize="11sp"
@@ -248,8 +186,8 @@
                         android:layout_marginTop="10dp"
                         android:max="1000"
                         android:progress="450"
-                        android:progressTint="#FFFFFF"
-                        android:progressBackgroundTint="#44FFFFFF" />
+                        android:progressBackgroundTint="#44FFFFFF"
+                        android:progressTint="#FFFFFF" />
 
                     <TextView
                         android:id="@+id/tv_trip_eta"
@@ -262,11 +200,12 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Route Selector Card -->
+                <!-- CONTROL PANEL: Route Selector + Filter (Clearly Separated from Results) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/poros_card_bg"
+                    android:elevation="2dp"
                     android:orientation="vertical"
                     android:padding="16dp">
 
@@ -277,11 +216,12 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            android:id="@+id/tv_search_label"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:letterSpacing="0.06"
-                            android:text="CARI RUTE CEPAT"
+                            android:letterSpacing="0.05"
+                            android:text="CARI RUTE"
                             android:textColor="@color/poros_ink_muted"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -289,29 +229,28 @@
                         <LinearLayout
                             android:id="@+id/btn_save_favorite"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
+                            android:layout_height="36dp"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:paddingStart="8dp"
-                            android:paddingTop="4dp"
-                            android:paddingEnd="4dp"
-                            android:paddingBottom="4dp">
+                            android:paddingStart="10dp"
+                            android:paddingEnd="4dp">
 
                             <ImageView
-                                android:layout_width="14dp"
-                                android:layout_height="14dp"
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
                                 android:src="@drawable/ic_heart"
                                 app:tint="@color/poros_primary_ink" />
 
                             <TextView
+                                android:id="@+id/tv_save_fav_label"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="4dp"
+                                android:layout_marginStart="5dp"
                                 android:text="Simpan"
                                 android:textColor="@color/poros_primary_ink"
-                                android:textSize="12sp"
+                                android:textSize="13sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </LinearLayout>
@@ -320,14 +259,13 @@
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp">
+                        android:layout_marginTop="8dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical">
 
-                            <!-- Origin Selector -->
                             <LinearLayout
                                 android:id="@+id/btn_select_origin"
                                 android:layout_width="match_parent"
@@ -338,7 +276,7 @@
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
                                 android:paddingStart="14dp"
-                                android:paddingEnd="50dp">
+                                android:paddingEnd="56dp">
 
                                 <View
                                     android:layout_width="11dp"
@@ -361,9 +299,8 @@
 
                             <View
                                 android:layout_width="match_parent"
-                                android:layout_height="8dp" />
+                                android:layout_height="10dp" />
 
-                            <!-- Dest Selector -->
                             <LinearLayout
                                 android:id="@+id/btn_select_dest"
                                 android:layout_width="match_parent"
@@ -374,7 +311,7 @@
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
                                 android:paddingStart="14dp"
-                                android:paddingEnd="50dp">
+                                android:paddingEnd="56dp">
 
                                 <View
                                     android:layout_width="11dp"
@@ -396,25 +333,25 @@
                             </LinearLayout>
                         </LinearLayout>
 
-                        <!-- Swap Button -->
+                        <!-- Swap Button (44x44dp tap target) -->
                         <FrameLayout
                             android:id="@+id/btn_swap_stations"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
                             android:layout_gravity="end|center_vertical"
-                            android:layout_marginEnd="8dp"
+                            android:layout_marginEnd="6dp"
                             android:background="@drawable/poros_swap_btn_bg"
                             android:clickable="true"
                             android:contentDescription="Tukar Stasiun"
-                            android:elevation="2dp"
+                            android:elevation="3dp"
                             android:focusable="true">
 
                             <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_swap"
-                                app:tint="@color/poros_ink_secondary" />
+                                app:tint="@color/poros_primary_ink" />
                         </FrameLayout>
                     </FrameLayout>
 
@@ -432,55 +369,39 @@
                             android:gravity="center_vertical"
                             android:orientation="horizontal" />
                     </HorizontalScrollView>
+
+                    <!-- Divider inside Control Panel separating Inputs from Corridor Filter -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="14dp"
+                        android:layout_marginBottom="12dp"
+                        android:background="@color/poros_divider" />
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:id="@+id/line_filters_container"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal" />
+                    </HorizontalScrollView>
                 </LinearLayout>
 
-                <!-- Filter Lintas -->
+                <!-- CLEAR ZONE BOUNDARY: Results Header (22dp separation) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
+                    android:layout_marginTop="22dp"
+                    android:layout_marginBottom="10dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Filter Lintas"
-                        android:textColor="@color/poros_ink_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Geser ke samping"
-                        android:textColor="@color/poros_ink_muted"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <HorizontalScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:scrollbars="none">
-
-                    <LinearLayout
-                        android:id="@+id/line_filters_container"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal" />
-                </HorizontalScrollView>
-
-                <!-- Upcoming Departures Header -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="18dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
+                        android:id="@+id/tv_departures_header"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Keberangkatan Terdekat"
@@ -493,7 +414,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/poros_chip_subtle_bg"
+                        android:background="@drawable/poros_input_bg"
                         android:paddingStart="8dp"
                         android:paddingTop="2dp"
                         android:paddingEnd="8dp"
@@ -502,30 +423,16 @@
                         android:textColor="@color/poros_ink_secondary"
                         android:textSize="12sp"
                         android:textStyle="bold" />
-
-                    <View
-                        android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Update 7 Des 2026"
-                        android:textColor="@color/poros_primary_ink"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/schedule_list_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
                     android:orientation="vertical" />
             </LinearLayout>
 
-            <!-- ================= VIEW 2: JADWAL LENGKAP ================= -->
+            <!-- ================= VIEW 2: JADWAL LENGKAP (Independent Station Timetable) ================= -->
             <LinearLayout
                 android:id="@+id/view_jadwal"
                 android:layout_width="match_parent"
@@ -533,74 +440,120 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
+                <!-- Control Panel for Jadwal -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/poros_banner_bg"
+                    android:background="@drawable/poros_card_bg"
+                    android:elevation="2dp"
                     android:orientation="vertical"
                     android:padding="16dp">
 
                     <TextView
+                        android:id="@+id/tv_jadwal_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Jadwal Lengkap GAPEKA 2026"
-                        android:textColor="@color/poros_on_primary"
-                        android:textSize="16sp"
+                        android:letterSpacing="0.05"
+                        android:text="JADWAL STASIUN HARI INI"
+                        android:textColor="@color/poros_ink_muted"
+                        android:textSize="11sp"
                         android:textStyle="bold" />
 
-                    <TextView
-                        android:id="@+id/tv_jadwal_subtitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Menampilkan seluruh keberangkatan resmi dari Manggarai."
-                        android:textColor="#DBEAFE"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <HorizontalScrollView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:scrollbars="none">
-
-                        <LinearLayout
-                            android:id="@+id/jadwal_time_pills"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal" />
-                    </HorizontalScrollView>
-
-                    <TextView
-                        android:id="@+id/btn_toggle_compact_jadwal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/poros_pill_bg"
+                    <!-- Independent Station Picker Button inside Jadwal -->
+                    <LinearLayout
+                        android:id="@+id/btn_jadwal_select_station"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/poros_input_bg"
                         android:clickable="true"
                         android:focusable="true"
-                        android:paddingStart="11dp"
-                        android:paddingTop="6dp"
-                        android:paddingEnd="11dp"
-                        android:paddingBottom="6dp"
-                        android:text="Ringkas"
-                        android:textColor="@color/poros_primary_ink"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp">
+
+                        <View
+                            android:layout_width="10dp"
+                            android:layout_height="10dp"
+                            android:background="@drawable/poros_dot_origin" />
+
+                        <TextView
+                            android:id="@+id/tv_jadwal_station_label"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="Stasiun Manggarai (MRI)"
+                            android:textColor="@color/poros_ink_primary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_jadwal_change_btn"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Ganti"
+                            android:textColor="@color/poros_primary_ink"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <HorizontalScrollView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:scrollbars="none">
+
+                            <LinearLayout
+                                android:id="@+id/jadwal_time_pills"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal" />
+                        </HorizontalScrollView>
+
+                        <TextView
+                            android:id="@+id/btn_toggle_compact_jadwal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="36dp"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/poros_input_bg"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:text="Ringkas"
+                            android:textColor="@color/poros_primary_ink"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_jadwal_subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginBottom="10dp"
+                    android:text="Menampilkan jadwal keberangkatan"
+                    android:textColor="@color/poros_ink_secondary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
                 <LinearLayout
                     android:id="@+id/all_schedules_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
                     android:orientation="vertical" />
             </LinearLayout>
 
@@ -625,6 +578,7 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tv_map_title"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Peta Rute &amp; Kereta Live"
@@ -637,7 +591,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Pinch untuk zoom • Ketuk stasiun untuk jadwal"
+                            android:text="Pinch untuk zoom • Ketuk stasiun / kereta"
                             android:textColor="@color/poros_ink_muted"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -645,21 +599,19 @@
                     <TextView
                         android:id="@+id/btn_map_reset_zoom"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/poros_pill_bg"
+                        android:layout_height="40dp"
+                        android:background="@drawable/poros_input_bg"
                         android:clickable="true"
                         android:focusable="true"
-                        android:paddingStart="12dp"
-                        android:paddingTop="6dp"
-                        android:paddingEnd="12dp"
-                        android:paddingBottom="6dp"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
                         android:text="Reset"
                         android:textColor="@color/poros_primary_ink"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Corridor Filter Chips for Map -->
                 <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -686,7 +638,7 @@
                         android:layout_height="wrap_content" />
                 </FrameLayout>
 
-                <!-- Map Station Info + Next 3 Departures Card -->
+                <!-- Map Station Info + Hub Guide + Next 3 Departures -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -741,7 +693,6 @@
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- Station Hub Platform & Intermodal Guide -->
                     <LinearLayout
                         android:id="@+id/map_station_hub_guide"
                         android:layout_width="match_parent"
@@ -770,7 +721,6 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Next 3 Departures Preview -->
                     <LinearLayout
                         android:id="@+id/map_station_departures"
                         android:layout_width="match_parent"
@@ -778,7 +728,6 @@
                         android:layout_marginTop="10dp"
                         android:orientation="vertical" />
 
-                    <!-- Quick Set Origin / Set Dest Actions -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -788,40 +737,35 @@
                         <TextView
                             android:id="@+id/btn_map_open_station"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="44dp"
                             android:layout_marginEnd="6dp"
                             android:layout_weight="1"
                             android:background="@drawable/poros_pill_active_bg"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center"
-                            android:paddingTop="8dp"
-                            android:paddingBottom="8dp"
                             android:text="Set Stasiun Asal"
                             android:textColor="@color/poros_on_primary"
-                            android:textSize="12sp"
+                            android:textSize="13sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/btn_map_set_dest"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="44dp"
                             android:layout_marginStart="6dp"
                             android:layout_weight="1"
                             android:background="@drawable/poros_input_bg"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center"
-                            android:paddingTop="8dp"
-                            android:paddingBottom="8dp"
                             android:text="Set Stasiun Tujuan"
                             android:textColor="@color/poros_primary_ink"
-                            android:textSize="12sp"
+                            android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Legend -->
                 <LinearLayout
                     android:id="@+id/map_legend_container"
                     android:layout_width="match_parent"
@@ -830,7 +774,7 @@
                     android:orientation="vertical" />
             </LinearLayout>
 
-            <!-- ================= VIEW 4: FAVORIT ================= -->
+            <!-- ================= VIEW 4: FAVORIT (Clean Saved Routes Only) ================= -->
             <LinearLayout
                 android:id="@+id/view_favorit"
                 android:layout_width="match_parent"
@@ -839,258 +783,29 @@
                 android:visibility="gone">
 
                 <TextView
+                    android:id="@+id/tv_fav_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Rute Favorit &amp; Widget"
+                    android:text="Rute Favorit"
                     android:textColor="@color/poros_ink_primary"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tv_fav_subtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Akses cepat rute harian &amp; atur stasiun Home Screen Widget"
+                    android:text="2 rute teratas tampil otomatis di Widget 4×2"
                     android:textColor="@color/poros_ink_muted"
-                    android:textSize="12sp" />
-
-                <!-- Active Widget Station Card -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:background="@drawable/poros_card_bg"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="14dp">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:letterSpacing="0.06"
-                            android:text="STASIUN WIDGET AKTIF"
-                            android:textColor="@color/poros_ink_muted"
-                            android:textSize="10sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tv_active_widget_station"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Stasiun Manggarai (MRI)"
-                            android:textColor="@color/poros_ink_primary"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/btn_change_widget_station"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/poros_pill_active_bg"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:paddingStart="12dp"
-                        android:paddingTop="7dp"
-                        android:paddingEnd="12dp"
-                        android:paddingBottom="7dp"
-                        android:text="Ganti Stasiun"
-                        android:textColor="@color/poros_on_primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <!-- Widget 2x2 Auto Pergi / Pulang Card -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/poros_card_bg"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:letterSpacing="0.06"
-                        android:text="WIDGET 2×2 • AUTO PERGI / PULANG"
-                        android:textColor="@color/poros_ink_muted"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <!-- Rute Pergi (Pagi 01:00 - 12:59) -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Pagi – 12:59 WIB (Rute Pergi)"
-                                android:textColor="@color/poros_primary_ink"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/tv_pergi_route"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="Metland Telagamurni → Tanah Abang"
-                                android:textColor="@color/poros_ink_primary"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/btn_edit_pergi_route"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/poros_input_bg"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:paddingStart="12dp"
-                            android:paddingTop="6dp"
-                            android:paddingEnd="12dp"
-                            android:paddingBottom="6dp"
-                            android:text="Ubah"
-                            android:textColor="@color/poros_primary_ink"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginTop="10dp"
-                        android:layout_marginBottom="10dp"
-                        android:background="@color/poros_divider" />
-
-                    <!-- Rute Pulang (13:00 - 00:59) -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="≥ 13:00 WIB (Rute Pulang)"
-                                android:textColor="@color/poros_accent"
-                                android:textSize="12sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/tv_pulang_route"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="Tanah Abang → Cikarang"
-                                android:textColor="@color/poros_ink_primary"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/btn_edit_pulang_route"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/poros_input_bg"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:paddingStart="12dp"
-                            android:paddingTop="6dp"
-                            android:paddingEnd="12dp"
-                            android:paddingBottom="6dp"
-                            android:text="Ubah"
-                            android:textColor="@color/poros_accent"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </LinearLayout>
+                    android:textSize="13sp" />
 
                 <LinearLayout
                     android:id="@+id/favorites_list_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="vertical" />
-
-                <!-- App Info & In-App GitHub Release Update Card -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:background="@drawable/poros_card_bg"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="14dp">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:letterSpacing="0.06"
-                            android:text="PEMBARUAN APLIKASI"
-                            android:textColor="@color/poros_ink_muted"
-                            android:textSize="10sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tv_app_version_info"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="KRL Kita v1.8.0 • GAPEKA 2026"
-                            android:textColor="@color/poros_ink_primary"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/btn_check_update"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/poros_pill_active_bg"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:paddingStart="14dp"
-                        android:paddingTop="8dp"
-                        android:paddingEnd="14dp"
-                        android:paddingBottom="8dp"
-                        android:text="Cek Update"
-                        android:textColor="@color/poros_on_primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                    android:orientation="vertical" />
             </LinearLayout>
         </FrameLayout>
     </ScrollView>
@@ -1101,14 +816,14 @@
         android:layout_height="1dp"
         android:background="@color/poros_border" />
 
-    <!-- POROS LIQUID GLASS BOTTOM NAVIGATION BAR -->
+    <!-- BOTTOM NAVIGATION BAR -->
     <LinearLayout
         android:id="@+id/bottom_nav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/poros_surface"
         android:gravity="center"
-        android:minHeight="64dp"
+        android:minHeight="62dp"
         android:orientation="horizontal"
         android:paddingStart="8dp"
         android:paddingTop="8dp"
@@ -1123,12 +838,13 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
+            android:minHeight="48dp"
             android:orientation="vertical">
 
             <ImageView
                 android:id="@+id/nav_beranda_icon"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
                 android:src="@drawable/ic_home"
                 app:tint="@color/poros_primary_ink" />
 
@@ -1139,7 +855,7 @@
                 android:layout_marginTop="3dp"
                 android:text="Beranda"
                 android:textColor="@color/poros_primary_ink"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -1151,12 +867,13 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
+            android:minHeight="48dp"
             android:orientation="vertical">
 
             <ImageView
                 android:id="@+id/nav_jadwal_icon"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
                 android:src="@drawable/ic_calendar"
                 app:tint="@color/poros_ink_muted" />
 
@@ -1167,7 +884,7 @@
                 android:layout_marginTop="3dp"
                 android:text="Jadwal"
                 android:textColor="@color/poros_ink_muted"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:textStyle="normal" />
         </LinearLayout>
 
@@ -1179,12 +896,13 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
+            android:minHeight="48dp"
             android:orientation="vertical">
 
             <ImageView
                 android:id="@+id/nav_peta_icon"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
                 android:src="@drawable/ic_map"
                 app:tint="@color/poros_ink_muted" />
 
@@ -1195,7 +913,7 @@
                 android:layout_marginTop="3dp"
                 android:text="Peta Rute"
                 android:textColor="@color/poros_ink_muted"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:textStyle="normal" />
         </LinearLayout>
 
@@ -1207,12 +925,13 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
+            android:minHeight="48dp"
             android:orientation="vertical">
 
             <ImageView
                 android:id="@+id/nav_favorit_icon"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
+                android:layout_width="21dp"
+                android:layout_height="21dp"
                 android:src="@drawable/ic_heart"
                 app:tint="@color/poros_ink_muted" />
 
@@ -1223,7 +942,7 @@
                 android:layout_marginTop="3dp"
                 android:text="Favorit"
                 android:textColor="@color/poros_ink_muted"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 android:textStyle="normal" />
         </LinearLayout>
     </LinearLayout>

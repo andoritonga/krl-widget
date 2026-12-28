@@ -1,8 +1,6 @@
 package com.ando.krlwidget.ui
 
 import android.Manifest
-import android.animation.ObjectAnimator
-import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.app.TimePickerDialog
 import android.appwidget.AppWidgetManager
@@ -39,6 +37,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.ando.krlwidget.R
 import com.ando.krlwidget.data.ActiveTrip
+import com.ando.krlwidget.data.AppStrings
 import com.ando.krlwidget.data.AppUpdateChecker
 import com.ando.krlwidget.data.CommuteTimeResolver
 import com.ando.krlwidget.data.CrowdLevel
@@ -67,22 +66,21 @@ class MainActivity : AppCompatActivity() {
     private var activeLine: KrlLine = KrlLine.ALL
     private var selectedOrigin: String = "MRI"
     private var selectedDest: String = ScheduleRepository.ANY_DEST
+    private var jadwalStationCode: String = "MRI"
     private var jadwalJumpMinute: Int? = null
     private var isCompactJadwal: Boolean = false
     private var mapSelectedCode: String = "MRI"
     private var mapLineFilter: KrlLine = KrlLine.ALL
-    private var liveDotAnim: ObjectAnimator? = null
+    private var lang: String = AppStrings.LANG_ID
+
     private val uiJob = Job()
     private val uiScope = CoroutineScope(Dispatchers.Main + uiJob)
-
     private val tickerHandler = Handler(Looper.getMainLooper())
-    private val clockFmt = DateTimeFormatter.ofPattern("HH:mm:ss")
+    private val clockFmt = DateTimeFormatter.ofPattern("HH:mm")
 
     private lateinit var mainScroll: ScrollView
-    private lateinit var viewLiveDot: View
     private lateinit var tvGreeting: TextView
     private lateinit var tvLiveClock: TextView
-    private lateinit var ivThemeIcon: ImageView
     private lateinit var activeTripCard: View
     private lateinit var tvTripBadge: TextView
     private lateinit var tvTripPosition: TextView
@@ -94,6 +92,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var lineFiltersContainer: LinearLayout
     private lateinit var tvScheduleCount: TextView
     private lateinit var scheduleListContainer: LinearLayout
+    private lateinit var tvJadwalStationLabel: TextView
     private lateinit var tvJadwalSubtitle: TextView
     private lateinit var jadwalTimePills: LinearLayout
     private lateinit var btnToggleCompactJadwal: TextView
@@ -108,28 +107,27 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvMapHubIntermodal: TextView
     private lateinit var mapStationDepartures: LinearLayout
     private lateinit var mapLegendContainer: LinearLayout
-    private lateinit var tvActiveWidgetStation: TextView
-    private lateinit var tvPergiRoute: TextView
-    private lateinit var tvPulangRoute: TextView
     private lateinit var favoritesListContainer: LinearLayout
-    private lateinit var tvAppVersionInfo: TextView
-    private lateinit var btnCheckUpdate: TextView
 
     private lateinit var viewBeranda: View
     private lateinit var viewJadwal: View
     private lateinit var viewPeta: View
     private lateinit var viewFavorit: View
 
-    private var pendingNotificationAction: (() -> Unit)? = null
+    private var pendingReminder: Pair<DepartureItem, Int>? = null
     private val notifPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        val action = pendingNotificationAction
-        pendingNotificationAction = null
-        if (granted) {
-            action?.invoke()
-        } else {
-            Toast.makeText(this, "Izin notifikasi diperlukan untuk pengingat kereta", Toast.LENGTH_SHORT).show()
+        val pending = pendingReminder
+        pendingReminder = null
+        if (granted && pending != null) {
+            scheduleReminderNow(pending.first, pending.second)
+        } else if (!granted) {
+            Toast.makeText(
+                this,
+                tr("Izin notifikasi diperlukan untuk pengingat kereta", "Notification permission is required for train reminders"),
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
@@ -151,6 +149,8 @@ class MainActivity : AppCompatActivity() {
 
     private enum class Tab { BERANDA, JADWAL, PETA, FAVORIT }
 
+    private fun tr(idText: String, enText: String): String = AppStrings.t(lang, idText, enText)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -158,17 +158,18 @@ class MainActivity : AppCompatActivity() {
 
         applySystemBarInsets()
         repo = ScheduleRepository(this)
+        lang = repo.getLanguage()
         selectedOrigin = repo.getSelectedOrigin()
         selectedDest = repo.getSelectedDest()
+        jadwalStationCode = selectedOrigin
 
         bindViews()
         setupListeners()
-        updateThemeIcon()
+        applyLanguageStrings()
         renderQuickStations()
         renderLineFilters()
         renderMapLineFilters()
         renderMapLegend()
-        startLiveDotPulse()
         renderAll()
     }
 
@@ -187,16 +188,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        liveDotAnim?.cancel()
         uiJob.cancel()
-    }
-
-    private fun startLiveDotPulse() {
-        liveDotAnim = ObjectAnimator.ofFloat(viewLiveDot, View.ALPHA, 1f, 0.3f, 1f).apply {
-            duration = 1600L
-            repeatCount = ValueAnimator.INFINITE
-            start()
-        }
     }
 
     private fun applySystemBarInsets() {
@@ -227,10 +219,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun bindViews() {
         mainScroll = findViewById(R.id.main_scroll)
-        viewLiveDot = findViewById(R.id.view_live_dot)
         tvGreeting = findViewById(R.id.tv_greeting)
         tvLiveClock = findViewById(R.id.tv_live_clock)
-        ivThemeIcon = findViewById(R.id.iv_theme_icon)
         activeTripCard = findViewById(R.id.active_trip_card)
         tvTripBadge = findViewById(R.id.tv_trip_badge)
         tvTripPosition = findViewById(R.id.tv_trip_position)
@@ -242,6 +232,7 @@ class MainActivity : AppCompatActivity() {
         lineFiltersContainer = findViewById(R.id.line_filters_container)
         tvScheduleCount = findViewById(R.id.tv_schedule_count)
         scheduleListContainer = findViewById(R.id.schedule_list_container)
+        tvJadwalStationLabel = findViewById(R.id.tv_jadwal_station_label)
         tvJadwalSubtitle = findViewById(R.id.tv_jadwal_subtitle)
         jadwalTimePills = findViewById(R.id.jadwal_time_pills)
         btnToggleCompactJadwal = findViewById(R.id.btn_toggle_compact_jadwal)
@@ -256,13 +247,7 @@ class MainActivity : AppCompatActivity() {
         tvMapHubIntermodal = findViewById(R.id.tv_map_hub_intermodal)
         mapStationDepartures = findViewById(R.id.map_station_departures)
         mapLegendContainer = findViewById(R.id.map_legend_container)
-        tvActiveWidgetStation = findViewById(R.id.tv_active_widget_station)
-        tvPergiRoute = findViewById(R.id.tv_pergi_route)
-        tvPulangRoute = findViewById(R.id.tv_pulang_route)
         favoritesListContainer = findViewById(R.id.favorites_list_container)
-        tvAppVersionInfo = findViewById(R.id.tv_app_version_info)
-        btnCheckUpdate = findViewById(R.id.btn_check_update)
-        tvAppVersionInfo.text = "KRL Kita v${currentAppVersion()} • GAPEKA 2026"
 
         viewBeranda = findViewById(R.id.view_beranda)
         viewJadwal = findViewById(R.id.view_jadwal)
@@ -270,16 +255,39 @@ class MainActivity : AppCompatActivity() {
         viewFavorit = findViewById(R.id.view_favorit)
     }
 
+    private fun applyLanguageStrings() {
+        updateClockAndGreeting()
+        findViewById<TextView>(R.id.tv_search_label).text = tr("CARI RUTE", "FIND ROUTE")
+        findViewById<TextView>(R.id.tv_save_fav_label).text = tr("Simpan", "Save")
+        findViewById<TextView>(R.id.tv_departures_header).text = tr("Keberangkatan Terdekat", "Upcoming Departures")
+        findViewById<TextView>(R.id.tv_jadwal_title).text = tr("JADWAL STASIUN HARI INI", "TODAY'S STATION TIMETABLE")
+        findViewById<TextView>(R.id.tv_jadwal_change_btn).text = tr("Ganti", "Change")
+        findViewById<TextView>(R.id.tv_map_title).text = tr("Peta Rute & Kereta Live", "Route Map & Live Trains")
+        findViewById<TextView>(R.id.btn_map_open_station).text = tr("Set Stasiun Asal", "Set Origin")
+        findViewById<TextView>(R.id.btn_map_set_dest).text = tr("Set Stasiun Tujuan", "Set Destination")
+        findViewById<TextView>(R.id.tv_fav_title).text = tr("Rute Favorit", "Favorite Routes")
+        findViewById<TextView>(R.id.tv_fav_subtitle).text =
+            tr("2 rute teratas tampil otomatis di Widget 4×2", "Top 2 routes appear automatically on the 4×2 Widget")
+        findViewById<TextView>(R.id.btn_stop_trip).text = tr("Selesai", "Stop")
+
+        findViewById<TextView>(R.id.nav_beranda_text).text = tr("Beranda", "Home")
+        findViewById<TextView>(R.id.nav_jadwal_text).text = tr("Jadwal", "Schedule")
+        findViewById<TextView>(R.id.nav_peta_text).text = tr("Peta Rute", "Route Map")
+        findViewById<TextView>(R.id.nav_favorit_text).text = tr("Favorit", "Favorites")
+
+        btnToggleCompactJadwal.text = if (isCompactJadwal) tr("Kartu", "Cards") else tr("Ringkas", "Compact")
+    }
+
     private fun setupListeners() {
-        findViewById<View>(R.id.btn_theme_toggle).setOnClickListener { toggleTheme() }
-        findViewById<View>(R.id.btn_pin_widget).setOnClickListener { showPinWidgetPicker() }
+        findViewById<View>(R.id.btn_open_settings).setOnClickListener { showSettingsBottomSheet() }
 
         findViewById<View>(R.id.btn_select_origin).setOnClickListener {
             showStationPickerDialog(
-                title = "Pilih Stasiun Asal",
+                title = tr("Pilih Stasiun Asal", "Select Origin Station"),
                 includeAnyOption = false
             ) { code ->
                 selectedOrigin = code
+                jadwalStationCode = code
                 repo.setSelectedOrigin(code)
                 if (selectedDest == code) {
                     selectedDest = ScheduleRepository.ANY_DEST
@@ -291,7 +299,7 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btn_select_dest).setOnClickListener {
             showStationPickerDialog(
-                title = "Pilih Stasiun Tujuan",
+                title = tr("Pilih Stasiun Tujuan", "Select Destination Station"),
                 includeAnyOption = true
             ) { code ->
                 selectedDest = code
@@ -300,26 +308,40 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        findViewById<View>(R.id.btn_jadwal_select_station).setOnClickListener {
+            showStationPickerDialog(
+                title = tr("Pilih Stasiun Jadwal", "Select Timetable Station"),
+                includeAnyOption = false
+            ) { code ->
+                jadwalStationCode = code
+                renderJadwalTab()
+            }
+        }
+
         findViewById<View>(R.id.btn_swap_stations).setOnClickListener { btn ->
             if (selectedDest == ScheduleRepository.ANY_DEST) {
-                Toast.makeText(this, "Pilih stasiun tujuan dulu untuk menukar rute", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    tr("Pilih stasiun tujuan dulu untuk menukar rute", "Select a destination station first to swap"),
+                    Toast.LENGTH_SHORT
+                ).show()
                 return@setOnClickListener
             }
-            btn.animate().rotationBy(180f).setDuration(240L).start()
+            btn.animate().rotationBy(180f).setDuration(220L).start()
             val tmp = selectedOrigin
             selectedOrigin = selectedDest
             selectedDest = tmp
+            jadwalStationCode = selectedOrigin
             repo.setSelectedOrigin(selectedOrigin)
             repo.setSelectedDest(selectedDest)
             renderAll()
-            Toast.makeText(this, "Rute ditukar", Toast.LENGTH_SHORT).show()
         }
 
         btnToggleCompactJadwal.setOnClickListener {
             isCompactJadwal = !isCompactJadwal
-            btnToggleCompactJadwal.text = if (isCompactJadwal) "Kartu" else "Ringkas"
+            btnToggleCompactJadwal.text = if (isCompactJadwal) tr("Kartu", "Cards") else tr("Ringkas", "Compact")
             btnToggleCompactJadwal.setBackgroundResource(
-                if (isCompactJadwal) R.drawable.poros_pill_active_bg else R.drawable.poros_pill_bg
+                if (isCompactJadwal) R.drawable.poros_pill_active_bg else R.drawable.poros_input_bg
             )
             btnToggleCompactJadwal.setTextColor(
                 ContextCompat.getColor(
@@ -334,7 +356,11 @@ class MainActivity : AppCompatActivity() {
             val added = repo.addFavorite(selectedOrigin, selectedDest)
             renderFavorites()
             KrlScheduleWidgetProvider.refreshAllWidgets(this)
-            val msg = if (added) "Rute disimpan ke Favorit" else "Rute sudah ada di Favorit"
+            val msg = if (added) {
+                tr("Rute disimpan ke Favorit", "Route saved to Favorites")
+            } else {
+                tr("Rute sudah ada di Favorit", "Route is already in Favorites")
+            }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
 
@@ -342,10 +368,8 @@ class MainActivity : AppCompatActivity() {
             repo.setActiveTrip(null)
             LiveTripNotificationReceiver.cancel(this)
             renderActiveTripCard()
-            Toast.makeText(this, "Pelacakan perjalanan dihentikan", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, tr("Pelacakan perjalanan dihentikan", "Trip tracking stopped"), Toast.LENGTH_SHORT).show()
         }
-
-        btnCheckUpdate.setOnClickListener { checkForAppUpdate() }
 
         activeTripCard.setOnClickListener {
             val trip = repo.getActiveTrip() ?: return@setOnClickListener
@@ -354,8 +378,8 @@ class MainActivity : AppCompatActivity() {
             if (dep != null) {
                 showDetailBottomSheet(dep)
             } else {
-                val tr = repo.findTrainById(trip.trainId, trip.lineId)
-                if (tr != null) showLiveTrainSheet(tr, trip.originCode)
+                val trTrain = repo.findTrainById(trip.trainId, trip.lineId)
+                if (trTrain != null) showLiveTrainSheet(trTrain, trip.originCode)
             }
         }
 
@@ -376,6 +400,7 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btn_map_open_station).setOnClickListener {
             selectedOrigin = mapSelectedCode
+            jadwalStationCode = mapSelectedCode
             if (selectedDest == selectedOrigin) selectedDest = ScheduleRepository.ANY_DEST
             repo.setSelectedOrigin(selectedOrigin)
             repo.setSelectedDest(selectedDest)
@@ -385,7 +410,11 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btn_map_set_dest).setOnClickListener {
             if (mapSelectedCode == selectedOrigin) {
-                Toast.makeText(this, "Stasiun tujuan sama dengan asal", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    tr("Stasiun tujuan sama dengan asal", "Destination cannot match origin"),
+                    Toast.LENGTH_SHORT
+                ).show()
                 return@setOnClickListener
             }
             selectedDest = mapSelectedCode
@@ -394,92 +423,173 @@ class MainActivity : AppCompatActivity() {
             renderAll()
         }
 
-        findViewById<View>(R.id.btn_change_widget_station).setOnClickListener {
-            showStationPickerDialog(
-                title = "Pilih Stasiun Home Screen Widget",
-                includeAnyOption = false
-            ) { code ->
-                repo.setWidgetStation(code)
-                KrlScheduleWidgetProvider.refreshAllWidgets(this)
-                renderFavorites()
-                Toast.makeText(
-                    this,
-                    "Widget diperbarui ke Stasiun ${repo.getStationName(code)}",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
-
-        findViewById<View>(R.id.btn_edit_pergi_route).setOnClickListener {
-            showStationPickerDialog(
-                title = "Rute Pergi (Pagi) — Stasiun Asal",
-                includeAnyOption = false
-            ) { origin ->
-                showStationPickerDialog(
-                    title = "Rute Pergi (Pagi) — Stasiun Tujuan",
-                    includeAnyOption = false
-                ) { dest ->
-                    repo.setPergiRoute(origin, dest)
-                    KrlScheduleWidgetProvider.refreshAllWidgets(this)
-                    renderFavorites()
-                    Toast.makeText(
-                        this,
-                        "Rute Pergi: ${repo.getStationName(origin)} → ${repo.getStationName(dest)}",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            }
-        }
-
-        findViewById<View>(R.id.btn_edit_pulang_route).setOnClickListener {
-            showStationPickerDialog(
-                title = "Rute Pulang (≥13:00) — Stasiun Asal",
-                includeAnyOption = false
-            ) { origin ->
-                showStationPickerDialog(
-                    title = "Rute Pulang (≥13:00) — Stasiun Tujuan",
-                    includeAnyOption = false
-                ) { dest ->
-                    repo.setPulangRoute(origin, dest)
-                    KrlScheduleWidgetProvider.refreshAllWidgets(this)
-                    renderFavorites()
-                    Toast.makeText(
-                        this,
-                        "Rute Pulang: ${repo.getStationName(origin)} → ${repo.getStationName(dest)}",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            }
-        }
-
         findViewById<View>(R.id.nav_beranda).setOnClickListener { switchTab(Tab.BERANDA) }
         findViewById<View>(R.id.nav_jadwal).setOnClickListener { switchTab(Tab.JADWAL) }
         findViewById<View>(R.id.nav_peta).setOnClickListener { switchTab(Tab.PETA) }
         findViewById<View>(R.id.nav_favorit).setOnClickListener { switchTab(Tab.FAVORIT) }
     }
 
-    private fun toggleTheme() {
-        val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
-        val nextMode = if (isNight) {
-            AppCompatDelegate.MODE_NIGHT_NO
-        } else {
-            AppCompatDelegate.MODE_NIGHT_YES
-        }
-        repo.setThemeMode(nextMode)
-        AppCompatDelegate.setDefaultNightMode(nextMode)
-    }
+    private fun showSettingsBottomSheet() {
+        val sheet = BottomSheetDialog(this)
+        val view = LayoutInflater.from(this).inflate(R.layout.sheet_settings, null)
 
-    private fun updateThemeIcon() {
         val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
-        ivThemeIcon.setImageResource(if (isNight) R.drawable.ic_sun else R.drawable.ic_moon)
+
+        val btnId = view.findViewById<TextView>(R.id.btn_lang_id)
+        val btnEn = view.findViewById<TextView>(R.id.btn_lang_en)
+        val btnLight = view.findViewById<TextView>(R.id.btn_theme_light)
+        val btnDark = view.findViewById<TextView>(R.id.btn_theme_dark)
+        val w44Value = view.findViewById<TextView>(R.id.settings_w44_value)
+        val pergiValue = view.findViewById<TextView>(R.id.settings_pergi_value)
+        val pulangValue = view.findViewById<TextView>(R.id.settings_pulang_value)
+        val versionText = view.findViewById<TextView>(R.id.settings_version_text)
+        val btnUpdate = view.findViewById<TextView>(R.id.settings_btn_check_update)
+
+        fun styleSegment(active: TextView, inactive: TextView) {
+            active.setBackgroundResource(R.drawable.poros_pill_active_bg)
+            active.setTextColor(ContextCompat.getColor(this, R.color.poros_on_primary))
+            inactive.setBackgroundResource(R.drawable.poros_input_bg)
+            inactive.setTextColor(ContextCompat.getColor(this, R.color.poros_ink_primary))
+        }
+
+        fun refreshSheetLabels() {
+            view.findViewById<TextView>(R.id.settings_title).text = tr("Pengaturan", "Settings")
+            view.findViewById<TextView>(R.id.settings_lang_label).text = tr("BAHASA / LANGUAGE", "LANGUAGE / BAHASA")
+            view.findViewById<TextView>(R.id.settings_theme_label).text = tr("TEMA TAMPILAN", "APPEARANCE THEME")
+            btnLight.text = tr("Terang", "Light")
+            btnDark.text = tr("Gelap", "Dark")
+            view.findViewById<TextView>(R.id.settings_widget_label).text = tr("HOME SCREEN WIDGET", "HOME SCREEN WIDGETS")
+            view.findViewById<TextView>(R.id.settings_pin_widget_text).text = tr("Pasang Widget ke Home Screen", "Pin Widget to Home Screen")
+            view.findViewById<TextView>(R.id.settings_pin_widget_action).text = tr("Pasang ›", "Pin ›")
+            view.findViewById<TextView>(R.id.settings_w44_title).text = tr("Stasiun Widget 4×4", "4×4 Widget Station")
+            view.findViewById<TextView>(R.id.settings_w44_action).text = tr("Ubah", "Edit")
+            view.findViewById<TextView>(R.id.settings_pergi_title).text = tr("Widget 2×2 • Pagi (01:00–12:59)", "2×2 Widget • Morning (01:00–12:59)")
+            view.findViewById<TextView>(R.id.settings_pergi_action).text = tr("Ubah", "Edit")
+            view.findViewById<TextView>(R.id.settings_pulang_title).text = tr("Widget 2×2 • Pulang (≥ 13:00)", "2×2 Widget • Evening (≥ 13:00)")
+            view.findViewById<TextView>(R.id.settings_pulang_action).text = tr("Ubah", "Edit")
+            view.findViewById<TextView>(R.id.settings_about_label).text = tr("APLIKASI & PEMBARUAN", "APP & UPDATES")
+            versionText.text = "KRL Kita v${currentAppVersion()}"
+            view.findViewById<TextView>(R.id.settings_dataset_text).text =
+                tr("Jadwal GAPEKA 2026 • 100% Offline", "GAPEKA 2026 Timetable • 100% Offline")
+            btnUpdate.text = tr("Cek Update", "Check Update")
+
+            if (lang == AppStrings.LANG_EN) styleSegment(btnEn, btnId) else styleSegment(btnId, btnEn)
+            if (isNight) styleSegment(btnDark, btnLight) else styleSegment(btnLight, btnDark)
+
+            val wCode = repo.getWidgetStation()
+            w44Value.text = "${repo.getStationName(wCode)} ($wCode)"
+            val pergi = repo.getPergiRoute()
+            pergiValue.text = "${repo.getStationName(pergi.originCode)} → ${repo.getStationName(pergi.destCode)}"
+            val pulang = repo.getPulangRoute()
+            pulangValue.text = "${repo.getStationName(pulang.originCode)} → ${repo.getStationName(pulang.destCode)}"
+        }
+
+        refreshSheetLabels()
+
+        view.findViewById<View>(R.id.settings_close_btn).setOnClickListener { sheet.dismiss() }
+
+        btnId.setOnClickListener {
+            lang = AppStrings.LANG_ID
+            repo.setLanguage(lang)
+            applyLanguageStrings()
+            renderQuickStations()
+            renderLineFilters()
+            renderMapLineFilters()
+            renderAll()
+            refreshSheetLabels()
+        }
+
+        btnEn.setOnClickListener {
+            lang = AppStrings.LANG_EN
+            repo.setLanguage(lang)
+            applyLanguageStrings()
+            renderQuickStations()
+            renderLineFilters()
+            renderMapLineFilters()
+            renderAll()
+            refreshSheetLabels()
+        }
+
+        btnLight.setOnClickListener {
+            repo.setThemeMode(AppCompatDelegate.MODE_NIGHT_NO)
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+            sheet.dismiss()
+        }
+
+        btnDark.setOnClickListener {
+            repo.setThemeMode(AppCompatDelegate.MODE_NIGHT_YES)
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+            sheet.dismiss()
+        }
+
+        view.findViewById<View>(R.id.settings_row_pin_widget).setOnClickListener {
+            sheet.dismiss()
+            showPinWidgetPicker()
+        }
+
+        view.findViewById<View>(R.id.settings_row_widget_station).setOnClickListener {
+            showStationPickerDialog(
+                title = tr("Pilih Stasiun Widget 4×4", "Select 4×4 Widget Station"),
+                includeAnyOption = false
+            ) { code ->
+                repo.setWidgetStation(code)
+                KrlScheduleWidgetProvider.refreshAllWidgets(this)
+                refreshSheetLabels()
+                Toast.makeText(
+                    this,
+                    tr("Widget diperbarui ke ${repo.getStationName(code)}", "Widget updated to ${repo.getStationName(code)}"),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        view.findViewById<View>(R.id.settings_row_pergi).setOnClickListener {
+            showStationPickerDialog(
+                title = tr("Rute Pagi — Stasiun Asal", "Morning Route — Origin"),
+                includeAnyOption = false
+            ) { origin ->
+                showStationPickerDialog(
+                    title = tr("Rute Pagi — Stasiun Tujuan", "Morning Route — Destination"),
+                    includeAnyOption = false
+                ) { dest ->
+                    repo.setPergiRoute(origin, dest)
+                    KrlScheduleWidgetProvider.refreshAllWidgets(this)
+                    refreshSheetLabels()
+                }
+            }
+        }
+
+        view.findViewById<View>(R.id.settings_row_pulang).setOnClickListener {
+            showStationPickerDialog(
+                title = tr("Rute Pulang — Stasiun Asal", "Evening Route — Origin"),
+                includeAnyOption = false
+            ) { origin ->
+                showStationPickerDialog(
+                    title = tr("Rute Pulang — Stasiun Tujuan", "Evening Route — Destination"),
+                    includeAnyOption = false
+                ) { dest ->
+                    repo.setPulangRoute(origin, dest)
+                    KrlScheduleWidgetProvider.refreshAllWidgets(this)
+                    refreshSheetLabels()
+                }
+            }
+        }
+
+        btnUpdate.setOnClickListener {
+            checkForAppUpdate(btnUpdate)
+        }
+
+        sheet.setContentView(view)
+        sheet.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            ?.setBackgroundColor(Color.TRANSPARENT)
+        sheet.show()
     }
 
     private fun updateClockAndGreeting() {
         val now = CommuteTimeResolver.nowWib()
         tvLiveClock.text = now.format(clockFmt)
-        tvGreeting.text = CommuteTimeResolver.greetingFor(now)
+        tvGreeting.text = AppStrings.greeting(lang, now)
     }
 
     private fun switchTab(tab: Tab) {
@@ -506,16 +616,6 @@ class MainActivity : AppCompatActivity() {
         styleNav(R.id.nav_favorit_icon, R.id.nav_favorit_text, tab == Tab.FAVORIT)
 
         mainScroll.scrollTo(0, 0)
-        val activeView = when (tab) {
-            Tab.BERANDA -> viewBeranda
-            Tab.JADWAL -> viewJadwal
-            Tab.PETA -> viewPeta
-            Tab.FAVORIT -> viewFavorit
-        }
-        activeView.alpha = 0f
-        activeView.translationY = 18f
-        activeView.animate().alpha(1f).translationY(0f).setDuration(220L).start()
-
         if (tab == Tab.JADWAL) renderJadwalTab()
         if (tab == Tab.PETA) {
             refreshLiveMapTrains()
@@ -527,7 +627,7 @@ class MainActivity : AppCompatActivity() {
     private fun renderAll() {
         tvOriginLabel.text = "${repo.getStationName(selectedOrigin)} ($selectedOrigin)"
         tvDestLabel.text = if (selectedDest == ScheduleRepository.ANY_DEST) {
-            "Semua Tujuan"
+            tr("Semua Tujuan", "All Destinations")
         } else {
             "${repo.getStationName(selectedDest)} ($selectedDest)"
         }
@@ -564,198 +664,45 @@ class MainActivity : AppCompatActivity() {
         val livePos = repo.getLiveTrainPosition(train, now)
 
         activeTripCard.visibility = View.VISIBLE
-        tvTripBadge.text = "● SEDANG DI KERETA • KA ${train.shortKaNumber()} (${train.line.shortName})"
+        tvTripBadge.text =
+            "● ${tr("SEDANG DI KERETA", "ON THE TRAIN")} • KA ${train.shortKaNumber()} (${train.line.shortName})"
+
+        val alightName = repo.getStationName(trip.alightCode)
+        val alightTime = train.stops[alightIdx].timeWib
 
         when {
             nowSec < startSec -> {
                 val minsToBoard = ((startSec - nowSec) + 59) / 60
-                tvTripPosition.text = "Menunggu naik di ${repo.getStationName(trip.originCode)} ($minsToBoard mnt)"
+                tvTripPosition.text = tr(
+                    "Menunggu naik di ${repo.getStationName(trip.originCode)} ($minsToBoard mnt)",
+                    "Boarding at ${repo.getStationName(trip.originCode)} in $minsToBoard min"
+                )
                 pbTripProgress.progress = 20
-                tvTripEta.text = "Turun di ${repo.getStationName(trip.alightCode)} • Tiba ${train.stops[alightIdx].timeWib} WIB"
+                tvTripEta.text = tr("Turun di $alightName • Tiba $alightTime WIB", "Alight at $alightName • ETA $alightTime WIB")
             }
             nowSec >= endSec -> {
-                tvTripPosition.text = "Sudah tiba di ${repo.getStationName(trip.alightCode)}!"
+                tvTripPosition.text = tr("Sudah tiba di $alightName!", "Arrived at $alightName!")
                 pbTripProgress.progress = 1000
-                tvTripEta.text = "Perjalanan selesai • Ketuk 'Selesai' untuk menutup"
+                tvTripEta.text = tr("Perjalanan selesai • Ketuk Selesai untuk menutup", "Trip completed • Tap Stop to dismiss")
             }
             livePos != null -> {
                 val pctSeg = (livePos.segmentProgress * 100).toInt()
-                tvTripPosition.text = "Menuju ${livePos.toName} • $pctSeg%"
+                tvTripPosition.text = tr("Menuju ${livePos.toName} • $pctSeg%", "Approaching ${livePos.toName} • $pctSeg%")
                 val overall = ((nowSec - startSec).toFloat() / (endSec - startSec).coerceAtLeast(1).toFloat())
                     .coerceIn(0f, 1f)
                 pbTripProgress.progress = (overall * 1000).toInt()
-                val remainingStops = (alightIdx - livePos.currentStopIndex).coerceAtLeast(1)
-                val remainingMins = ((endSec - nowSec) + 59) / 60
-                tvTripEta.text =
-                    "Turun di ${repo.getStationName(trip.alightCode)} • Sisa $remainingStops stasiun ($remainingMins mnt) • Tiba ${train.stops[alightIdx].timeWib} WIB"
+                val remStops = (alightIdx - livePos.currentStopIndex).coerceAtLeast(1)
+                val remMins = ((endSec - nowSec) + 59) / 60
+                tvTripEta.text = tr(
+                    "Turun $alightName • Sisa $remStops stasiun ($remMins mnt) • Tiba $alightTime WIB",
+                    "Alight $alightName • $remStops stops left ($remMins min) • ETA $alightTime WIB"
+                )
             }
             else -> {
-                tvTripPosition.text = "Dalam perjalanan menuju ${repo.getStationName(trip.alightCode)}"
+                tvTripPosition.text = tr("Menuju $alightName", "En route to $alightName")
                 pbTripProgress.progress = 500
-                tvTripEta.text = "Estimasi tiba ${train.stops[alightIdx].timeWib} WIB"
+                tvTripEta.text = tr("Estimasi tiba $alightTime WIB", "Estimated arrival $alightTime WIB")
             }
-        }
-    }
-
-    private fun renderMapLineFilters() {
-        mapLineFiltersContainer.removeAllViews()
-        val dp = resources.displayMetrics.density
-        val surfaceColor = ContextCompat.getColor(this, R.color.poros_surface)
-        val borderColor = ContextCompat.getColor(this, R.color.poros_border)
-        val inkSecondary = ContextCompat.getColor(this, R.color.poros_ink_secondary)
-
-        for (line in KrlLine.entries) {
-            val isSelected = line == mapLineFilter
-            val chip = TextView(this).apply {
-                text = line.shortName
-                textSize = 12f
-                setTypeface(null, Typeface.BOLD)
-                setTextColor(if (isSelected) Color.WHITE else inkSecondary)
-                setPadding((12 * dp).toInt(), (6 * dp).toInt(), (12 * dp).toInt(), (6 * dp).toInt())
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = 999f * dp
-                    if (isSelected) setColor(line.colorInt()) else {
-                        setColor(surfaceColor)
-                        setStroke((1 * dp).toInt(), borderColor)
-                    }
-                }
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { marginEnd = (6 * dp).toInt() }
-                setOnClickListener {
-                    mapLineFilter = line
-                    renderMapLineFilters()
-                    refreshLiveMapTrains()
-                }
-            }
-            mapLineFiltersContainer.addView(chip)
-        }
-    }
-
-    private fun refreshLiveMapTrains() {
-        val live = repo.getAllLiveTrains(mapLineFilter)
-        krlRouteMap.setLineFilter(mapLineFilter)
-        krlRouteMap.setLiveTrains(live)
-        krlRouteMap.setActiveTripTrainId(repo.getActiveTrip()?.trainId)
-
-        // Highlight real station-by-station rail path for the active selected route
-        val orderedStops: List<String> = if (selectedDest != ScheduleRepository.ANY_DEST) {
-            val direct = repo.getDepartures(selectedOrigin, selectedDest, KrlLine.ALL, limit = 1).firstOrNull()
-            if (direct != null) {
-                val oIdx = direct.train.stops.indexOfFirst { it.stationCode == selectedOrigin }
-                val dIdx = direct.train.stops.indexOfFirst { it.stationCode == selectedDest }
-                if (oIdx >= 0 && dIdx > oIdx) {
-                    direct.train.stops.subList(oIdx, dIdx + 1).map { it.stationCode }
-                } else listOf(selectedOrigin, selectedDest)
-            } else {
-                val transit = repo.findSmartTransitRoutes(selectedOrigin, selectedDest, limit = 1).firstOrNull()
-                if (transit != null) {
-                    val l1 = transit.leg1.train.stops
-                    val l2 = transit.leg2.train.stops
-                    val o1 = l1.indexOfFirst { it.stationCode == selectedOrigin }.coerceAtLeast(0)
-                    val h1 = l1.indexOfFirst { it.stationCode == transit.hubCode }.coerceAtLeast(o1)
-                    val h2 = l2.indexOfFirst { it.stationCode == transit.hubCode }.coerceAtLeast(0)
-                    val d2 = l2.indexOfFirst { it.stationCode == selectedDest }.coerceAtLeast(h2)
-                    l1.subList(o1, h1 + 1).map { it.stationCode } + l2.subList(h2 + 1, d2 + 1).map { it.stationCode }
-                } else {
-                    listOf(selectedOrigin, selectedDest)
-                }
-            }
-        } else {
-            emptyList()
-        }
-        krlRouteMap.setHighlightedRouteStops(orderedStops)
-        tvMapLiveCount.text = "${live.size} kereta live • Ketuk titik kereta / stasiun • Pinch zoom"
-    }
-
-    private fun renderSelectedLiveTrainCard(lt: LiveTrainPosition) {
-        val pct = (lt.segmentProgress * 100).toInt()
-        tvMapStationName.text = "KA ${lt.train.shortKaNumber()} • ${lt.train.line.displayName}"
-        tvMapStationDesc.text =
-            "Melintas ${lt.fromName} → ${lt.toName} ($pct%) • Tujuan ${repo.getStationName(lt.train.destCode)}"
-        mapStationHubGuide.visibility = View.GONE
-
-        mapStationDepartures.removeAllViews()
-        val dp = resources.displayMetrics.density
-        val cta = TextView(this).apply {
-            text = "🚆 Lihat Detail & Lacak KA ${lt.train.shortKaNumber()}"
-            textSize = 13f
-            gravity = Gravity.CENTER
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            setBackgroundResource(R.drawable.poros_banner_bg)
-            setPadding((12 * dp).toInt(), (10 * dp).toInt(), (12 * dp).toInt(), (10 * dp).toInt())
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { showLiveTrainSheet(lt.train, lt.fromCode) }
-        }
-        mapStationDepartures.addView(cta)
-    }
-
-    private fun renderMapStationDepartures(stationCode: String) {
-        val hubGuide = StationHubDirectory.getGuide(stationCode)
-        if (hubGuide != null) {
-            mapStationHubGuide.visibility = View.VISIBLE
-            tvMapHubPlatforms.text = "Panduan Peron: ${hubGuide.platforms}"
-            tvMapHubIntermodal.text = "Integrasi: ${hubGuide.intermodal.joinToString("  •  ")}"
-        } else {
-            mapStationHubGuide.visibility = View.GONE
-        }
-
-        mapStationDepartures.removeAllViews()
-        val dp = resources.displayMetrics.density
-        val next3 = repo.getDepartures(stationCode, null, KrlLine.ALL, limit = 3)
-        if (next3.isEmpty()) {
-            val empty = TextView(this).apply {
-                text = "Belum ada keberangkatan terdekat dari stasiun ini."
-                textSize = 12f
-                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
-            }
-            mapStationDepartures.addView(empty)
-            return
-        }
-        for (item in next3) {
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setBackgroundResource(R.drawable.poros_input_bg)
-                setPadding((10 * dp).toInt(), (7 * dp).toInt(), (10 * dp).toInt(), (7 * dp).toInt())
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = (6 * dp).toInt() }
-                setOnClickListener { showDetailBottomSheet(item) }
-            }
-            val ka = TextView(this).apply {
-                text = "KA ${item.train.shortKaNumber()}"
-                textSize = 10f
-                setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.WHITE)
-                setBackgroundResource(badgeDrawableFor(item.train.line))
-                setPadding((6 * dp).toInt(), (2 * dp).toInt(), (6 * dp).toInt(), (2 * dp).toInt())
-            }
-            val dest = TextView(this).apply {
-                text = "→ ${item.destName} (${item.departureTimeWib})"
-                textSize = 13f
-                setTypeface(null, Typeface.BOLD)
-                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_primary))
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginStart = (8 * dp).toInt()
-                }
-            }
-            val cd = TextView(this).apply {
-                text = item.countdownCompact()
-                textSize = 13f
-                typeface = Typeface.MONOSPACE
-                setTypeface(typeface, Typeface.BOLD)
-                setTextColor(urgencyColorFor(item))
-            }
-            row.addView(ka)
-            row.addView(dest)
-            row.addView(cd)
-            mapStationDepartures.addView(row)
         }
     }
 
@@ -764,8 +711,8 @@ class MainActivity : AppCompatActivity() {
         val dp = resources.displayMetrics.density
 
         val label = TextView(this).apply {
-            text = "Populer:"
-            textSize = 13f
+            text = tr("Populer:", "Popular:")
+            textSize = 12f
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -778,10 +725,11 @@ class MainActivity : AppCompatActivity() {
         for (code in quickCodes) {
             val pill = TextView(this).apply {
                 text = repo.getStationName(code)
-                textSize = 13f
+                textSize = 12f
+                setTypeface(null, Typeface.BOLD)
                 setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_secondary))
-                setBackgroundResource(R.drawable.poros_chip_subtle_bg)
-                setPadding((12 * dp).toInt(), (6 * dp).toInt(), (12 * dp).toInt(), (6 * dp).toInt())
+                setBackgroundResource(R.drawable.poros_input_bg)
+                setPadding((11 * dp).toInt(), (6 * dp).toInt(), (11 * dp).toInt(), (6 * dp).toInt())
                 isClickable = true
                 isFocusable = true
                 layoutParams = LinearLayout.LayoutParams(
@@ -790,6 +738,7 @@ class MainActivity : AppCompatActivity() {
                 ).apply { marginEnd = (6 * dp).toInt() }
                 setOnClickListener {
                     selectedOrigin = code
+                    jadwalStationCode = code
                     selectedDest = ScheduleRepository.ANY_DEST
                     repo.setSelectedOrigin(code)
                     repo.setSelectedDest(selectedDest)
@@ -803,8 +752,8 @@ class MainActivity : AppCompatActivity() {
     private fun renderLineFilters() {
         lineFiltersContainer.removeAllViews()
         val dp = resources.displayMetrics.density
-        val surfaceColor = ContextCompat.getColor(this, R.color.poros_surface)
-        val borderColor = ContextCompat.getColor(this, R.color.poros_border)
+        val surfaceColor = ContextCompat.getColor(this, R.color.poros_elevated)
+        val borderColor = ContextCompat.getColor(this, R.color.poros_input_border)
         val inkSecondary = ContextCompat.getColor(this, R.color.poros_ink_secondary)
 
         for (line in KrlLine.entries) {
@@ -844,8 +793,9 @@ class MainActivity : AppCompatActivity() {
                 chip.addView(dot)
             }
 
+            val labelText = if (line == KrlLine.ALL) tr("Semua", "All") else line.displayName
             val tv = TextView(this).apply {
-                text = line.displayName
+                text = labelText
                 textSize = 13f
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(if (isSelected) Color.WHITE else inkSecondary)
@@ -884,7 +834,12 @@ class MainActivity : AppCompatActivity() {
                 }
             } else {
                 scheduleListContainer.addView(
-                    createEmptyCard("Tidak ada kereta langsung untuk filter ini.\nCoba pilih 'Semua Tujuan' atau 'Semua' lintas.")
+                    createEmptyCard(
+                        tr(
+                            "Tidak ada kereta langsung untuk filter ini.\nCoba pilih 'Semua Tujuan' atau lintas 'Semua'.",
+                            "No direct trains match this filter.\nTry selecting 'All Destinations' or 'All' lines."
+                        )
+                    )
                 )
             }
             return
@@ -902,7 +857,8 @@ class MainActivity : AppCompatActivity() {
         opt: TransitRouteOption
     ): View {
         val card = inflater.inflate(R.layout.item_transit_card, parent, false)
-        card.findViewById<TextView>(R.id.transit_total_duration).text = "Total ${opt.totalMinutes} mnt"
+        card.findViewById<TextView>(R.id.transit_total_duration).text =
+            tr("Total ${opt.totalMinutes} mnt", "Total ${opt.totalMinutes} min")
 
         val l1Ka = card.findViewById<TextView>(R.id.transit_leg1_ka)
         l1Ka.text = "KA ${opt.leg1.train.shortKaNumber()}"
@@ -910,8 +866,10 @@ class MainActivity : AppCompatActivity() {
         card.findViewById<TextView>(R.id.transit_leg1_text).text =
             "${opt.leg1.originName} ${opt.leg1.departureTimeWib} → ${opt.hubName} ${opt.arriveHubWib}"
 
-        card.findViewById<TextView>(R.id.transit_hub_wait).text =
-            "⇄ Transit di Stasiun ${opt.hubName} • Tunggu ${opt.waitMinutes} mnt"
+        card.findViewById<TextView>(R.id.transit_hub_wait).text = tr(
+            "⇄ Transit di Stasiun ${opt.hubName} • Tunggu ${opt.waitMinutes} mnt",
+            "⇄ Transfer at ${opt.hubName} Station • Wait ${opt.waitMinutes} min"
+        )
 
         val l2Ka = card.findViewById<TextView>(R.id.transit_leg2_ka)
         l2Ka.text = "KA ${opt.leg2.train.shortKaNumber()}"
@@ -924,14 +882,17 @@ class MainActivity : AppCompatActivity() {
         return card
     }
 
+    /**
+     * Independent full-station timetable tab (never inherits broken cross-corridor filters from Home).
+     */
     private fun renderJadwalTab() {
-        val originName = repo.getStationName(selectedOrigin)
-        tvJadwalSubtitle.text = "Stasiun $originName ($selectedOrigin) • ${repo.getSourceLabel()}"
+        val stName = repo.getStationName(jadwalStationCode)
+        tvJadwalStationLabel.text = tr("Stasiun $stName ($jadwalStationCode)", "$stName Station ($jadwalStationCode)")
 
         jadwalTimePills.removeAllViews()
         val dp = resources.displayMetrics.density
         val presets = listOf(
-            "Sekarang" to null,
+            tr("Sekarang", "Now") to null,
             "04:00" to 4 * 60,
             "05:00" to 5 * 60,
             "06:00" to 6 * 60,
@@ -953,7 +914,7 @@ class MainActivity : AppCompatActivity() {
                 textSize = 12f
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(if (selected) onPrimary else inkSecondary)
-                setBackgroundResource(if (selected) R.drawable.poros_pill_active_bg else R.drawable.poros_pill_bg)
+                setBackgroundResource(if (selected) R.drawable.poros_pill_active_bg else R.drawable.poros_input_bg)
                 setPadding((14 * dp).toInt(), (7 * dp).toInt(), (14 * dp).toInt(), (7 * dp).toInt())
                 isClickable = true
                 isFocusable = true
@@ -974,7 +935,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         val isCustom = jadwalJumpMinute != null && presets.none { it.second == jadwalJumpMinute }
-        val customLabel = if (isCustom) CommuteTimeResolver.formatHHmm(jadwalJumpMinute!!) else "Pilih Jam"
+        val customLabel = if (isCustom) {
+            CommuteTimeResolver.formatHHmm(jadwalJumpMinute!!)
+        } else {
+            tr("Pilih Jam", "Pick Time")
+        }
         addTimePill(customLabel, isCustom) {
             val now = CommuteTimeResolver.nowWib()
             TimePickerDialog(
@@ -990,16 +955,26 @@ class MainActivity : AppCompatActivity() {
         }
 
         allSchedulesContainer.removeAllViews()
+        // Query ALL departures for jadwalStationCode regardless of Home's cross-corridor filter
         val items = repo.getDepartures(
-            originCode = selectedOrigin,
-            destCode = selectedDest,
-            lineFilter = activeLine,
+            originCode = jadwalStationCode,
+            destCode = null,
+            lineFilter = KrlLine.ALL,
             fromMinuteOfDay = jadwalJumpMinute,
-            limit = 40
+            limit = 50
+        )
+
+        val timeDesc = jadwalJumpMinute?.let { tr("mulai ${CommuteTimeResolver.formatHHmm(it)} WIB", "from ${CommuteTimeResolver.formatHHmm(it)} WIB") }
+            ?: tr("berikutnya hari ini", "upcoming today")
+        tvJadwalSubtitle.text = tr(
+            "${items.size} keberangkatan $timeDesc • $stName",
+            "${items.size} departures $timeDesc • $stName"
         )
 
         if (items.isEmpty()) {
-            allSchedulesContainer.addView(createEmptyCard("Tidak ada jadwal ditemukan untuk stasiun ini."))
+            allSchedulesContainer.addView(
+                createEmptyCard(tr("Tidak ada jadwal untuk stasiun ini.", "No timetable found for this station."))
+            )
             return
         }
 
@@ -1028,10 +1003,182 @@ class MainActivity : AppCompatActivity() {
         row.findViewById<TextView>(R.id.compact_dest).text = item.destName
         row.findViewById<TextView>(R.id.compact_platform).text = item.platform.replace("Peron ", "P")
         val cd = row.findViewById<TextView>(R.id.compact_cd)
-        cd.text = item.countdownCompact()
+        cd.text = formatCountdown(item)
         cd.setTextColor(urgencyColorFor(item))
         row.setOnClickListener { showDetailBottomSheet(item) }
         return row
+    }
+
+    private fun renderMapLineFilters() {
+        mapLineFiltersContainer.removeAllViews()
+        val dp = resources.displayMetrics.density
+        val surfaceColor = ContextCompat.getColor(this, R.color.poros_surface)
+        val borderColor = ContextCompat.getColor(this, R.color.poros_input_border)
+        val inkSecondary = ContextCompat.getColor(this, R.color.poros_ink_secondary)
+
+        for (line in KrlLine.entries) {
+            val isSelected = line == mapLineFilter
+            val chip = TextView(this).apply {
+                text = if (line == KrlLine.ALL) tr("Semua", "All") else line.shortName
+                textSize = 12f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(if (isSelected) Color.WHITE else inkSecondary)
+                setPadding((12 * dp).toInt(), (7 * dp).toInt(), (12 * dp).toInt(), (7 * dp).toInt())
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 999f * dp
+                    if (isSelected) setColor(line.colorInt()) else {
+                        setColor(surfaceColor)
+                        setStroke((1 * dp).toInt(), borderColor)
+                    }
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = (6 * dp).toInt() }
+                setOnClickListener {
+                    mapLineFilter = line
+                    renderMapLineFilters()
+                    refreshLiveMapTrains()
+                }
+            }
+            mapLineFiltersContainer.addView(chip)
+        }
+    }
+
+    private fun refreshLiveMapTrains() {
+        val live = repo.getAllLiveTrains(mapLineFilter)
+        krlRouteMap.setLineFilter(mapLineFilter)
+        krlRouteMap.setLiveTrains(live)
+        krlRouteMap.setActiveTripTrainId(repo.getActiveTrip()?.trainId)
+
+        val orderedStops: List<String> = if (selectedDest != ScheduleRepository.ANY_DEST) {
+            val direct = repo.getDepartures(selectedOrigin, selectedDest, KrlLine.ALL, limit = 1).firstOrNull()
+            if (direct != null) {
+                val oIdx = direct.train.stops.indexOfFirst { it.stationCode == selectedOrigin }
+                val dIdx = direct.train.stops.indexOfFirst { it.stationCode == selectedDest }
+                if (oIdx >= 0 && dIdx > oIdx) {
+                    direct.train.stops.subList(oIdx, dIdx + 1).map { it.stationCode }
+                } else listOf(selectedOrigin, selectedDest)
+            } else {
+                val transit = repo.findSmartTransitRoutes(selectedOrigin, selectedDest, limit = 1).firstOrNull()
+                if (transit != null) {
+                    val l1 = transit.leg1.train.stops
+                    val l2 = transit.leg2.train.stops
+                    val o1 = l1.indexOfFirst { it.stationCode == selectedOrigin }.coerceAtLeast(0)
+                    val h1 = l1.indexOfFirst { it.stationCode == transit.hubCode }.coerceAtLeast(o1)
+                    val h2 = l2.indexOfFirst { it.stationCode == transit.hubCode }.coerceAtLeast(0)
+                    val d2 = l2.indexOfFirst { it.stationCode == selectedDest }.coerceAtLeast(h2)
+                    l1.subList(o1, h1 + 1).map { it.stationCode } + l2.subList(h2 + 1, d2 + 1).map { it.stationCode }
+                } else {
+                    listOf(selectedOrigin, selectedDest)
+                }
+            }
+        } else {
+            emptyList()
+        }
+        krlRouteMap.setHighlightedRouteStops(orderedStops)
+        tvMapLiveCount.text = tr(
+            "${live.size} kereta live • Ketuk titik kereta / stasiun • Pinch zoom",
+            "${live.size} live trains • Tap train / station • Pinch to zoom"
+        )
+    }
+
+    private fun renderSelectedLiveTrainCard(lt: LiveTrainPosition) {
+        val pct = (lt.segmentProgress * 100).toInt()
+        tvMapStationName.text = "KA ${lt.train.shortKaNumber()} • ${lt.train.line.displayName}"
+        tvMapStationDesc.text = tr(
+            "Melintas ${lt.fromName} → ${lt.toName} ($pct%) • Tujuan ${repo.getStationName(lt.train.destCode)}",
+            "Between ${lt.fromName} → ${lt.toName} ($pct%) • To ${repo.getStationName(lt.train.destCode)}"
+        )
+        mapStationHubGuide.visibility = View.GONE
+
+        mapStationDepartures.removeAllViews()
+        val dp = resources.displayMetrics.density
+        val cta = TextView(this).apply {
+            text = tr(
+                "🚆 Lihat Detail & Lacak KA ${lt.train.shortKaNumber()}",
+                "🚆 View Details & Track KA ${lt.train.shortKaNumber()}"
+            )
+            textSize = 13f
+            gravity = Gravity.CENTER
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            setBackgroundResource(R.drawable.poros_banner_bg)
+            setPadding((12 * dp).toInt(), (11 * dp).toInt(), (12 * dp).toInt(), (11 * dp).toInt())
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showLiveTrainSheet(lt.train, lt.fromCode) }
+        }
+        mapStationDepartures.addView(cta)
+    }
+
+    private fun renderMapStationDepartures(stationCode: String) {
+        val hubGuide = StationHubDirectory.getGuide(stationCode)
+        if (hubGuide != null) {
+            mapStationHubGuide.visibility = View.VISIBLE
+            tvMapHubPlatforms.text = tr("Panduan Peron: ${hubGuide.platforms}", "Platforms: ${hubGuide.platforms}")
+            tvMapHubIntermodal.text = tr(
+                "Integrasi: ${hubGuide.intermodal.joinToString("  •  ")}",
+                "Connections: ${hubGuide.intermodal.joinToString("  •  ")}"
+            )
+        } else {
+            mapStationHubGuide.visibility = View.GONE
+        }
+
+        mapStationDepartures.removeAllViews()
+        val dp = resources.displayMetrics.density
+        val next3 = repo.getDepartures(stationCode, null, KrlLine.ALL, limit = 3)
+        if (next3.isEmpty()) {
+            val empty = TextView(this).apply {
+                text = tr("Belum ada keberangkatan terdekat.", "No upcoming departures.")
+                textSize = 12f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
+            }
+            mapStationDepartures.addView(empty)
+            return
+        }
+        for (item in next3) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.poros_input_bg)
+                setPadding((10 * dp).toInt(), (8 * dp).toInt(), (10 * dp).toInt(), (8 * dp).toInt())
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (6 * dp).toInt() }
+                setOnClickListener { showDetailBottomSheet(item) }
+            }
+            val ka = TextView(this).apply {
+                text = "KA ${item.train.shortKaNumber()}"
+                textSize = 10f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.WHITE)
+                setBackgroundResource(badgeDrawableFor(item.train.line))
+                setPadding((6 * dp).toInt(), (2 * dp).toInt(), (6 * dp).toInt(), (2 * dp).toInt())
+            }
+            val dest = TextView(this).apply {
+                text = "→ ${item.destName} (${item.departureTimeWib})"
+                textSize = 13f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_primary))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = (8 * dp).toInt()
+                }
+            }
+            val cd = TextView(this).apply {
+                text = formatCountdown(item)
+                textSize = 13f
+                typeface = Typeface.MONOSPACE
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(urgencyColorFor(item))
+            }
+            row.addView(ka)
+            row.addView(dest)
+            row.addView(cd)
+            mapStationDepartures.addView(row)
+        }
     }
 
     private fun renderMapLegend() {
@@ -1082,19 +1229,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderFavorites() {
-        val widgetCode = repo.getWidgetStation()
-        tvActiveWidgetStation.text = "Stasiun ${repo.getStationName(widgetCode)} ($widgetCode)"
-
-        val pergi = repo.getPergiRoute()
-        tvPergiRoute.text = "${repo.getStationName(pergi.originCode)} → ${repo.getStationName(pergi.destCode)}"
-
-        val pulang = repo.getPulangRoute()
-        tvPulangRoute.text = "${repo.getStationName(pulang.originCode)} → ${repo.getStationName(pulang.destCode)}"
-
         favoritesListContainer.removeAllViews()
         val favs = repo.getFavorites()
         if (favs.isEmpty()) {
-            favoritesListContainer.addView(createEmptyCard("Belum ada rute favorit.\nSimpan rute dari halaman Beranda."))
+            favoritesListContainer.addView(
+                createEmptyCard(
+                    tr(
+                        "Belum ada rute favorit.\nSimpan rute dari halaman Beranda.",
+                        "No favorite routes yet.\nSave a route from the Home tab."
+                    )
+                )
+            )
             return
         }
 
@@ -1103,13 +1248,13 @@ class MainActivity : AppCompatActivity() {
             val card = inflater.inflate(R.layout.item_favorite_card, favoritesListContainer, false)
             val originName = repo.getStationName(fav.originCode)
             val destName = if (fav.destCode == ScheduleRepository.ANY_DEST) {
-                "Semua Tujuan"
+                tr("Semua Tujuan", "All Destinations")
             } else {
                 repo.getStationName(fav.destCode)
             }
             card.findViewById<TextView>(R.id.fav_route_title).text = "$originName → $destName"
             card.findViewById<TextView>(R.id.fav_route_sub).text =
-                "Ketuk untuk lihat jadwal • ${fav.originCode}"
+                tr("Ketuk untuk lihat jadwal • ${fav.originCode}", "Tap to view departures • ${fav.originCode}")
             card.findViewById<View>(R.id.fav_widget_badge).visibility =
                 if (index < 2) View.VISIBLE else View.GONE
 
@@ -1132,25 +1277,28 @@ class MainActivity : AppCompatActivity() {
 
             card.findViewById<View>(R.id.fav_apply_area).setOnClickListener {
                 selectedOrigin = fav.originCode
+                jadwalStationCode = fav.originCode
                 selectedDest = fav.destCode
                 repo.setSelectedOrigin(selectedOrigin)
                 repo.setSelectedDest(selectedDest)
                 switchTab(Tab.BERANDA)
                 renderAll()
-                Toast.makeText(this, "Rute diubah: $originName → $destName", Toast.LENGTH_SHORT).show()
             }
 
             card.findViewById<View>(R.id.fav_delete_btn).setOnClickListener {
                 repo.removeFavorite(index)
                 renderFavorites()
                 KrlScheduleWidgetProvider.refreshAllWidgets(this)
-                Toast.makeText(this, "Rute dihapus dari favorit", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, tr("Rute dihapus dari favorit", "Route removed from Favorites"), Toast.LENGTH_SHORT).show()
             }
 
             favoritesListContainer.addView(card)
         }
     }
 
+    /**
+     * Ultra-clean 2-line departure card (tap to open full Detail Bottom Sheet).
+     */
     private fun bindScheduleCard(
         inflater: LayoutInflater,
         parent: LinearLayout,
@@ -1163,50 +1311,44 @@ class MainActivity : AppCompatActivity() {
         kaBadge.text = "KA ${item.train.shortKaNumber()}"
         kaBadge.setBackgroundResource(badgeDrawableFor(item.train.line))
 
-        card.findViewById<TextView>(R.id.card_platform).text = item.platform
-        card.findViewById<TextView>(R.id.card_destination).text = "Tujuan ${item.destName}"
-        val travelInfo = item.travelSummary() ?: "${item.departureTimeWib} WIB"
-        card.findViewById<TextView>(R.id.card_subtitle).text =
-            "$travelInfo • ${item.train.relasi} • ${item.fare}"
+        card.findViewById<TextView>(R.id.card_destination).text =
+            tr("Tujuan ${item.destName}", "To ${item.destName}")
 
         val cdTv = card.findViewById<TextView>(R.id.card_countdown)
-        cdTv.text = item.countdownCompact()
+        cdTv.text = formatCountdown(item)
         cdTv.setTextColor(urgencyColorFor(item))
 
-        val statusTv = card.findViewById<TextView>(R.id.card_status)
-        statusTv.text = item.statusLabel()
-        statusTv.setTextColor(
-            when {
-                item.isLastTrainToday || item.urgency() == UrgencyLevel.CRITICAL ->
-                    ContextCompat.getColor(this, R.color.poros_danger)
-                item.urgency() == UrgencyLevel.HURRY ->
-                    ContextCompat.getColor(this, R.color.poros_warning)
-                else ->
-                    ContextCompat.getColor(this, R.color.poros_success)
-            }
-        )
+        val peronLabel = if (AppStrings.isEn(lang)) item.platform.replace("Peron", "Platform") else item.platform
+        card.findViewById<TextView>(R.id.card_subtitle).text = "${item.departureTimeWib} WIB • $peronLabel"
 
-        val crowdTv = card.findViewById<TextView>(R.id.card_crowd_badge)
-        when (item.crowd) {
-            CrowdLevel.LANCAR -> {
-                crowdTv.text = "● Lancar"
-                crowdTv.setBackgroundResource(R.drawable.crowd_lancar_bg)
-                crowdTv.setTextColor(ContextCompat.getColor(this, R.color.poros_success))
-            }
-            CrowdLevel.SEDANG -> {
-                crowdTv.text = "● Sedang"
-                crowdTv.setBackgroundResource(R.drawable.crowd_sedang_bg)
-                crowdTv.setTextColor(ContextCompat.getColor(this, R.color.poros_warning))
-            }
-            CrowdLevel.PADAT -> {
-                crowdTv.text = "● Padat"
-                crowdTv.setBackgroundResource(R.drawable.crowd_padat_bg)
-                crowdTv.setTextColor(ContextCompat.getColor(this, R.color.poros_danger))
-            }
+        val statusTv = card.findViewById<TextView>(R.id.card_status)
+        if (item.isLastTrainToday) {
+            statusTv.text = tr("KA Terakhir", "Last Train")
+            statusTv.setTextColor(ContextCompat.getColor(this, R.color.poros_danger))
+        } else if (item.arrivalTimeWib != null) {
+            statusTv.text = tr("Tiba ${item.arrivalTimeWib}", "Arr ${item.arrivalTimeWib}")
+            statusTv.setTextColor(ContextCompat.getColor(this, R.color.poros_ink_secondary))
+        } else {
+            statusTv.text = ""
         }
 
         card.setOnClickListener { showDetailBottomSheet(item) }
         return card
+    }
+
+    private fun formatCountdown(item: DepartureItem): String = when {
+        item.isTomorrow -> tr("Besok", "Tomorrow")
+        item.minutesUntil <= 0 -> tr("Sekarang", "Now")
+        item.minutesUntil < 60 -> "${item.minutesUntil} ${tr("mnt", "min")}"
+        else -> {
+            val h = item.minutesUntil / 60
+            val m = item.minutesUntil % 60
+            if (AppStrings.isEn(lang)) {
+                if (m == 0) "${h}h" else "${h}h ${m}m"
+            } else {
+                if (m == 0) "${h} jam" else "${h}j ${m}m"
+            }
+        }
     }
 
     private fun showDetailBottomSheet(item: DepartureItem) {
@@ -1217,17 +1359,25 @@ class MainActivity : AppCompatActivity() {
         lineBadge.text = "${item.train.line.displayName} • KA ${item.train.id}"
         lineBadge.setBackgroundResource(pillDrawableFor(item.train.line))
 
-        view.findViewById<TextView>(R.id.sheet_dest_title).text = "Tujuan ${item.destName}"
+        view.findViewById<TextView>(R.id.sheet_dest_title).text =
+            tr("Tujuan ${item.destName}", "To ${item.destName}")
+        val peronLabel = if (AppStrings.isEn(lang)) item.platform.replace("Peron", "Platform") else item.platform
         view.findViewById<TextView>(R.id.sheet_meta_sub).text =
-            "${item.platform} • ${item.train.relasi} • ${item.statusLabel()}"
+            "$peronLabel • ${item.train.relasi} • ${item.statusLabel()}"
 
-        view.findViewById<TextView>(R.id.sheet_kpi_eta).text = item.countdownCompact()
-        view.findViewById<TextView>(R.id.sheet_kpi_crowd).text = item.crowd.label
+        view.findViewById<TextView>(R.id.sheet_kpi_eta).text = formatCountdown(item)
+        view.findViewById<TextView>(R.id.sheet_kpi_crowd).text = when (item.crowd) {
+            CrowdLevel.LANCAR -> tr("Lancar", "Light")
+            CrowdLevel.SEDANG -> tr("Sedang", "Moderate")
+            CrowdLevel.PADAT -> tr("Padat", "Crowded")
+        }
         view.findViewById<TextView>(R.id.sheet_kpi_fare).text = item.fare
 
         view.findViewById<View>(R.id.sheet_close_btn).setOnClickListener { sheet.dismiss() }
 
-        view.findViewById<View>(R.id.sheet_btn_board_train).setOnClickListener {
+        val boardBtn = view.findViewById<TextView>(R.id.sheet_btn_board_train)
+        boardBtn.text = tr("🚆 Saya Naik Kereta Ini (Live Tracker)", "🚆 Board This Train (Live Tracker)")
+        boardBtn.setOnClickListener {
             sheet.dismiss()
             showBoardTrainPicker(item.train, item.originStopIndex, item.originCode)
         }
@@ -1293,7 +1443,7 @@ class MainActivity : AppCompatActivity() {
             if (isLiveHere && livePos != null) {
                 val pct = (livePos.segmentProgress * 100).toInt()
                 val sub = TextView(this).apply {
-                    text = "🚆 Sedang melintas menuju ${livePos.toName} ($pct%)"
+                    text = tr("🚆 Sedang melintas menuju ${livePos.toName} ($pct%)", "🚆 Approaching ${livePos.toName} ($pct%)")
                     textSize = 11f
                     setTypeface(null, Typeface.BOLD)
                     setTextColor(lineColor)
@@ -1301,7 +1451,7 @@ class MainActivity : AppCompatActivity() {
                 nameCol.addView(sub)
             } else if (idx == 0 && !isPassed && stop.minuteOfDay >= nowMin) {
                 val sub = TextView(this).apply {
-                    text = "Stasiun keberangkatan Anda (${stop.stationCode})"
+                    text = tr("Stasiun keberangkatan Anda (${stop.stationCode})", "Your boarding station (${stop.stationCode})")
                     textSize = 11f
                     setTextColor(lineColor)
                 }
@@ -1357,9 +1507,11 @@ class MainActivity : AppCompatActivity() {
         val upcomingStops = train.stops.drop(originIdx + 1)
         if (upcomingStops.isEmpty()) return
 
-        val labels = upcomingStops.map { "${it.stationName} (Tiba ${it.timeWib} WIB)" }.toTypedArray()
+        val labels = upcomingStops.map {
+            "${it.stationName} (${tr("Tiba", "Arr")} ${it.timeWib} WIB)"
+        }.toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("Pilih Stasiun Turun (KA ${train.shortKaNumber()})")
+            .setTitle(tr("Pilih Stasiun Turun (KA ${train.shortKaNumber()})", "Select Alighting Station (KA ${train.shortKaNumber()})"))
             .setItems(labels) { _, which ->
                 val chosenStop = upcomingStops[which]
                 val trip = ActiveTrip(
@@ -1372,7 +1524,6 @@ class MainActivity : AppCompatActivity() {
                 renderActiveTripCard()
                 LiveTripNotificationReceiver.showOrUpdate(this)
 
-                // Schedule wake-up alarm 1 station before alighting if available
                 val alightAbsIdx = originIdx + 1 + which
                 val prevStop = train.stops.getOrNull(alightAbsIdx - 1)
                 if (prevStop != null && alightAbsIdx - 1 > originIdx) {
@@ -1380,50 +1531,45 @@ class MainActivity : AppCompatActivity() {
                     val nowMin = now.hour * 60 + now.minute
                     val minsUntilPrev = ((prevStop.minuteOfDay - nowMin) + 1440) % 1440
                     if (minsUntilPrev in 1..240) {
-                        withNotificationPermission {
-                            TrainReminderReceiver.scheduleReminder(
-                                context = this,
-                                stationName = "Bersiap turun di ${chosenStop.stationName}",
-                                destination = "1 stasiun lagi (melintas ${prevStop.stationName})",
-                                trainId = train.shortKaNumber(),
-                                timeWib = chosenStop.timeWib,
-                                minutesUntilDeparture = minsUntilPrev + 1,
-                                minutesBefore = 1
-                            )
-                        }
+                        TrainReminderReceiver.scheduleReminder(
+                            context = this,
+                            stationName = tr("Bersiap turun di ${chosenStop.stationName}", "Prepare to alight at ${chosenStop.stationName}"),
+                            destination = tr("1 stasiun lagi (melintas ${prevStop.stationName})", "1 stop left (passing ${prevStop.stationName})"),
+                            trainId = train.shortKaNumber(),
+                            timeWib = chosenStop.timeWib,
+                            minutesUntilDeparture = minsUntilPrev + 1,
+                            minutesBefore = 1
+                        )
                     }
                 }
 
                 Toast.makeText(
                     this,
-                    "Live Tracker aktif menuju ${chosenStop.stationName} (+ alarm 1 stasiun sebelum turun)",
+                    tr(
+                        "Live Tracker aktif menuju ${chosenStop.stationName} (+ alarm 1 stasiun sebelum turun)",
+                        "Live Tracker active to ${chosenStop.stationName} (+ 1-stop wake alarm)"
+                    ),
                     Toast.LENGTH_LONG
                 ).show()
                 switchTab(Tab.BERANDA)
             }
-            .setNegativeButton("Batal", null)
+            .setNegativeButton(tr("Batal", "Cancel"), null)
             .show()
     }
 
-    private fun withNotificationPermission(action: () -> Unit) {
+    private fun requestReminder(item: DepartureItem, minutesBefore: Int) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
                 this,
                 Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
             if (!granted) {
-                pendingNotificationAction = action
+                pendingReminder = item to minutesBefore
                 notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 return
             }
         }
-        action()
-    }
-
-    private fun requestReminder(item: DepartureItem, minutesBefore: Int) {
-        withNotificationPermission {
-            scheduleReminderNow(item, minutesBefore)
-        }
+        scheduleReminderNow(item, minutesBefore)
     }
 
     private fun scheduleReminderNow(item: DepartureItem, minutesBefore: Int) {
@@ -1437,9 +1583,15 @@ class MainActivity : AppCompatActivity() {
             minutesBefore = minutesBefore
         )
         val msg = if (ok) {
-            "Pengingat dipasang $minutesBefore mnt sebelum ${item.departureTimeWib} WIB"
+            tr(
+                "Pengingat dipasang $minutesBefore mnt sebelum ${item.departureTimeWib} WIB",
+                "Reminder set $minutesBefore min before ${item.departureTimeWib} WIB"
+            )
         } else {
-            "Waktu berangkat kurang dari $minutesBefore menit lagi"
+            tr(
+                "Waktu berangkat kurang dari $minutesBefore menit lagi",
+                "Departure is less than $minutesBefore minutes away"
+            )
         }
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
     }
@@ -1457,7 +1609,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val searchInput = EditText(this).apply {
-            hint = "Cari nama atau kode stasiun..."
+            hint = tr("Cari nama atau kode stasiun...", "Search station name or code...")
             textSize = 14f
             setPadding((12 * dp).toInt(), (10 * dp).toInt(), (12 * dp).toInt(), (10 * dp).toInt())
             setBackgroundResource(R.drawable.poros_input_bg)
@@ -1477,16 +1629,17 @@ class MainActivity : AppCompatActivity() {
         val dialog = AlertDialog.Builder(this)
             .setTitle(title)
             .setView(container)
-            .setNegativeButton("Batal", null)
+            .setNegativeButton(tr("Batal", "Cancel"), null)
             .create()
 
         fun populate(query: String) {
             listLayout.removeAllViews()
             val q = query.trim().lowercase()
-            if (includeAnyOption && (q.isEmpty() || "semua tujuan".contains(q))) {
+            val anyLabel = tr("Semua Tujuan", "All Destinations")
+            if (includeAnyOption && (q.isEmpty() || anyLabel.lowercase().contains(q))) {
                 val tv = TextView(this).apply {
-                    text = "Semua Tujuan"
-                    textSize = 14f
+                    text = anyLabel
+                    textSize = 15f
                     setTypeface(null, Typeface.BOLD)
                     setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_primary_ink))
                     setPadding((8 * dp).toInt(), (12 * dp).toInt(), (8 * dp).toInt(), (12 * dp).toInt())
@@ -1503,9 +1656,9 @@ class MainActivity : AppCompatActivity() {
                 }
                 val tv = TextView(this).apply {
                     text = "${st.name} (${st.code})"
-                    textSize = 14f
+                    textSize = 15f
                     setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_primary))
-                    setPadding((8 * dp).toInt(), (11 * dp).toInt(), (8 * dp).toInt(), (11 * dp).toInt())
+                    setPadding((8 * dp).toInt(), (12 * dp).toInt(), (8 * dp).toInt(), (12 * dp).toInt())
                     setOnClickListener {
                         dialog.dismiss()
                         onSelected(st.code)
@@ -1529,12 +1682,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun showPinWidgetPicker() {
         val options = arrayOf(
-            "Widget Kecil (2×2) • Fokus 1 Rute",
-            "Widget Sedang (4×2) • 2 Rute Favorit",
-            "Widget Besar (4×4) • Daftar Lengkap & Kepadatan"
+            tr("Widget Kecil (2×2) • Auto Pergi / Pulang", "Small Widget (2×2) • Auto Commute"),
+            tr("Widget Sedang (4×2) • 2 Rute Favorit", "Medium Widget (4×2) • Top 2 Favorites"),
+            tr("Widget Besar (4×4) • Daftar Lengkap", "Large Widget (4×4) • Full Board")
         )
         AlertDialog.Builder(this)
-            .setTitle("Pasang Widget ke Home Screen")
+            .setTitle(tr("Pasang Widget ke Home Screen", "Pin Widget to Home Screen"))
             .setItems(options) { _, which ->
                 val cls = when (which) {
                     0 -> KrlWidgetSmallProvider::class.java
@@ -1548,7 +1701,7 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     Toast.makeText(
                         this,
-                        "Tekan lama Home Screen → Widget → pilih KRL Kita",
+                        tr("Tekan lama Home Screen → Widget → pilih KRL Kita", "Long-press Home Screen → Widgets → KRL Kita"),
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -1560,7 +1713,7 @@ class MainActivity : AppCompatActivity() {
         val dp = resources.displayMetrics.density
         return TextView(this).apply {
             text = message
-            textSize = 13f
+            textSize = 14f
             gravity = Gravity.CENTER
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
             setBackgroundResource(R.drawable.poros_card_bg)
@@ -1570,54 +1723,54 @@ class MainActivity : AppCompatActivity() {
 
     private fun currentAppVersion(): String {
         return runCatching {
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.8.0"
-        }.getOrDefault("1.8.0")
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.9.0"
+        }.getOrDefault("1.9.0")
     }
 
-    private fun checkForAppUpdate() {
-        btnCheckUpdate.isEnabled = false
-        btnCheckUpdate.text = "Mengecek..."
+    private fun checkForAppUpdate(triggerBtn: TextView) {
+        triggerBtn.isEnabled = false
+        triggerBtn.text = tr("Mengecek...", "Checking...")
         val installedVersion = currentAppVersion()
 
         uiScope.launch {
             val res = AppUpdateChecker.checkLatestRelease(installedVersion)
-            btnCheckUpdate.isEnabled = true
-            btnCheckUpdate.text = "Cek Update"
+            triggerBtn.isEnabled = true
+            triggerBtn.text = tr("Cek Update", "Check Update")
 
             res.onSuccess { info ->
                 if (info.hasUpdate) {
                     val notesPreview = info.releaseNotes.take(360).ifBlank {
-                        "Versi terbaru KRL Kita sudah tersedia di GitHub Releases."
+                        tr("Versi terbaru KRL Kita sudah tersedia di GitHub Releases.", "A new version of KRL Kita is available on GitHub Releases.")
                     }
                     AlertDialog.Builder(this@MainActivity)
-                        .setTitle("Update Tersedia: v${info.latestVersion}")
-                        .setMessage("Versi terpasang: v$installedVersion\n\n$notesPreview")
+                        .setTitle(tr("Update Tersedia: v${info.latestVersion}", "Update Available: v${info.latestVersion}"))
+                        .setMessage("${tr("Versi terpasang", "Installed")}: v$installedVersion\n\n$notesPreview")
                         .setPositiveButton("Download APK") { _, _ ->
                             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.apkDownloadUrl)))
                         }
-                        .setNeutralButton("Buka GitHub") { _, _ ->
+                        .setNeutralButton("GitHub") { _, _ ->
                             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.releasePageUrl)))
                         }
-                        .setNegativeButton("Nanti", null)
+                        .setNegativeButton(tr("Nanti", "Later"), null)
                         .show()
                 } else {
                     AlertDialog.Builder(this@MainActivity)
-                        .setTitle("Sudah Versi Terbaru")
-                        .setMessage("KRL Kita v$installedVersion sudah merupakan rilis terbaru.")
+                        .setTitle(tr("Sudah Versi Terbaru", "Up to Date"))
+                        .setMessage(tr("KRL Kita v$installedVersion sudah merupakan rilis terbaru.", "KRL Kita v$installedVersion is already the latest release."))
                         .setPositiveButton("OK", null)
-                        .setNeutralButton("Lihat Releases") { _, _ ->
+                        .setNeutralButton("GitHub Releases") { _, _ ->
                             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.releasePageUrl)))
                         }
                         .show()
                 }
             }.onFailure {
                 AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Cek Update di GitHub")
-                    .setMessage("Tidak dapat memeriksa versi otomatis saat ini. Buka halaman GitHub Releases langsung?")
-                    .setPositiveButton("Buka Releases") { _, _ ->
+                    .setTitle(tr("Cek Update di GitHub", "Check GitHub Releases"))
+                    .setMessage(tr("Tidak dapat memeriksa versi otomatis. Buka GitHub Releases langsung?", "Could not check automatically. Open GitHub Releases directly?"))
+                    .setPositiveButton(tr("Buka Releases", "Open Releases")) { _, _ ->
                         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AppUpdateChecker.RELEASES_PAGE_URL)))
                     }
-                    .setNegativeButton("Tutup", null)
+                    .setNegativeButton(tr("Tutup", "Close"), null)
                     .show()
             }
         }

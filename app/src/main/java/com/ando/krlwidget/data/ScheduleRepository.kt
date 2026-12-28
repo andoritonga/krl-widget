@@ -242,6 +242,14 @@ class ScheduleRepository(private val context: Context) {
         prefs.edit().putInt(KEY_THEME_MODE, mode).apply()
     }
 
+    fun getLanguage(): String {
+        return prefs.getString(KEY_LANGUAGE, AppStrings.LANG_ID) ?: AppStrings.LANG_ID
+    }
+
+    fun setLanguage(lang: String) {
+        prefs.edit().putString(KEY_LANGUAGE, lang).apply()
+    }
+
     fun getFavorites(): List<FavoriteRoute> {
         val raw = prefs.getString(KEY_FAVORITES, null)
         if (raw.isNullOrBlank()) {
@@ -655,6 +663,7 @@ class ScheduleRepository(private val context: Context) {
         private const val KEY_PULANG_DEST = "widget2x2_pulang_dest"
         private const val KEY_FAVORITES = "favorite_routes"
         private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_LANGUAGE = "app_language"
         private const val KEY_ACTIVE_TRIP_TRAIN = "active_trip_train_id"
         private const val KEY_ACTIVE_TRIP_LINE = "active_trip_line_id"
         private const val KEY_ACTIVE_TRIP_ORIGIN = "active_trip_origin"
