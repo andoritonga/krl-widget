@@ -42,6 +42,7 @@ import com.ando.krlwidget.data.CrowdLevel
 import com.ando.krlwidget.data.DepartureItem
 import com.ando.krlwidget.data.GapekaTrain
 import com.ando.krlwidget.data.KrlLine
+import com.ando.krlwidget.data.LiveTrainPosition
 import com.ando.krlwidget.data.ScheduleRepository
 import com.ando.krlwidget.data.TransitRouteOption
 import com.ando.krlwidget.data.UrgencyLevel
@@ -340,6 +341,10 @@ class MainActivity : AppCompatActivity() {
             renderMapStationDepartures(node.code)
         }
 
+        krlRouteMap.onTrainSelected = { lt ->
+            renderSelectedLiveTrainCard(lt)
+        }
+
         findViewById<View>(R.id.btn_map_reset_zoom).setOnClickListener {
             krlRouteMap.resetViewport()
         }
@@ -608,15 +613,59 @@ class MainActivity : AppCompatActivity() {
         val live = repo.getAllLiveTrains(mapLineFilter)
         krlRouteMap.setLineFilter(mapLineFilter)
         krlRouteMap.setLiveTrains(live)
+        krlRouteMap.setActiveTripTrainId(repo.getActiveTrip()?.trainId)
 
-        // Highlight active selected route if origin & dest are both chosen
-        val highlight = if (selectedDest != ScheduleRepository.ANY_DEST) {
-            setOf(selectedOrigin, selectedDest)
+        // Highlight real station-by-station rail path for the active selected route
+        val orderedStops: List<String> = if (selectedDest != ScheduleRepository.ANY_DEST) {
+            val direct = repo.getDepartures(selectedOrigin, selectedDest, KrlLine.ALL, limit = 1).firstOrNull()
+            if (direct != null) {
+                val oIdx = direct.train.stops.indexOfFirst { it.stationCode == selectedOrigin }
+                val dIdx = direct.train.stops.indexOfFirst { it.stationCode == selectedDest }
+                if (oIdx >= 0 && dIdx > oIdx) {
+                    direct.train.stops.subList(oIdx, dIdx + 1).map { it.stationCode }
+                } else listOf(selectedOrigin, selectedDest)
+            } else {
+                val transit = repo.findSmartTransitRoutes(selectedOrigin, selectedDest, limit = 1).firstOrNull()
+                if (transit != null) {
+                    val l1 = transit.leg1.train.stops
+                    val l2 = transit.leg2.train.stops
+                    val o1 = l1.indexOfFirst { it.stationCode == selectedOrigin }.coerceAtLeast(0)
+                    val h1 = l1.indexOfFirst { it.stationCode == transit.hubCode }.coerceAtLeast(o1)
+                    val h2 = l2.indexOfFirst { it.stationCode == transit.hubCode }.coerceAtLeast(0)
+                    val d2 = l2.indexOfFirst { it.stationCode == selectedDest }.coerceAtLeast(h2)
+                    l1.subList(o1, h1 + 1).map { it.stationCode } + l2.subList(h2 + 1, d2 + 1).map { it.stationCode }
+                } else {
+                    listOf(selectedOrigin, selectedDest)
+                }
+            }
         } else {
-            emptySet()
+            emptyList()
         }
-        krlRouteMap.setHighlightedPath(highlight)
-        tvMapLiveCount.text = "${live.size} kereta beroperasi live • Pinch untuk zoom"
+        krlRouteMap.setHighlightedRouteStops(orderedStops)
+        tvMapLiveCount.text = "${live.size} kereta live • Ketuk titik kereta / stasiun • Pinch zoom"
+    }
+
+    private fun renderSelectedLiveTrainCard(lt: LiveTrainPosition) {
+        val pct = (lt.segmentProgress * 100).toInt()
+        tvMapStationName.text = "KA ${lt.train.shortKaNumber()} • ${lt.train.line.displayName}"
+        tvMapStationDesc.text =
+            "Melintas ${lt.fromName} → ${lt.toName} ($pct%) • Tujuan ${repo.getStationName(lt.train.destCode)}"
+
+        mapStationDepartures.removeAllViews()
+        val dp = resources.displayMetrics.density
+        val cta = TextView(this).apply {
+            text = "🚆 Lihat Detail & Lacak KA ${lt.train.shortKaNumber()}"
+            textSize = 13f
+            gravity = Gravity.CENTER
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            setBackgroundResource(R.drawable.poros_banner_bg)
+            setPadding((12 * dp).toInt(), (10 * dp).toInt(), (12 * dp).toInt(), (10 * dp).toInt())
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showLiveTrainSheet(lt.train, lt.fromCode) }
+        }
+        mapStationDepartures.addView(cta)
     }
 
     private fun renderMapStationDepartures(stationCode: String) {

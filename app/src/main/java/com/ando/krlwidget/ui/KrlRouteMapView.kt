@@ -36,11 +36,15 @@ class KrlRouteMapView @JvmOverloads constructor(
     )
 
     var onStationSelected: ((MapStationNode) -> Unit)? = null
+    var onTrainSelected: ((LiveTrainPosition) -> Unit)? = null
 
     private var selectedCode: String = "MRI"
+    private var selectedTrainId: String? = null
+    private var activeTripTrainId: String? = null
     private var lineFilter: KrlLine = KrlLine.ALL
     private var liveTrains: List<LiveTrainPosition> = emptyList()
-    private var highlightedCodes: Set<String> = emptySet()
+    private var highlightedStops: List<String> = emptyList()
+    private val renderedTrainPoints = ArrayList<Pair<LiveTrainPosition, Pair<Float, Float>>>()
 
     // Zoom & Pan state
     private var zoomScale = 1f
@@ -75,10 +79,10 @@ class KrlRouteMapView @JvmOverloads constructor(
     private val stations: List<MapStationNode> = listOf(
         // North / Central Hubs
         MapStationNode("JAKK", "Jakarta Kota", "Hub Utara: Bogor Line & Tanjung Priok Line", 210f, 44f, KrlLine.BOGOR, true, Paint.Align.RIGHT, -13f, 4f),
-        MapStationNode("KPB", "Kp. Bandan", "Hub Loop Utara: Cikarang Loop & Tj. Priok Line", 252f, 66f, KrlLine.CIKARANG, true, Paint.Align.LEFT, 12f, -6f),
-        MapStationNode("AC", "Ancol", "Tanjung Priok Line", 316f, 66f, KrlLine.PRIOK, false, Paint.Align.CENTER, 0f, -11f),
-        MapStationNode("JIS", "JIS", "Jakarta International Stadium", 362f, 66f, KrlLine.PRIOK, false, Paint.Align.CENTER, 0f, -11f),
-        MapStationNode("TPK", "Tj. Priok", "Stasiun Akhir Tanjung Priok Line", 412f, 82f, KrlLine.PRIOK, false, Paint.Align.CENTER, 0f, 17f),
+        MapStationNode("KPB", "Kp. Bandan", "Hub Loop Utara: Cikarang Loop & Tj. Priok Line", 256f, 66f, KrlLine.CIKARANG, true, Paint.Align.CENTER, 0f, -13f),
+        MapStationNode("AC", "Ancol", "Tanjung Priok Line", 322f, 66f, KrlLine.PRIOK, false, Paint.Align.CENTER, 0f, 17f),
+        MapStationNode("JIS", "JIS", "Jakarta International Stadium", 368f, 66f, KrlLine.PRIOK, false, Paint.Align.CENTER, 0f, -12f),
+        MapStationNode("TPK", "Tj. Priok", "Stasiun Akhir Tanjung Priok Line", 416f, 82f, KrlLine.PRIOK, false, Paint.Align.CENTER, 0f, 17f),
 
         // Cikarang North Loop (via Pasar Senen)
         MapStationNode("RJW", "Rajawali", "Cikarang Loop via Pasar Senen", 276f, 102f, KrlLine.CIKARANG, false, Paint.Align.LEFT, 10f, 4f),
@@ -169,6 +173,7 @@ class KrlRouteMapView @JvmOverloads constructor(
 
     fun selectStation(code: String) {
         selectedCode = code
+        selectedTrainId = null
         invalidate()
     }
 
@@ -182,8 +187,13 @@ class KrlRouteMapView @JvmOverloads constructor(
         invalidate()
     }
 
-    fun setHighlightedPath(codes: Set<String>) {
-        highlightedCodes = codes
+    fun setActiveTripTrainId(trainId: String?) {
+        activeTripTrainId = trainId
+        invalidate()
+    }
+
+    fun setHighlightedRouteStops(orderedCodes: List<String>) {
+        highlightedStops = orderedCodes
         invalidate()
     }
 
@@ -236,7 +246,7 @@ class KrlRouteMapView @JvmOverloads constructor(
 
         fun alphaFor(line: KrlLine): Int {
             if (lineFilter != KrlLine.ALL && lineFilter != line) return 45
-            if (highlightedCodes.isNotEmpty()) return 85
+            if (highlightedStops.size >= 2) return 75
             return 235
         }
 
@@ -267,9 +277,10 @@ class KrlRouteMapView @JvmOverloads constructor(
         drawPolyline(KrlLine.TANGERANG, 5.2f, "DU", "RW", "BPR", "TNG")
         drawPolyline(KrlLine.RANGKAS, 5.2f, "THB", "KBY", "PDJ", "RU", "SRP", "PRP", "RK")
 
-        // Draw active route highlight glow if set
-        if (highlightedCodes.size >= 2) {
-            val ordered = highlightedCodes.mapNotNull { stationByCode[it] }
+        // Draw active route highlight glow following real station-by-station rail path
+        val highlightSet = highlightedStops.toSet()
+        if (highlightedStops.size >= 2) {
+            val ordered = highlightedStops.mapNotNull { stationByCode[it] }
             if (ordered.size >= 2) {
                 val p = Path()
                 p.moveTo(ordered.first().nx * sx, ordered.first().ny * sy)
@@ -277,8 +288,8 @@ class KrlRouteMapView @JvmOverloads constructor(
                     p.lineTo(st.nx * sx, st.ny * sy)
                 }
                 linePaint.color = primaryColor
-                linePaint.alpha = 240
-                linePaint.strokeWidth = 7.5f * scale
+                linePaint.alpha = 245
+                linePaint.strokeWidth = 7.6f * scale
                 canvas.drawPath(p, linePaint)
             }
         }
@@ -287,8 +298,8 @@ class KrlRouteMapView @JvmOverloads constructor(
         for (st in stations) {
             val cx = st.nx * sx
             val cy = st.ny * sy
-            val isSelected = st.code == selectedCode
-            val isHighlighted = st.code in highlightedCodes
+            val isSelected = st.code == selectedCode && selectedTrainId == null
+            val isHighlighted = st.code in highlightSet
             val dim = lineFilter != KrlLine.ALL && st.line != lineFilter && !st.isHub
             val r = (if (st.isHub) 7.5f else 5.2f) * scale
 
@@ -318,23 +329,35 @@ class KrlRouteMapView @JvmOverloads constructor(
             canvas.drawText(st.name, (st.nx + st.labelDx) * sx, (st.ny + st.labelDy) * sy, labelPaint)
         }
 
-        // Draw LIVE MOVING TRAINS along corridors!
+        // Draw LIVE MOVING TRAINS along corridors & record tap targets!
+        val accentMagenta = ContextCompat.getColor(context, R.color.poros_accent)
+        renderedTrainPoints.clear()
         for (lt in liveTrains) {
             if (lineFilter != KrlLine.ALL && lt.train.line != lineFilter) continue
             val pos = resolveLivePoint(lt) ?: continue
             val tx = pos.first * sx
             val ty = pos.second * sy
-            val color = lt.train.line.colorInt()
+            renderedTrainPoints.add(lt to (tx to ty))
+
+            val isMyTrain = activeTripTrainId != null && lt.train.id == activeTripTrainId
+            val isTappedTrain = selectedTrainId != null && lt.train.id == selectedTrainId
+            val color = if (isMyTrain) accentMagenta else lt.train.line.colorInt()
+
+            if (isMyTrain || isTappedTrain) {
+                trainHaloPaint.color = color
+                trainHaloPaint.alpha = 95
+                canvas.drawCircle(tx, ty, 13.5f * scale, trainHaloPaint)
+            }
 
             trainHaloPaint.color = color
-            trainHaloPaint.alpha = 70
-            canvas.drawCircle(tx, ty, 8.2f * scale, trainHaloPaint)
+            trainHaloPaint.alpha = if (isMyTrain) 140 else 70
+            canvas.drawCircle(tx, ty, (if (isMyTrain) 9.5f else 8.0f) * scale, trainHaloPaint)
 
             trainDotPaint.color = color
             trainDotPaint.alpha = 255
-            canvas.drawCircle(tx, ty, 4.6f * scale, trainDotPaint)
+            canvas.drawCircle(tx, ty, (if (isMyTrain || isTappedTrain) 6.0f else 4.6f) * scale, trainDotPaint)
 
-            canvas.drawCircle(tx, ty, 2.0f * scale, trainCorePaint)
+            canvas.drawCircle(tx, ty, (if (isMyTrain) 2.8f else 2.0f) * scale, trainCorePaint)
         }
 
         canvas.restore()
@@ -371,14 +394,31 @@ class KrlRouteMapView @JvmOverloads constructor(
         val sx = width / 460f
         val sy = height / 520f
 
-        val hit = stations.minByOrNull { st ->
+        // 1. Check live train dot tap first (if within 22px in map space)
+        val hitTrain = renderedTrainPoints.minByOrNull { (_, pt) ->
+            hypot(mapX - pt.first, mapY - pt.second)
+        }
+        val trainDist = hitTrain?.let { hypot(mapX - it.second.first, mapY - it.second.second) } ?: Float.MAX_VALUE
+
+        // 2. Check station tap
+        val hitStation = stations.minByOrNull { st ->
             hypot(mapX - st.nx * sx, mapY - st.ny * sy)
-        } ?: return
-        val dist = hypot(mapX - hit.nx * sx, mapY - hit.ny * sy)
-        if (dist <= 34f * sx) {
-            selectedCode = hit.code
+        }
+        val stationDist = hitStation?.let { hypot(mapX - it.nx * sx, mapY - it.ny * sy) } ?: Float.MAX_VALUE
+
+        if (hitTrain != null && trainDist <= 24f * sx && trainDist <= stationDist) {
+            selectedTrainId = hitTrain.first.train.id
             invalidate()
-            onStationSelected?.invoke(hit)
+            onTrainSelected?.invoke(hitTrain.first)
+            performClick()
+            return
+        }
+
+        if (hitStation != null && stationDist <= 34f * sx) {
+            selectedCode = hitStation.code
+            selectedTrainId = null
+            invalidate()
+            onStationSelected?.invoke(hitStation)
             performClick()
         }
     }
