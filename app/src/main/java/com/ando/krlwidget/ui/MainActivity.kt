@@ -24,6 +24,7 @@ import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -35,9 +36,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.ando.krlwidget.R
+import com.ando.krlwidget.data.ActiveTrip
 import com.ando.krlwidget.data.CommuteTimeResolver
 import com.ando.krlwidget.data.CrowdLevel
 import com.ando.krlwidget.data.DepartureItem
+import com.ando.krlwidget.data.GapekaTrain
 import com.ando.krlwidget.data.KrlLine
 import com.ando.krlwidget.data.ScheduleRepository
 import com.ando.krlwidget.data.TransitRouteOption
@@ -58,6 +61,7 @@ class MainActivity : AppCompatActivity() {
     private var jadwalJumpMinute: Int? = null
     private var isCompactJadwal: Boolean = false
     private var mapSelectedCode: String = "MRI"
+    private var mapLineFilter: KrlLine = KrlLine.ALL
     private var liveDotAnim: ObjectAnimator? = null
 
     private val tickerHandler = Handler(Looper.getMainLooper())
@@ -68,6 +72,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvGreeting: TextView
     private lateinit var tvLiveClock: TextView
     private lateinit var ivThemeIcon: ImageView
+    private lateinit var activeTripCard: View
+    private lateinit var tvTripBadge: TextView
+    private lateinit var tvTripPosition: TextView
+    private lateinit var pbTripProgress: ProgressBar
+    private lateinit var tvTripEta: TextView
     private lateinit var tvOriginLabel: TextView
     private lateinit var tvDestLabel: TextView
     private lateinit var quickStationsContainer: LinearLayout
@@ -79,8 +88,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnToggleCompactJadwal: TextView
     private lateinit var allSchedulesContainer: LinearLayout
     private lateinit var krlRouteMap: KrlRouteMapView
+    private lateinit var tvMapLiveCount: TextView
+    private lateinit var mapLineFiltersContainer: LinearLayout
     private lateinit var tvMapStationName: TextView
     private lateinit var tvMapStationDesc: TextView
+    private lateinit var mapStationDepartures: LinearLayout
     private lateinit var mapLegendContainer: LinearLayout
     private lateinit var tvActiveWidgetStation: TextView
     private lateinit var tvPergiRoute: TextView
@@ -109,7 +121,11 @@ class MainActivity : AppCompatActivity() {
     private val liveTicker = object : Runnable {
         override fun run() {
             updateClockAndGreeting()
+            renderActiveTripCard()
             tickCount++
+            if (activeTab == Tab.PETA && tickCount % 5 == 0) {
+                refreshLiveMapTrains()
+            }
             if (tickCount % 30 == 0) {
                 renderDepartures()
             }
@@ -134,6 +150,7 @@ class MainActivity : AppCompatActivity() {
         updateThemeIcon()
         renderQuickStations()
         renderLineFilters()
+        renderMapLineFilters()
         renderMapLegend()
         startLiveDotPulse()
         renderAll()
@@ -197,6 +214,11 @@ class MainActivity : AppCompatActivity() {
         tvGreeting = findViewById(R.id.tv_greeting)
         tvLiveClock = findViewById(R.id.tv_live_clock)
         ivThemeIcon = findViewById(R.id.iv_theme_icon)
+        activeTripCard = findViewById(R.id.active_trip_card)
+        tvTripBadge = findViewById(R.id.tv_trip_badge)
+        tvTripPosition = findViewById(R.id.tv_trip_position)
+        pbTripProgress = findViewById(R.id.pb_trip_progress)
+        tvTripEta = findViewById(R.id.tv_trip_eta)
         tvOriginLabel = findViewById(R.id.tv_origin_label)
         tvDestLabel = findViewById(R.id.tv_dest_label)
         quickStationsContainer = findViewById(R.id.quick_stations_container)
@@ -208,8 +230,11 @@ class MainActivity : AppCompatActivity() {
         btnToggleCompactJadwal = findViewById(R.id.btn_toggle_compact_jadwal)
         allSchedulesContainer = findViewById(R.id.all_schedules_container)
         krlRouteMap = findViewById(R.id.krl_route_map)
+        tvMapLiveCount = findViewById(R.id.tv_map_live_count)
+        mapLineFiltersContainer = findViewById(R.id.map_line_filters_container)
         tvMapStationName = findViewById(R.id.tv_map_station_name)
         tvMapStationDesc = findViewById(R.id.tv_map_station_desc)
+        mapStationDepartures = findViewById(R.id.map_station_departures)
         mapLegendContainer = findViewById(R.id.map_legend_container)
         tvActiveWidgetStation = findViewById(R.id.tv_active_widget_station)
         tvPergiRoute = findViewById(R.id.tv_pergi_route)
@@ -290,16 +315,50 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
 
+        findViewById<View>(R.id.btn_stop_trip).setOnClickListener {
+            repo.setActiveTrip(null)
+            renderActiveTripCard()
+            Toast.makeText(this, "Pelacakan perjalanan dihentikan", Toast.LENGTH_SHORT).show()
+        }
+
+        activeTripCard.setOnClickListener {
+            val trip = repo.getActiveTrip() ?: return@setOnClickListener
+            val dep = repo.getDepartures(trip.originCode, trip.alightCode, limit = 20)
+                .firstOrNull { it.train.id == trip.trainId }
+            if (dep != null) {
+                showDetailBottomSheet(dep)
+            } else {
+                val tr = repo.findTrainById(trip.trainId, trip.lineId)
+                if (tr != null) showLiveTrainSheet(tr, trip.originCode)
+            }
+        }
+
         krlRouteMap.onStationSelected = { node ->
             mapSelectedCode = node.code
             tvMapStationName.text = "${node.name} (${node.code})"
             tvMapStationDesc.text = node.info
+            renderMapStationDepartures(node.code)
+        }
+
+        findViewById<View>(R.id.btn_map_reset_zoom).setOnClickListener {
+            krlRouteMap.resetViewport()
         }
 
         findViewById<View>(R.id.btn_map_open_station).setOnClickListener {
             selectedOrigin = mapSelectedCode
-            selectedDest = ScheduleRepository.ANY_DEST
+            if (selectedDest == selectedOrigin) selectedDest = ScheduleRepository.ANY_DEST
             repo.setSelectedOrigin(selectedOrigin)
+            repo.setSelectedDest(selectedDest)
+            switchTab(Tab.BERANDA)
+            renderAll()
+        }
+
+        findViewById<View>(R.id.btn_map_set_dest).setOnClickListener {
+            if (mapSelectedCode == selectedOrigin) {
+                Toast.makeText(this, "Stasiun tujuan sama dengan asal", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            selectedDest = mapSelectedCode
             repo.setSelectedDest(selectedDest)
             switchTab(Tab.BERANDA)
             renderAll()
@@ -428,6 +487,10 @@ class MainActivity : AppCompatActivity() {
         activeView.animate().alpha(1f).translationY(0f).setDuration(220L).start()
 
         if (tab == Tab.JADWAL) renderJadwalTab()
+        if (tab == Tab.PETA) {
+            refreshLiveMapTrains()
+            renderMapStationDepartures(mapSelectedCode)
+        }
         if (tab == Tab.FAVORIT) renderFavorites()
     }
 
@@ -438,9 +501,178 @@ class MainActivity : AppCompatActivity() {
         } else {
             "${repo.getStationName(selectedDest)} ($selectedDest)"
         }
+        renderActiveTripCard()
         renderDepartures()
         renderJadwalTab()
         renderFavorites()
+        if (activeTab == Tab.PETA) {
+            refreshLiveMapTrains()
+            renderMapStationDepartures(mapSelectedCode)
+        }
+    }
+
+    private fun renderActiveTripCard() {
+        val trip = repo.getActiveTrip()
+        if (trip == null) {
+            activeTripCard.visibility = View.GONE
+            return
+        }
+        val train = repo.findTrainById(trip.trainId, trip.lineId)
+        if (train == null) {
+            activeTripCard.visibility = View.GONE
+            return
+        }
+
+        val originIdx = train.stops.indexOfFirst { it.stationCode == trip.originCode }.coerceAtLeast(0)
+        val alightIdx = train.stops.indexOfFirst { it.stationCode == trip.alightCode }
+            .takeIf { it > originIdx } ?: train.stops.lastIndex
+
+        val now = CommuteTimeResolver.nowWib()
+        val nowSec = now.hour * 3600 + now.minute * 60 + now.second
+        val startSec = train.stops[originIdx].minuteOfDay * 60
+        val endSec = train.stops[alightIdx].minuteOfDay * 60
+        val livePos = repo.getLiveTrainPosition(train, now)
+
+        activeTripCard.visibility = View.VISIBLE
+        tvTripBadge.text = "● SEDANG DI KERETA • KA ${train.shortKaNumber()} (${train.line.shortName})"
+
+        when {
+            nowSec < startSec -> {
+                val minsToBoard = ((startSec - nowSec) + 59) / 60
+                tvTripPosition.text = "Menunggu naik di ${repo.getStationName(trip.originCode)} ($minsToBoard mnt)"
+                pbTripProgress.progress = 20
+                tvTripEta.text = "Turun di ${repo.getStationName(trip.alightCode)} • Tiba ${train.stops[alightIdx].timeWib} WIB"
+            }
+            nowSec >= endSec -> {
+                tvTripPosition.text = "Sudah tiba di ${repo.getStationName(trip.alightCode)}!"
+                pbTripProgress.progress = 1000
+                tvTripEta.text = "Perjalanan selesai • Ketuk 'Selesai' untuk menutup"
+            }
+            livePos != null -> {
+                val pctSeg = (livePos.segmentProgress * 100).toInt()
+                tvTripPosition.text = "Menuju ${livePos.toName} • $pctSeg%"
+                val overall = ((nowSec - startSec).toFloat() / (endSec - startSec).coerceAtLeast(1).toFloat())
+                    .coerceIn(0f, 1f)
+                pbTripProgress.progress = (overall * 1000).toInt()
+                val remainingStops = (alightIdx - livePos.currentStopIndex).coerceAtLeast(1)
+                val remainingMins = ((endSec - nowSec) + 59) / 60
+                tvTripEta.text =
+                    "Turun di ${repo.getStationName(trip.alightCode)} • Sisa $remainingStops stasiun ($remainingMins mnt) • Tiba ${train.stops[alightIdx].timeWib} WIB"
+            }
+            else -> {
+                tvTripPosition.text = "Dalam perjalanan menuju ${repo.getStationName(trip.alightCode)}"
+                pbTripProgress.progress = 500
+                tvTripEta.text = "Estimasi tiba ${train.stops[alightIdx].timeWib} WIB"
+            }
+        }
+    }
+
+    private fun renderMapLineFilters() {
+        mapLineFiltersContainer.removeAllViews()
+        val dp = resources.displayMetrics.density
+        val surfaceColor = ContextCompat.getColor(this, R.color.poros_surface)
+        val borderColor = ContextCompat.getColor(this, R.color.poros_border)
+        val inkSecondary = ContextCompat.getColor(this, R.color.poros_ink_secondary)
+
+        for (line in KrlLine.entries) {
+            val isSelected = line == mapLineFilter
+            val chip = TextView(this).apply {
+                text = line.shortName
+                textSize = 12f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(if (isSelected) Color.WHITE else inkSecondary)
+                setPadding((12 * dp).toInt(), (6 * dp).toInt(), (12 * dp).toInt(), (6 * dp).toInt())
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 999f * dp
+                    if (isSelected) setColor(line.colorInt()) else {
+                        setColor(surfaceColor)
+                        setStroke((1 * dp).toInt(), borderColor)
+                    }
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = (6 * dp).toInt() }
+                setOnClickListener {
+                    mapLineFilter = line
+                    renderMapLineFilters()
+                    refreshLiveMapTrains()
+                }
+            }
+            mapLineFiltersContainer.addView(chip)
+        }
+    }
+
+    private fun refreshLiveMapTrains() {
+        val live = repo.getAllLiveTrains(mapLineFilter)
+        krlRouteMap.setLineFilter(mapLineFilter)
+        krlRouteMap.setLiveTrains(live)
+
+        // Highlight active selected route if origin & dest are both chosen
+        val highlight = if (selectedDest != ScheduleRepository.ANY_DEST) {
+            setOf(selectedOrigin, selectedDest)
+        } else {
+            emptySet()
+        }
+        krlRouteMap.setHighlightedPath(highlight)
+        tvMapLiveCount.text = "${live.size} kereta beroperasi live • Pinch untuk zoom"
+    }
+
+    private fun renderMapStationDepartures(stationCode: String) {
+        mapStationDepartures.removeAllViews()
+        val dp = resources.displayMetrics.density
+        val next3 = repo.getDepartures(stationCode, null, KrlLine.ALL, limit = 3)
+        if (next3.isEmpty()) {
+            val empty = TextView(this).apply {
+                text = "Belum ada keberangkatan terdekat dari stasiun ini."
+                textSize = 12f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
+            }
+            mapStationDepartures.addView(empty)
+            return
+        }
+        for (item in next3) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.poros_input_bg)
+                setPadding((10 * dp).toInt(), (7 * dp).toInt(), (10 * dp).toInt(), (7 * dp).toInt())
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (6 * dp).toInt() }
+                setOnClickListener { showDetailBottomSheet(item) }
+            }
+            val ka = TextView(this).apply {
+                text = "KA ${item.train.shortKaNumber()}"
+                textSize = 10f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.WHITE)
+                setBackgroundResource(badgeDrawableFor(item.train.line))
+                setPadding((6 * dp).toInt(), (2 * dp).toInt(), (6 * dp).toInt(), (2 * dp).toInt())
+            }
+            val dest = TextView(this).apply {
+                text = "→ ${item.destName} (${item.departureTimeWib})"
+                textSize = 13f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_primary))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = (8 * dp).toInt()
+                }
+            }
+            val cd = TextView(this).apply {
+                text = item.countdownCompact()
+                textSize = 13f
+                typeface = Typeface.MONOSPACE
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(urgencyColorFor(item))
+            }
+            row.addView(ka)
+            row.addView(dest)
+            row.addView(cd)
+            mapStationDepartures.addView(row)
+        }
     }
 
     private fun renderQuickStations() {
@@ -911,6 +1143,11 @@ class MainActivity : AppCompatActivity() {
 
         view.findViewById<View>(R.id.sheet_close_btn).setOnClickListener { sheet.dismiss() }
 
+        view.findViewById<View>(R.id.sheet_btn_board_train).setOnClickListener {
+            sheet.dismiss()
+            showBoardTrainPicker(item.train, item.originStopIndex, item.originCode)
+        }
+
         view.findViewById<View>(R.id.sheet_remind_5).setOnClickListener {
             requestReminder(item, 5)
             sheet.dismiss()
@@ -932,11 +1169,18 @@ class MainActivity : AppCompatActivity() {
         val surfaceColor = ContextCompat.getColor(this, R.color.poros_surface)
 
         val remainingStops = item.train.stops.drop(item.originStopIndex)
+        val livePos = repo.getLiveTrainPosition(item.train)
+        val nowMin = CommuteTimeResolver.nowWib().let { it.hour * 60 + it.minute }
+
         remainingStops.forEachIndexed { idx, stop ->
-            val isCurrent = idx == 0
+            val absIdx = item.originStopIndex + idx
+            val isPassed = livePos != null && absIdx < livePos.currentStopIndex
+            val isLiveHere = livePos != null && absIdx == livePos.currentStopIndex
+            val isCurrent = isLiveHere || (livePos == null && idx == 0)
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
+                alpha = if (isPassed) 0.45f else 1f
                 setPadding(0, (6 * dp).toInt(), 0, (6 * dp).toInt())
             }
 
@@ -956,16 +1200,25 @@ class MainActivity : AppCompatActivity() {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             val nameTv = TextView(this).apply {
-                text = stop.stationName
-                textSize = 14f
+                text = if (isPassed) "✓ ${stop.stationName}" else stop.stationName
+                textSize = 15f
                 setTypeface(null, if (isCurrent || idx == remainingStops.lastIndex) Typeface.BOLD else Typeface.NORMAL)
                 setTextColor(if (isCurrent) lineColor else inkPrimary)
             }
             nameCol.addView(nameTv)
-            if (isCurrent) {
+            if (isLiveHere && livePos != null) {
+                val pct = (livePos.segmentProgress * 100).toInt()
+                val sub = TextView(this).apply {
+                    text = "🚆 Sedang melintas menuju ${livePos.toName} ($pct%)"
+                    textSize = 11f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(lineColor)
+                }
+                nameCol.addView(sub)
+            } else if (idx == 0 && !isPassed && stop.minuteOfDay >= nowMin) {
                 val sub = TextView(this).apply {
                     text = "Stasiun keberangkatan Anda (${stop.stationCode})"
-                    textSize = 10f
+                    textSize = 11f
                     setTextColor(lineColor)
                 }
                 nameCol.addView(sub)
@@ -973,7 +1226,7 @@ class MainActivity : AppCompatActivity() {
 
             val timeTv = TextView(this).apply {
                 text = "${stop.timeWib} WIB"
-                textSize = 12f
+                textSize = 13f
                 typeface = Typeface.MONOSPACE
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(if (isCurrent) inkPrimary else inkMuted)
@@ -989,6 +1242,80 @@ class MainActivity : AppCompatActivity() {
         sheet.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             ?.setBackgroundColor(Color.TRANSPARENT)
         sheet.show()
+    }
+
+    private fun showLiveTrainSheet(train: GapekaTrain, originCode: String) {
+        val originIdx = train.stops.indexOfFirst { it.stationCode == originCode }.coerceAtLeast(0)
+        val stop = train.stops[originIdx]
+        val synthetic = DepartureItem(
+            train = train,
+            originCode = stop.stationCode,
+            originName = stop.stationName,
+            destCode = train.destCode,
+            destName = repo.getStationName(train.destCode),
+            departureTimeWib = stop.timeWib,
+            departureMinuteOfDay = stop.minuteOfDay,
+            arrivalTimeWib = train.stops.last().timeWib,
+            travelMinutes = ((train.stops.last().minuteOfDay - stop.minuteOfDay) + 1440) % 1440,
+            minutesUntil = 0,
+            isTomorrow = false,
+            isLastTrainToday = false,
+            platform = "Live",
+            crowd = CrowdLevel.SEDANG,
+            fare = "Rp 3.000",
+            nextSameDestMinutes = null,
+            originStopIndex = originIdx
+        )
+        showDetailBottomSheet(synthetic)
+    }
+
+    private fun showBoardTrainPicker(train: GapekaTrain, originIdx: Int, originCode: String) {
+        val upcomingStops = train.stops.drop(originIdx + 1)
+        if (upcomingStops.isEmpty()) return
+
+        val labels = upcomingStops.map { "${it.stationName} (Tiba ${it.timeWib} WIB)" }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Pilih Stasiun Turun (KA ${train.shortKaNumber()})")
+            .setItems(labels) { _, which ->
+                val chosenStop = upcomingStops[which]
+                val trip = ActiveTrip(
+                    trainId = train.id,
+                    lineId = train.line.id,
+                    originCode = originCode,
+                    alightCode = chosenStop.stationCode
+                )
+                repo.setActiveTrip(trip)
+                renderActiveTripCard()
+
+                // Schedule wake-up alarm 1 station before alighting if available
+                val alightAbsIdx = originIdx + 1 + which
+                val prevStop = train.stops.getOrNull(alightAbsIdx - 1)
+                if (prevStop != null && alightAbsIdx - 1 > originIdx) {
+                    val now = CommuteTimeResolver.nowWib()
+                    val nowMin = now.hour * 60 + now.minute
+                    val minsUntilPrev = ((prevStop.minuteOfDay - nowMin) + 1440) % 1440
+                    if (minsUntilPrev in 1..240) {
+                        TrainReminderReceiver.scheduleReminder(
+                            context = this,
+                            stationName = "Bersiap turun di ${chosenStop.stationName}",
+                            destination = "1 stasiun lagi (melintas ${prevStop.stationName})",
+                            trainId = train.shortKaNumber(),
+                            timeWib = chosenStop.timeWib,
+                            minutesUntilDeparture = minsUntilPrev + 1,
+                            minutesBefore = 1
+                        )
+                    }
+                }
+
+                Toast.makeText(
+                    this,
+                    "Live Tracker aktif menuju ${chosenStop.stationName} (+ alarm 1 stasiun sebelum turun)",
+                    Toast.LENGTH_LONG
+                ).show()
+                switchTab(Tab.BERANDA)
+            }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 
     private fun requestReminder(item: DepartureItem, minutesBefore: Int) {

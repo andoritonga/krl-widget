@@ -21,6 +21,95 @@ class ScheduleRepository(private val context: Context) {
 
     fun getTotalTrainsCount(): Int = dataset.trains.size
 
+    // --- Active Live Trip Persistence ---
+
+    fun getActiveTrip(): ActiveTrip? {
+        val tid = prefs.getString(KEY_ACTIVE_TRIP_TRAIN, null) ?: return null
+        val lineId = prefs.getString(KEY_ACTIVE_TRIP_LINE, "") ?: ""
+        val origin = prefs.getString(KEY_ACTIVE_TRIP_ORIGIN, null) ?: return null
+        val alight = prefs.getString(KEY_ACTIVE_TRIP_ALIGHT, null) ?: return null
+        return ActiveTrip(tid, lineId, origin, alight)
+    }
+
+    fun setActiveTrip(trip: ActiveTrip?) {
+        val ed = prefs.edit()
+        if (trip == null) {
+            ed.remove(KEY_ACTIVE_TRIP_TRAIN)
+                .remove(KEY_ACTIVE_TRIP_LINE)
+                .remove(KEY_ACTIVE_TRIP_ORIGIN)
+                .remove(KEY_ACTIVE_TRIP_ALIGHT)
+        } else {
+            ed.putString(KEY_ACTIVE_TRIP_TRAIN, trip.trainId)
+                .putString(KEY_ACTIVE_TRIP_LINE, trip.lineId)
+                .putString(KEY_ACTIVE_TRIP_ORIGIN, trip.originCode)
+                .putString(KEY_ACTIVE_TRIP_ALIGHT, trip.alightCode)
+        }
+        ed.apply()
+    }
+
+    fun findTrainById(trainId: String, lineId: String? = null): GapekaTrain? {
+        return dataset.trains.firstOrNull {
+            it.id == trainId && (lineId.isNullOrBlank() || it.line.id == lineId)
+        } ?: dataset.trains.firstOrNull { it.id == trainId }
+    }
+
+    // --- Live Train Position Interpolation (GAPEKA 2026 Real-Time) ---
+
+    fun getLiveTrainPosition(
+        train: GapekaTrain,
+        now: ZonedDateTime = CommuteTimeResolver.nowWib()
+    ): LiveTrainPosition? {
+        val stops = train.stops
+        if (stops.size < 2) return null
+        val nowSec = now.hour * 3600 + now.minute * 60 + now.second
+
+        for (i in 0 until stops.lastIndex) {
+            val s0 = stops[i]
+            val s1 = stops[i + 1]
+            var startSec = s0.minuteOfDay * 60
+            var endSec = s1.minuteOfDay * 60
+            var curSec = nowSec
+
+            // Handle midnight crossover (e.g. 23:55 -> 00:05)
+            if (endSec < startSec) {
+                endSec += 86400
+                if (curSec < 43200) curSec += 86400
+            }
+
+            if (curSec in startSec..endSec) {
+                val span = (endSec - startSec).coerceAtLeast(1)
+                val progress = ((curSec - startSec).toFloat() / span.toFloat()).coerceIn(0f, 1f)
+                val minsToNext = ((endSec - curSec) + 59) / 60
+                return LiveTrainPosition(
+                    train = train,
+                    fromCode = s0.stationCode,
+                    fromName = s0.stationName,
+                    toCode = s1.stationCode,
+                    toName = s1.stationName,
+                    segmentProgress = progress,
+                    currentStopIndex = i,
+                    minutesToNextStop = minsToNext
+                )
+            }
+        }
+        return null
+    }
+
+    fun getAllLiveTrains(
+        lineFilter: KrlLine = KrlLine.ALL,
+        now: ZonedDateTime = CommuteTimeResolver.nowWib()
+    ): List<LiveTrainPosition> {
+        val weekend = CommuteTimeResolver.isWeekend(now)
+        val result = ArrayList<LiveTrainPosition>()
+        for (train in dataset.trains) {
+            if (lineFilter != KrlLine.ALL && train.line != lineFilter) continue
+            if (weekend && train.isCancelledOnWeekend()) continue
+            val pos = getLiveTrainPosition(train, now)
+            if (pos != null) result.add(pos)
+        }
+        return result
+    }
+
     // --- User Preferences ---
 
     fun getSelectedOrigin(): String {
@@ -554,6 +643,10 @@ class ScheduleRepository(private val context: Context) {
         private const val KEY_PULANG_DEST = "widget2x2_pulang_dest"
         private const val KEY_FAVORITES = "favorite_routes"
         private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_ACTIVE_TRIP_TRAIN = "active_trip_train_id"
+        private const val KEY_ACTIVE_TRIP_LINE = "active_trip_line_id"
+        private const val KEY_ACTIVE_TRIP_ORIGIN = "active_trip_origin"
+        private const val KEY_ACTIVE_TRIP_ALIGHT = "active_trip_alight"
 
         val POPULAR_STATIONS = listOf(
             "MRI", "SUD", "THB", "BOO", "BKS", "CKR", "TLM", "KLDB", "RU", "JAKK", "DPB", "DU"

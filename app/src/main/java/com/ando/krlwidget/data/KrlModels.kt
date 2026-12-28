@@ -155,6 +155,24 @@ data class FavoriteRoute(
     val destCode: String // "*" means Semua Tujuan
 )
 
+data class LiveTrainPosition(
+    val train: GapekaTrain,
+    val fromCode: String,
+    val fromName: String,
+    val toCode: String,
+    val toName: String,
+    val segmentProgress: Float, // 0f..1f
+    val currentStopIndex: Int,
+    val minutesToNextStop: Int
+)
+
+data class ActiveTrip(
+    val trainId: String,
+    val lineId: String,
+    val originCode: String,
+    val alightCode: String
+)
+
 object CommuteTimeResolver {
     val WIB_ZONE: ZoneId = ZoneId.of("Asia/Jakarta")
 
