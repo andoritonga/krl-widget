@@ -54,6 +54,75 @@ class ScheduleRepository(private val context: Context) {
         }
     }
 
+    // --- Widget 2x2 Time-Based Auto Route (Pergi: 01:00-12:59, Pulang: 13:00-00:59 WIB) ---
+
+    fun isPulangTime(now: ZonedDateTime = CommuteTimeResolver.nowWib()): Boolean {
+        return now.hour >= 13 || now.hour == 0
+    }
+
+    fun getPergiRoute(): FavoriteRoute {
+        val o = prefs.getString(KEY_PERGI_ORIGIN, "TLM") ?: "TLM"
+        val d = prefs.getString(KEY_PERGI_DEST, "THB") ?: "THB"
+        val validO = if (dataset.stationsByCode.containsKey(o)) o else "TLM"
+        val validD = if (d == ANY_DEST || dataset.stationsByCode.containsKey(d)) d else "THB"
+        return FavoriteRoute(validO, validD)
+    }
+
+    fun setPergiRoute(originCode: String, destCode: String) {
+        prefs.edit()
+            .putString(KEY_PERGI_ORIGIN, originCode)
+            .putString(KEY_PERGI_DEST, destCode)
+            .apply()
+    }
+
+    fun getPulangRoute(): FavoriteRoute {
+        val o = prefs.getString(KEY_PULANG_ORIGIN, "THB") ?: "THB"
+        val d = prefs.getString(KEY_PULANG_DEST, "CKR") ?: "CKR"
+        val validO = if (dataset.stationsByCode.containsKey(o)) o else "THB"
+        val validD = if (d == ANY_DEST || dataset.stationsByCode.containsKey(d)) d else "CKR"
+        return FavoriteRoute(validO, validD)
+    }
+
+    fun setPulangRoute(originCode: String, destCode: String) {
+        prefs.edit()
+            .putString(KEY_PULANG_ORIGIN, originCode)
+            .putString(KEY_PULANG_DEST, destCode)
+            .apply()
+    }
+
+    data class Widget2x2State(
+        val isPulang: Boolean,
+        val route: FavoriteRoute,
+        val originName: String,
+        val targetDestName: String,
+        val departure: DepartureItem?
+    )
+
+    fun getWidget2x2State(now: ZonedDateTime = CommuteTimeResolver.nowWib()): Widget2x2State {
+        val pulang = isPulangTime(now)
+        val route = if (pulang) getPulangRoute() else getPergiRoute()
+        val dep = getDepartures(
+            originCode = route.originCode,
+            destCode = route.destCode,
+            lineFilter = KrlLine.ALL,
+            fromMinuteOfDay = null,
+            now = now,
+            limit = 1
+        ).firstOrNull()
+        val targetDestName = when {
+            route.destCode != ANY_DEST -> getStationName(route.destCode)
+            dep != null -> dep.destName
+            else -> "Semua Tujuan"
+        }
+        return Widget2x2State(
+            isPulang = pulang,
+            route = route,
+            originName = getStationName(route.originCode),
+            targetDestName = targetDestName,
+            departure = dep
+        )
+    }
+
     fun getThemeMode(): Int {
         return prefs.getInt(KEY_THEME_MODE, AppCompatDelegate.MODE_NIGHT_NO)
     }
@@ -385,6 +454,10 @@ class ScheduleRepository(private val context: Context) {
         private const val KEY_SELECTED_ORIGIN = "selected_origin"
         private const val KEY_SELECTED_DEST = "selected_dest"
         private const val KEY_WIDGET_STATION = "widget_station"
+        private const val KEY_PERGI_ORIGIN = "widget2x2_pergi_origin"
+        private const val KEY_PERGI_DEST = "widget2x2_pergi_dest"
+        private const val KEY_PULANG_ORIGIN = "widget2x2_pulang_origin"
+        private const val KEY_PULANG_DEST = "widget2x2_pulang_dest"
         private const val KEY_FAVORITES = "favorite_routes"
         private const val KEY_THEME_MODE = "theme_mode"
 

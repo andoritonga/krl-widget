@@ -75,6 +75,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvMapStationDesc: TextView
     private lateinit var mapLegendContainer: LinearLayout
     private lateinit var tvActiveWidgetStation: TextView
+    private lateinit var tvPergiRoute: TextView
+    private lateinit var tvPulangRoute: TextView
     private lateinit var favoritesListContainer: LinearLayout
 
     private lateinit var viewBeranda: View
@@ -182,6 +184,8 @@ class MainActivity : AppCompatActivity() {
         tvMapStationDesc = findViewById(R.id.tv_map_station_desc)
         mapLegendContainer = findViewById(R.id.map_legend_container)
         tvActiveWidgetStation = findViewById(R.id.tv_active_widget_station)
+        tvPergiRoute = findViewById(R.id.tv_pergi_route)
+        tvPulangRoute = findViewById(R.id.tv_pulang_route)
         favoritesListContainer = findViewById(R.id.favorites_list_container)
 
         viewBeranda = findViewById(R.id.view_beranda)
@@ -270,6 +274,48 @@ class MainActivity : AppCompatActivity() {
                     "Widget diperbarui ke Stasiun ${repo.getStationName(code)}",
                     Toast.LENGTH_SHORT
                 ).show()
+            }
+        }
+
+        findViewById<View>(R.id.btn_edit_pergi_route).setOnClickListener {
+            showStationPickerDialog(
+                title = "Rute Pergi (Pagi) — Stasiun Asal",
+                includeAnyOption = false
+            ) { origin ->
+                showStationPickerDialog(
+                    title = "Rute Pergi (Pagi) — Stasiun Tujuan",
+                    includeAnyOption = false
+                ) { dest ->
+                    repo.setPergiRoute(origin, dest)
+                    KrlScheduleWidgetProvider.refreshAllWidgets(this)
+                    renderFavorites()
+                    Toast.makeText(
+                        this,
+                        "Rute Pergi: ${repo.getStationName(origin)} → ${repo.getStationName(dest)}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+
+        findViewById<View>(R.id.btn_edit_pulang_route).setOnClickListener {
+            showStationPickerDialog(
+                title = "Rute Pulang (≥13:00) — Stasiun Asal",
+                includeAnyOption = false
+            ) { origin ->
+                showStationPickerDialog(
+                    title = "Rute Pulang (≥13:00) — Stasiun Tujuan",
+                    includeAnyOption = false
+                ) { dest ->
+                    repo.setPulangRoute(origin, dest)
+                    KrlScheduleWidgetProvider.refreshAllWidgets(this)
+                    renderFavorites()
+                    Toast.makeText(
+                        this,
+                        "Rute Pulang: ${repo.getStationName(origin)} → ${repo.getStationName(dest)}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
 
@@ -601,6 +647,12 @@ class MainActivity : AppCompatActivity() {
     private fun renderFavorites() {
         val widgetCode = repo.getWidgetStation()
         tvActiveWidgetStation.text = "Stasiun ${repo.getStationName(widgetCode)} ($widgetCode)"
+
+        val pergi = repo.getPergiRoute()
+        tvPergiRoute.text = "${repo.getStationName(pergi.originCode)} → ${repo.getStationName(pergi.destCode)}"
+
+        val pulang = repo.getPulangRoute()
+        tvPulangRoute.text = "${repo.getStationName(pulang.originCode)} → ${repo.getStationName(pulang.destCode)}"
 
         favoritesListContainer.removeAllViews()
         val favs = repo.getFavorites()

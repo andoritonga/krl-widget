@@ -109,13 +109,13 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
             val now = CommuteTimeResolver.nowWib()
 
             // Each widget size deterministically renders its own dedicated layout:
-            // - 2x2: Top 1 Favorite Route
+            // - 2x2: Time-based Auto Route (01:00-12:59 Pergi -> THB, 13:00-00:59 Pulang -> CKR)
             // - 4x2: Strictly Top 2 Favorite Routes (never overflows or morphs into 4x4)
             // - 4x4: Full 4-row station departures & crowd overview
             val views = when (widgetSize) {
                 WidgetSize.SMALL_2X2 -> {
-                    val top1 = repo.getFavoriteRouteDepartures(limit = 1, now = now).firstOrNull()
-                    build2x2View(context, top1)
+                    val state = repo.getWidget2x2State(now)
+                    build2x2View(context, state)
                 }
                 WidgetSize.MEDIUM_4X2 -> {
                     val top2 = repo.getFavoriteRouteDepartures(limit = 2, now = now)
@@ -136,7 +136,7 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
 
         private fun build2x2View(
             context: Context,
-            item: DepartureItem?
+            state: ScheduleRepository.Widget2x2State
         ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_krl_2x2)
             views.setOnClickPendingIntent(R.id.widget_2x2_root, openAppPendingIntent(context))
@@ -145,19 +145,20 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
                 broadcastPendingIntent(context, ACTION_REFRESH, REQ_REFRESH)
             )
 
+            val modePrefix = if (state.isPulang) "Pulang" else "Pergi"
+            views.setTextViewText(R.id.w22_origin, "$modePrefix • ${state.originName}")
+            views.setTextViewText(R.id.w22_dest, state.targetDestName)
+
+            val item = state.departure
             if (item != null) {
                 views.setTextViewText(R.id.w22_ka_pill, "● KA ${item.train.shortKaNumber()}")
                 views.setInt(R.id.w22_ka_pill, "setBackgroundResource", pillDrawableFor(item.train.line))
-                views.setTextViewText(R.id.w22_origin, "Dari ${item.originName}")
-                views.setTextViewText(R.id.w22_dest, item.destName)
                 views.setTextViewText(R.id.w22_cd_num, item.countdownNumber())
                 views.setTextColor(R.id.w22_cd_num, item.train.line.colorInt())
                 views.setTextViewText(R.id.w22_cd_unit, item.countdownUnit())
                 views.setTextViewText(R.id.w22_time, item.departureTimeWib)
             } else {
-                views.setTextViewText(R.id.w22_ka_pill, "● KRL")
-                views.setTextViewText(R.id.w22_origin, "Belum ada favorit")
-                views.setTextViewText(R.id.w22_dest, "Pilih Rute")
+                views.setTextViewText(R.id.w22_ka_pill, "● $modePrefix")
                 views.setTextViewText(R.id.w22_cd_num, "--")
                 views.setTextViewText(R.id.w22_cd_unit, "")
                 views.setTextViewText(R.id.w22_time, "--:--")
