@@ -15,8 +15,8 @@
         android:orientation="horizontal">
 
         <ImageView
-            android:layout_width="8dp"
-            android:layout_height="8dp"
+            android:layout_width="9dp"
+            android:layout_height="9dp"
             android:background="@drawable/dot_live_green"
             android:contentDescription="@null" />
 
@@ -30,18 +30,18 @@
             android:maxLines="1"
             android:text="KRL dari Manggarai"
             android:textColor="@color/widget_text_primary"
-            android:textSize="14sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <FrameLayout
             android:id="@+id/w42_refresh"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="@drawable/widget_btn_bg">
 
             <ImageView
-                android:layout_width="15dp"
-                android:layout_height="15dp"
+                android:layout_width="17dp"
+                android:layout_height="17dp"
                 android:layout_gravity="center"
                 android:contentDescription="Perbarui"
                 android:src="@drawable/ic_refresh"
@@ -49,7 +49,7 @@
         </FrameLayout>
     </LinearLayout>
 
-    <!-- 2 Side-by-Side Route Sub-Cards -->
+    <!-- Strictly 2 Side-by-Side Top Favorite Route Sub-Cards -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -57,7 +57,7 @@
         android:layout_weight="1"
         android:orientation="horizontal">
 
-        <!-- Route Card 1 -->
+        <!-- Favorite Route 1 -->
         <LinearLayout
             android:id="@+id/w42_card_1"
             android:layout_width="0dp"
@@ -85,7 +85,7 @@
                     android:paddingBottom="2dp"
                     android:text="KA 5112"
                     android:textColor="#FFFFFF"
-                    android:textSize="10sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -97,27 +97,27 @@
                     android:maxLines="1"
                     android:text="Peron 6"
                     android:textColor="@color/widget_text_muted"
-                    android:textSize="10sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/w42_r1_dest"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="5dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:gravity="center_vertical"
                 android:maxLines="1"
                 android:text="Tujuan Angke"
                 android:textColor="@color/widget_text_primary"
-                android:textSize="14sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="3dp"
                 android:gravity="bottom"
                 android:orientation="horizontal">
 
@@ -127,7 +127,7 @@
                     android:layout_height="wrap_content"
                     android:text="4"
                     android:textColor="@color/krl_cikarang"
-                    android:textSize="19sp"
+                    android:textSize="24sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -138,7 +138,7 @@
                     android:layout_weight="1"
                     android:text="mnt"
                     android:textColor="@color/widget_text_muted"
-                    android:textSize="11sp" />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/w42_r1_time"
@@ -146,12 +146,12 @@
                     android:layout_height="wrap_content"
                     android:text="10:42"
                     android:textColor="@color/widget_text_secondary"
-                    android:textSize="12sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Route Card 2 -->
+        <!-- Favorite Route 2 -->
         <LinearLayout
             android:id="@+id/w42_card_2"
             android:layout_width="0dp"
@@ -179,7 +179,7 @@
                     android:paddingBottom="2dp"
                     android:text="KA 5510"
                     android:textColor="#FFFFFF"
-                    android:textSize="10sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -191,27 +191,27 @@
                     android:maxLines="1"
                     android:text="Peron 7"
                     android:textColor="@color/widget_text_muted"
-                    android:textSize="10sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/w42_r2_dest"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="5dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:gravity="center_vertical"
                 android:maxLines="1"
                 android:text="Tujuan Cikarang"
                 android:textColor="@color/widget_text_primary"
-                android:textSize="14sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="3dp"
                 android:gravity="bottom"
                 android:orientation="horizontal">
 
@@ -221,7 +221,7 @@
                     android:layout_height="wrap_content"
                     android:text="8"
                     android:textColor="@color/krl_cikarang"
-                    android:textSize="19sp"
+                    android:textSize="24sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -232,7 +232,7 @@
                     android:layout_weight="1"
                     android:text="mnt"
                     android:textColor="@color/widget_text_muted"
-                    android:textSize="11sp" />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/w42_r2_time"
@@ -240,7 +240,7 @@
                     android:layout_height="wrap_content"
                     android:text="10:46"
                     android:textColor="@color/widget_text_secondary"
-                    android:textSize="12sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>

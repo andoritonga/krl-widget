@@ -7,9 +7,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
-import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -105,58 +103,52 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
             context: Context,
             appWidgetManager: AppWidgetManager,
             appWidgetIds: IntArray,
-            defaultSize: WidgetSize
+            widgetSize: WidgetSize
         ) {
             val repo = ScheduleRepository(context)
-            val stationCode = repo.getWidgetStation()
-            val stationName = repo.getStationName(stationCode)
-            val departures = repo.getWidgetDepartures(stationCode, CommuteTimeResolver.nowWib(), limit = 4)
+            val now = CommuteTimeResolver.nowWib()
+
+            // Each widget size deterministically renders its own dedicated layout:
+            // - 2x2: Top 1 Favorite Route
+            // - 4x2: Strictly Top 2 Favorite Routes (never overflows or morphs into 4x4)
+            // - 4x4: Full 4-row station departures & crowd overview
+            val views = when (widgetSize) {
+                WidgetSize.SMALL_2X2 -> {
+                    val top1 = repo.getFavoriteRouteDepartures(limit = 1, now = now).firstOrNull()
+                    build2x2View(context, top1)
+                }
+                WidgetSize.MEDIUM_4X2 -> {
+                    val top2 = repo.getFavoriteRouteDepartures(limit = 2, now = now)
+                    build4x2View(context, top2)
+                }
+                WidgetSize.LARGE_4X4 -> {
+                    val stationCode = repo.getWidgetStation()
+                    val stationName = repo.getStationName(stationCode)
+                    val departures = repo.getWidgetDepartures(stationCode, now, limit = 4)
+                    build4x4View(context, stationName, departures)
+                }
+            }
 
             for (appWidgetId in appWidgetIds) {
-                val view2x2 = build2x2View(context, stationName, departures.firstOrNull())
-                val view4x2 = build4x2View(context, stationName, departures)
-                val view4x4 = build4x4View(context, stationName, departures)
-
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    val sizeMap = mapOf(
-                        SizeF(110f, 110f) to view2x2,
-                        SizeF(230f, 110f) to view4x2,
-                        SizeF(230f, 220f) to view4x4
-                    )
-                    appWidgetManager.updateAppWidget(appWidgetId, RemoteViews(sizeMap))
-                } else {
-                    val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
-                    val minW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-                    val minH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
-                    val chosen = when {
-                        minW == 0 && minH == 0 -> when (defaultSize) {
-                            WidgetSize.SMALL_2X2 -> view2x2
-                            WidgetSize.MEDIUM_4X2 -> view4x2
-                            WidgetSize.LARGE_4X4 -> view4x4
-                        }
-                        minH >= 210 && minW >= 210 -> view4x4
-                        minW < 210 -> view2x2
-                        else -> view4x2
-                    }
-                    appWidgetManager.updateAppWidget(appWidgetId, chosen)
-                }
+                appWidgetManager.updateAppWidget(appWidgetId, views)
             }
         }
 
         private fun build2x2View(
             context: Context,
-            stationName: String,
             item: DepartureItem?
         ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_krl_2x2)
             views.setOnClickPendingIntent(R.id.widget_2x2_root, openAppPendingIntent(context))
-            views.setOnClickPendingIntent(R.id.w22_refresh, broadcastPendingIntent(context, ACTION_REFRESH, REQ_REFRESH))
-
-            views.setTextViewText(R.id.w22_origin, "Dari $stationName")
+            views.setOnClickPendingIntent(
+                R.id.w22_refresh,
+                broadcastPendingIntent(context, ACTION_REFRESH, REQ_REFRESH)
+            )
 
             if (item != null) {
                 views.setTextViewText(R.id.w22_ka_pill, "● KA ${item.train.shortKaNumber()}")
                 views.setInt(R.id.w22_ka_pill, "setBackgroundResource", pillDrawableFor(item.train.line))
+                views.setTextViewText(R.id.w22_origin, "Dari ${item.originName}")
                 views.setTextViewText(R.id.w22_dest, item.destName)
                 views.setTextViewText(R.id.w22_cd_num, item.countdownNumber())
                 views.setTextColor(R.id.w22_cd_num, item.train.line.colorInt())
@@ -164,7 +156,8 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.w22_time, item.departureTimeWib)
             } else {
                 views.setTextViewText(R.id.w22_ka_pill, "● KRL")
-                views.setTextViewText(R.id.w22_dest, "Tidak ada jadwal")
+                views.setTextViewText(R.id.w22_origin, "Belum ada favorit")
+                views.setTextViewText(R.id.w22_dest, "Pilih Rute")
                 views.setTextViewText(R.id.w22_cd_num, "--")
                 views.setTextViewText(R.id.w22_cd_unit, "")
                 views.setTextViewText(R.id.w22_time, "--:--")
@@ -174,17 +167,29 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
 
         private fun build4x2View(
             context: Context,
-            stationName: String,
-            departures: List<DepartureItem>
+            top2: List<DepartureItem>
         ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_krl_4x2)
-            views.setTextViewText(R.id.w42_header_title, "KRL dari $stationName")
+            val first = top2.getOrNull(0)
+            val second = top2.getOrNull(1)
+
+            val sameOrigin = first != null && (second == null || first.originCode == second.originCode)
+            val headerTitle = when {
+                first == null -> "Rute Favorit KRL"
+                sameOrigin -> "KRL dari ${first.originName}"
+                else -> "2 Rute Favorit"
+            }
+            views.setTextViewText(R.id.w42_header_title, headerTitle)
             views.setOnClickPendingIntent(R.id.widget_4x2_root, openAppPendingIntent(context))
-            views.setOnClickPendingIntent(R.id.w42_refresh, broadcastPendingIntent(context, ACTION_REFRESH, REQ_REFRESH))
+            views.setOnClickPendingIntent(
+                R.id.w42_refresh,
+                broadcastPendingIntent(context, ACTION_REFRESH, REQ_REFRESH)
+            )
 
             bind4x2Slot(
                 views = views,
-                item = departures.getOrNull(0),
+                item = first,
+                showOriginInCard = !sameOrigin,
                 kaId = R.id.w42_r1_ka,
                 platformId = R.id.w42_r1_platform,
                 destId = R.id.w42_r1_dest,
@@ -194,7 +199,8 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
             )
             bind4x2Slot(
                 views = views,
-                item = departures.getOrNull(1),
+                item = second,
+                showOriginInCard = !sameOrigin,
                 kaId = R.id.w42_r2_ka,
                 platformId = R.id.w42_r2_platform,
                 destId = R.id.w42_r2_dest,
@@ -208,6 +214,7 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
         private fun bind4x2Slot(
             views: RemoteViews,
             item: DepartureItem?,
+            showOriginInCard: Boolean,
             kaId: Int,
             platformId: Int,
             destId: Int,
@@ -218,7 +225,7 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
             if (item == null) {
                 views.setTextViewText(kaId, "KRL")
                 views.setTextViewText(platformId, "-")
-                views.setTextViewText(destId, "Belum ada jadwal")
+                views.setTextViewText(destId, "Tambah Favorit")
                 views.setTextViewText(cdNumId, "--")
                 views.setTextViewText(cdUnitId, "")
                 views.setTextViewText(timeId, "--:--")
@@ -226,8 +233,14 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
             }
             views.setTextViewText(kaId, "KA ${item.train.shortKaNumber()}")
             views.setInt(kaId, "setBackgroundResource", badgeDrawableFor(item.train.line))
-            views.setTextViewText(platformId, item.platform)
-            views.setTextViewText(destId, "Tujuan ${item.destName}")
+            views.setTextViewText(
+                platformId,
+                if (showOriginInCard) item.originCode else item.platform
+            )
+            views.setTextViewText(
+                destId,
+                if (showOriginInCard) "${item.originCode} → ${item.destName}" else "Tujuan ${item.destName}"
+            )
             views.setTextViewText(cdNumId, item.countdownNumber())
             views.setTextColor(cdNumId, item.train.line.colorInt())
             views.setTextViewText(cdUnitId, item.countdownUnit())
@@ -242,7 +255,10 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_krl_4x4)
             views.setTextViewText(R.id.w44_station_title, "Stasiun $stationName")
             views.setOnClickPendingIntent(R.id.widget_4x4_root, openAppPendingIntent(context))
-            views.setOnClickPendingIntent(R.id.w44_refresh, broadcastPendingIntent(context, ACTION_REFRESH, REQ_REFRESH))
+            views.setOnClickPendingIntent(
+                R.id.w44_refresh,
+                broadcastPendingIntent(context, ACTION_REFRESH, REQ_REFRESH)
+            )
 
             val rowIds = listOf(
                 RowIds(R.id.w44_row_1, R.id.w44_r1_bar, R.id.w44_r1_dest, R.id.w44_r1_ka, R.id.w44_r1_peron, R.id.w44_r1_crowd, R.id.w44_r1_next, R.id.w44_r1_cd, R.id.w44_r1_time),
@@ -273,7 +289,7 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
                 views.setTextColor(ids.crowd, crowdColor)
 
                 val nextText = item.nextSameDestMinutes?.let { n ->
-                    if (n < 60) " • Berikutnya $n mnt" else " • Berikutnya ${n / 60}j ${n % 60}m"
+                    if (n < 60) " • Next ${n}m" else " • Next ${n / 60}j${n % 60}m"
                 } ?: ""
                 views.setTextViewText(ids.next, nextText)
 

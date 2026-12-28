@@ -216,9 +216,47 @@ class ScheduleRepository(private val context: Context) {
     }
 
     /**
+     * Returns next departure strictly for the top [limit] saved Favorite Routes
+     * (used by 2x2 for top 1 favorite and 4x2 for top 2 favorites).
+     * Falls back to [getWidgetDepartures] only if saved favorites are fewer than [limit].
+     */
+    fun getFavoriteRouteDepartures(
+        limit: Int = 2,
+        now: ZonedDateTime = CommuteTimeResolver.nowWib()
+    ): List<DepartureItem> {
+        val favs = getFavorites().take(limit)
+        val picked = mutableListOf<DepartureItem>()
+
+        for (fav in favs) {
+            val next = getDepartures(
+                originCode = fav.originCode,
+                destCode = fav.destCode,
+                lineFilter = KrlLine.ALL,
+                fromMinuteOfDay = null,
+                now = now,
+                limit = 1
+            ).firstOrNull()
+            if (next != null) {
+                picked.add(next)
+            }
+        }
+
+        if (picked.size < limit) {
+            val fallback = getWidgetDepartures(getWidgetStation(), now, limit = limit + 2)
+            for (item in fallback) {
+                if (picked.size >= limit) break
+                if (picked.none { it.originCode == item.originCode && it.destCode == item.destCode }) {
+                    picked.add(item)
+                }
+            }
+        }
+
+        return picked.take(limit)
+    }
+
+    /**
      * Returns upcoming departures for widgets, prioritizing distinct destinations first
-     * (so 4x2 shows 2 distinct favorite routes and 4x4 shows up to 4 distinct destinations
-     * from the widget station, matching the visual layout).
+     * (so 4x4 shows up to 4 distinct destinations from the widget station).
      */
     fun getWidgetDepartures(
         stationCode: String = getWidgetStation(),

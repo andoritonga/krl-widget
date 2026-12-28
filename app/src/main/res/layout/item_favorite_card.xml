@@ -45,7 +45,7 @@
                 android:layout_height="wrap_content"
                 android:text="Manggarai → Bogor"
                 android:textColor="@color/poros_ink_primary"
-                android:textSize="14sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -55,7 +55,7 @@
                 android:layout_marginTop="2dp"
                 android:text="Ketuk untuk lihat jadwal"
                 android:textColor="@color/poros_ink_muted"
-                android:textSize="11sp" />
+                android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
 

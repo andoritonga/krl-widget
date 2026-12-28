@@ -1,49 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- POROS Design System (Light Default) -->
-    <color name="poros_ground">#EEF2F9</color>
-    <color name="poros_surface">#FFFFFF</color>
-    <color name="poros_elevated">#F8FAFC</color>
-    <color name="poros_border">#1F0F172A</color>
-    <color name="poros_divider">#140F172A</color>
-    <color name="poros_ink_primary">#0F172A</color>
-    <color name="poros_ink_secondary">#334155</color>
-    <color name="poros_ink_muted">#475569</color>
-    <color name="poros_primary">#1D4ED8</color>
-    <color name="poros_primary_hover">#1E40AF</color>
-    <color name="poros_primary_ink">#1D4ED8</color>
-    <color name="poros_primary_soft">#DBEAFE</color>
-    <color name="poros_accent">#0284C7</color>
+    <!-- POROS Signature Liquid Glass Palette (Light Default — Ultramarine Cobalt + Magenta) -->
+    <color name="poros_ground">#EEF0FA</color>
+    <color name="poros_bg_grad_start">#E7EAFC</color>
+    <color name="poros_bg_grad_mid">#F4F5FC</color>
+    <color name="poros_bg_grad_end">#FCEBF4</color>
+
+    <color name="poros_surface">#DCFFFFFF</color>
+    <color name="poros_surface_solid">#FFFFFF</color>
+    <color name="poros_glass_sheen">#B8FFFFFF</color>
+    <color name="poros_elevated">#B8F5F6FD</color>
+    <color name="poros_border">#302225B5</color>
+    <color name="poros_divider">#1C10132A</color>
+
+    <color name="poros_ink_primary">#10132A</color>
+    <color name="poros_ink_secondary">#343957</color>
+    <color name="poros_ink_muted">#5B6182</color>
+
+    <color name="poros_primary">#2225B5</color>
+    <color name="poros_primary_hover">#1A1D96</color>
+    <color name="poros_primary_ink">#2225B5</color>
+    <color name="poros_primary_soft">#1A2225B5</color>
+    <color name="poros_accent">#E91E78</color>
+    <color name="poros_grad_mid">#8B1E9B</color>
     <color name="poros_on_primary">#FFFFFF</color>
 
     <!-- POROS Semantic Status -->
     <color name="poros_success">#15803D</color>
     <color name="poros_success_dot">#22C55E</color>
-    <color name="poros_success_soft">#ECFDF5</color>
-    <color name="poros_success_border">#A7F3D0</color>
+    <color name="poros_success_soft">#E6ECFDF5</color>
+    <color name="poros_success_border">#8015803D</color>
     <color name="poros_warning">#B45309</color>
     <color name="poros_warning_dot">#F59E0B</color>
-    <color name="poros_warning_soft">#FFFBEB</color>
+    <color name="poros_warning_soft">#E6FFFBEB</color>
     <color name="poros_danger">#DC2626</color>
     <color name="poros_danger_dot">#EF4444</color>
-    <color name="poros_danger_soft">#FEF2F2</color>
+    <color name="poros_danger_soft">#E6FEF2F2</color>
 
     <!-- KRL Jabodetabek Corridor Palette -->
     <color name="krl_bogor">#DC2626</color>
-    <color name="krl_cikarang">#2563EB</color>
+    <color name="krl_cikarang">#2225B5</color>
     <color name="krl_rangkas">#16A34A</color>
     <color name="krl_tangerang">#92400E</color>
-    <color name="krl_priok">#DB2777</color>
+    <color name="krl_priok">#E91E78</color>
 
-    <!-- Widget Surface (Clean Rounded Card matching reference + Light/Dark parity) -->
-    <color name="widget_surface">#FFFFFF</color>
-    <color name="widget_subcard">#F4F7FC</color>
-    <color name="widget_btn_bg">#F1F5F9</color>
-    <color name="widget_border">#1A0F172A</color>
-    <color name="widget_divider">#120F172A</color>
-    <color name="widget_text_primary">#0F172A</color>
-    <color name="widget_text_secondary">#334155</color>
-    <color name="widget_text_muted">#64748B</color>
-    <color name="widget_live_dot">#6EE7B7</color>
-    <color name="widget_brand_link">#1D4ED8</color>
+    <!-- Widget Liquid Glass Surface (Light Mode) -->
+    <color name="widget_surface">#E4F7F8FF</color>
+    <color name="widget_sheen_top">#C8FFFFFF</color>
+    <color name="widget_subcard">#C4FFFFFF</color>
+    <color name="widget_btn_bg">#CCEAEDFC</color>
+    <color name="widget_border">#522225B5</color>
+    <color name="widget_divider">#2210132A</color>
+    <color name="widget_text_primary">#10132A</color>
+    <color name="widget_text_secondary">#343957</color>
+    <color name="widget_text_muted">#5B6182</color>
+    <color name="widget_live_dot">#22C55E</color>
+    <color name="widget_brand_link">#2225B5</color>
 </resources>

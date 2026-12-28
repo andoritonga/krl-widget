@@ -29,6 +29,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.ando.krlwidget.R
 import com.ando.krlwidget.data.CommuteTimeResolver
 import com.ando.krlwidget.data.CrowdLevel
@@ -104,8 +107,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_main)
 
+        applySystemBarInsets()
         repo = ScheduleRepository(this)
         selectedOrigin = repo.getSelectedOrigin()
         selectedDest = repo.getSelectedDest()
@@ -130,6 +135,32 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         tickerHandler.removeCallbacks(liveTicker)
+    }
+
+    private fun applySystemBarInsets() {
+        val root = findViewById<View>(R.id.app_root)
+        val header = findViewById<View>(R.id.app_header)
+        val bottomNav = findViewById<View>(R.id.bottom_nav)
+        val baseHeaderTop = header.paddingTop
+        val baseNavBottom = bottomNav.paddingBottom
+
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            header.setPadding(
+                header.paddingLeft,
+                baseHeaderTop + bars.top,
+                header.paddingRight,
+                header.paddingBottom
+            )
+            bottomNav.setPadding(
+                bottomNav.paddingLeft,
+                bottomNav.paddingTop,
+                bottomNav.paddingRight,
+                baseNavBottom + bars.bottom
+            )
+            insets
+        }
+        ViewCompat.requestApplyInsets(root)
     }
 
     private fun bindViews() {
@@ -206,6 +237,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.btn_save_favorite).setOnClickListener {
             val added = repo.addFavorite(selectedOrigin, selectedDest)
             renderFavorites()
+            KrlScheduleWidgetProvider.refreshAllWidgets(this)
             val msg = if (added) "Rute disimpan ke Favorit" else "Rute sudah ada di Favorit"
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
@@ -317,7 +349,7 @@ class MainActivity : AppCompatActivity() {
 
         val label = TextView(this).apply {
             text = "Populer:"
-            textSize = 11f
+            textSize = 13f
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -330,10 +362,10 @@ class MainActivity : AppCompatActivity() {
         for (code in quickCodes) {
             val pill = TextView(this).apply {
                 text = repo.getStationName(code)
-                textSize = 11f
+                textSize = 13f
                 setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_secondary))
                 setBackgroundResource(R.drawable.poros_chip_subtle_bg)
-                setPadding((10 * dp).toInt(), (5 * dp).toInt(), (10 * dp).toInt(), (5 * dp).toInt())
+                setPadding((12 * dp).toInt(), (6 * dp).toInt(), (12 * dp).toInt(), (6 * dp).toInt())
                 isClickable = true
                 isFocusable = true
                 layoutParams = LinearLayout.LayoutParams(
@@ -398,7 +430,7 @@ class MainActivity : AppCompatActivity() {
 
             val tv = TextView(this).apply {
                 text = line.displayName
-                textSize = 12f
+                textSize = 13f
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(if (isSelected) Color.WHITE else inkSecondary)
             }
@@ -603,6 +635,7 @@ class MainActivity : AppCompatActivity() {
             card.findViewById<View>(R.id.fav_delete_btn).setOnClickListener {
                 repo.removeFavorite(index)
                 renderFavorites()
+                KrlScheduleWidgetProvider.refreshAllWidgets(this)
                 Toast.makeText(this, "Rute dihapus dari favorit", Toast.LENGTH_SHORT).show()
             }
 
