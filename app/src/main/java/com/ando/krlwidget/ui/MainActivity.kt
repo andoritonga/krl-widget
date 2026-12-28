@@ -737,7 +737,7 @@ class MainActivity : AppCompatActivity() {
             tvHeroKaBadge.text = "KA ${dep.train.shortKaNumber()}"
             tvHeroKaBadge.setBackgroundResource(badgeDrawableFor(dep.train.line))
 
-            val crowdText = when (dep.crowdLevel) {
+            val crowdText = when (dep.crowd) {
                 CrowdLevel.LANCAR -> tr("Lancar", "Light")
                 CrowdLevel.SEDANG -> tr("Sedang", "Moderate")
                 CrowdLevel.PADAT -> tr("Padat", "Crowded")
@@ -750,11 +750,11 @@ class MainActivity : AppCompatActivity() {
                 "Departs ${dep.departureTimeWib} WIB • Platform ${dep.platform} • $crowdText$nextInfo"
             )
             tvHeroCountdown.text = when {
-                dep.minutesUntilDeparture <= 0 -> tr("Berangkat sekarang", "Departing now")
-                dep.minutesUntilDeparture < 60 -> tr("${dep.minutesUntilDeparture} mnt lagi", "in ${dep.minutesUntilDeparture} min")
+                dep.minutesUntil <= 0 -> tr("Berangkat sekarang", "Departing now")
+                dep.minutesUntil < 60 -> tr("${dep.minutesUntil} mnt lagi", "in ${dep.minutesUntil} min")
                 else -> {
-                    val h = dep.minutesUntilDeparture / 60
-                    val m = dep.minutesUntilDeparture % 60
+                    val h = dep.minutesUntil / 60
+                    val m = dep.minutesUntil % 60
                     if (m == 0) tr("$h jam lagi", "in $h hr") else tr("$h j $m m lagi", "in ${h}h ${m}m")
                 }
             }
@@ -830,8 +830,8 @@ class MainActivity : AppCompatActivity() {
 
             row.addView(TextView(this).apply {
                 text = if (nextDep != null) {
-                    if (nextDep.minutesUntilDeparture <= 0) tr("Sekarang", "Now")
-                    else tr("${nextDep.minutesUntilDeparture} mnt", "${nextDep.minutesUntilDeparture} min")
+                    if (nextDep.minutesUntil <= 0) tr("Sekarang", "Now")
+                    else tr("${nextDep.minutesUntil} mnt", "${nextDep.minutesUntil} min")
                 } else {
                     "›"
                 }
