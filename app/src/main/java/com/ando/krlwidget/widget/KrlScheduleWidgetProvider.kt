@@ -320,123 +320,116 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
             progress: Float,
             lineColor: Int,
             accentColor: Int,
-            isDark: Boolean
+            @Suppress("UNUSED_PARAMETER") isDark: Boolean
         ): android.graphics.Bitmap {
-            // Aspect ratio (~8.5 : 1) matches 4x1 widget strip (~310dp x 36dp) so train is never squashed
-            val w = 760
-            val h = 92
+            // Taller natural aspect ratio (~6.4 : 1) matching 44dp strip height so train & labels are BIG & never squashed
+            val w = 720
+            val h = 114
             val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
             val canvas = android.graphics.Canvas(bmp)
             val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
 
-            // Crisp translucent PIDS strip backdrop
+            // Self-contained sleek dark PIDS LCD housing -> guarantees 100% crisp white text contrast on BOTH Light & Dark themes
             paint.style = android.graphics.Paint.Style.FILL
-            paint.color = if (isDark) android.graphics.Color.parseColor("#52000000") else android.graphics.Color.parseColor("#18000000")
-            canvas.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), 16f, 16f, paint)
+            paint.color = android.graphics.Color.parseColor("#D9111419")
+            canvas.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), 18f, 18f, paint)
 
-            val padX = 44f
-            val railY = 54f
+            val padX = 46f
+            val railY = 66f
             val hasSeparateAlight = !nextLabel.equals(alightLabel, ignoreCase = true)
             val xFrom = padX
-            val xNext = if (hasSeparateAlight) w * 0.64f else w - padX
+            val xNext = if (hasSeparateAlight) w * 0.62f else w - padX
             val xAlight = w - padX
 
             // Base rail
             paint.style = android.graphics.Paint.Style.STROKE
             paint.strokeCap = android.graphics.Paint.Cap.ROUND
-            paint.strokeWidth = 5.5f
-            paint.color = if (isDark) android.graphics.Color.parseColor("#66FFFFFF") else android.graphics.Color.parseColor("#44181D19")
+            paint.strokeWidth = 6f
+            paint.color = android.graphics.Color.parseColor("#55FFFFFF")
             canvas.drawLine(xFrom, railY, xAlight, railY, paint)
 
-            // Active rail progress
-            val trainX = xFrom + (xNext - xFrom) * progress.coerceIn(0.08f, 0.92f)
+            // Active corridor rail progress
+            val trainX = xFrom + (xNext - xFrom) * progress.coerceIn(0.10f, 0.90f)
             paint.color = lineColor
-            paint.strokeWidth = 7f
+            paint.strokeWidth = 8f
             canvas.drawLine(xFrom, railY, trainX, railY, paint)
 
             // Station nodes
             paint.style = android.graphics.Paint.Style.FILL
-            paint.color = if (isDark) android.graphics.Color.parseColor("#BBFFFFFF") else android.graphics.Color.parseColor("#99181D19")
-            canvas.drawCircle(xFrom, railY, 8f, paint)
+            paint.color = android.graphics.Color.parseColor("#CCFFFFFF")
+            canvas.drawCircle(xFrom, railY, 9f, paint)
 
-            // Next station pulsing node
+            // Pulsing Next Station node
             paint.color = accentColor
-            paint.alpha = 85
-            canvas.drawCircle(xNext, railY, 17f, paint)
+            paint.alpha = 95
+            canvas.drawCircle(xNext, railY, 19f, paint)
             paint.alpha = 255
-            canvas.drawCircle(xNext, railY, 9.5f, paint)
+            canvas.drawCircle(xNext, railY, 11f, paint)
             paint.color = android.graphics.Color.WHITE
-            canvas.drawCircle(xNext, railY, 4.2f, paint)
+            canvas.drawCircle(xNext, railY, 4.8f, paint)
 
             if (hasSeparateAlight) {
-                paint.color = android.graphics.Color.parseColor("#FACC15")
-                canvas.drawCircle(xAlight, railY, 9f, paint)
+                paint.color = android.graphics.Color.parseColor("#FDE047")
+                canvas.drawCircle(xAlight, railY, 10f, paint)
             }
 
-            // Sleek CRRC-style KRL train silhouette (always bright white/silver body with crisp dark outline so it pops in BOTH Dark & Light Mode!)
-            val tw = 96f
-            val th = 32f
+            // Large, proper-proportioned CRRC-style KRL coach gliding above the rail
+            val tw = 122f
+            val th = 38f
             val left = (trainX - tw * 0.5f).coerceIn(18f, w - tw - 18f)
-            val top = railY - th - 7f
+            val top = railY - th - 9f
             val right = left + tw
             val bottom = top + th
 
-            // Headlight soft glow ahead of nose
-            paint.style = android.graphics.Paint.Style.FILL
-            paint.color = android.graphics.Color.parseColor("#88FEF08A")
-            canvas.drawCircle(right + 5f, bottom - 10f, 10f, paint)
+            // Forward headlight soft glow
+            paint.color = android.graphics.Color.parseColor("#99FEF08A")
+            canvas.drawCircle(right + 6f, bottom - 12f, 12f, paint)
 
-            // Aerodynamic slanted-nose KRL coach path
             val path = android.graphics.Path().apply {
-                moveTo(left + 7f, top)
-                lineTo(right - 16f, top)
-                quadTo(right - 3f, top, right, bottom - 8f)
-                lineTo(right, bottom - 4f)
-                quadTo(right, bottom, right - 5f, bottom)
-                lineTo(left + 5f, bottom)
-                quadTo(left, bottom, left, bottom - 5f)
-                lineTo(left, top + 7f)
-                quadTo(left, top, left + 7f, top)
+                moveTo(left + 9f, top)
+                lineTo(right - 20f, top)
+                quadTo(right - 4f, top, right, bottom - 10f)
+                lineTo(right, bottom - 5f)
+                quadTo(right, bottom, right - 6f, bottom)
+                lineTo(left + 6f, bottom)
+                quadTo(left, bottom, left, bottom - 6f)
+                lineTo(left, top + 9f)
+                quadTo(left, top, left + 9f, top)
                 close()
             }
-            paint.color = android.graphics.Color.parseColor("#F8FAFC")
+            paint.color = android.graphics.Color.parseColor("#FFFFFF")
             canvas.drawPath(path, paint)
 
-            // Subtle dark outline so white coach also stands out cleanly in Light Mode
-            paint.style = android.graphics.Paint.Style.STROKE
-            paint.strokeWidth = 2f
-            paint.color = android.graphics.Color.parseColor("#4418181B")
-            canvas.drawPath(path, paint)
-
-            // Vibrant corridor livery stripe
-            paint.style = android.graphics.Paint.Style.FILL
+            // Corridor livery stripe along lower body
             paint.color = lineColor
-            canvas.drawRoundRect(left + 3f, bottom - 9f, right - 3f, bottom - 3.5f, 3f, 3f, paint)
+            canvas.drawRoundRect(left + 4f, bottom - 11f, right - 4f, bottom - 4f, 3.5f, 3.5f, paint)
 
-            // Dark cabin windows + front cab windshield
+            // Dark cabin windows + slanted front cab glass
             paint.color = android.graphics.Color.parseColor("#18181B")
-            canvas.drawRoundRect(left + 8f, top + 6f, left + 25f, top + 17f, 3f, 3f, paint)
-            canvas.drawRoundRect(left + 30f, top + 6f, left + 47f, top + 17f, 3f, 3f, paint)
-            canvas.drawRoundRect(left + 52f, top + 6f, left + 69f, top + 17f, 3f, 3f, paint)
-            canvas.drawRoundRect(right - 20f, top + 6f, right - 6f, top + 17f, 3f, 3f, paint)
+            canvas.drawRoundRect(left + 10f, top + 7f, left + 31f, top + 20f, 3.5f, 3.5f, paint)
+            canvas.drawRoundRect(left + 37f, top + 7f, left + 58f, top + 20f, 3.5f, 3.5f, paint)
+            canvas.drawRoundRect(left + 64f, top + 7f, left + 85f, top + 20f, 3.5f, 3.5f, paint)
+            canvas.drawRoundRect(right - 26f, top + 7f, right - 8f, top + 20f, 3.5f, 3.5f, paint)
 
             // Bright headlight dot
             paint.color = android.graphics.Color.parseColor("#FDE047")
-            canvas.drawCircle(right - 5.5f, bottom - 11f, 3.2f, paint)
+            canvas.drawCircle(right - 7f, bottom - 13f, 3.8f, paint)
 
-            // Crisp readable station labels underneath rail
-            paint.textSize = 19f
+            // Large, high-contrast white & yellow station labels underneath rail
+            paint.textSize = 26f
             paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
-            paint.color = if (isDark) android.graphics.Color.parseColor("#D4D4D8") else android.graphics.Color.parseColor("#3A453D")
+            paint.color = android.graphics.Color.parseColor("#E2E8F0")
             paint.textAlign = android.graphics.Paint.Align.LEFT
-            canvas.drawText(fromLabel.take(13), xFrom - 8f, h - 10f, paint)
-            paint.color = if (isDark) android.graphics.Color.WHITE else android.graphics.Color.parseColor("#181D19")
+            canvas.drawText(fromLabel.take(12), xFrom - 12f, h - 12f, paint)
+
+            paint.color = android.graphics.Color.WHITE
             paint.textAlign = if (hasSeparateAlight) android.graphics.Paint.Align.CENTER else android.graphics.Paint.Align.RIGHT
-            canvas.drawText(nextLabel.take(14), if (hasSeparateAlight) xNext else xAlight + 8f, h - 10f, paint)
+            canvas.drawText(nextLabel.take(13), if (hasSeparateAlight) xNext else xAlight + 12f, h - 12f, paint)
+
             if (hasSeparateAlight) {
-                paint.color = if (isDark) android.graphics.Color.parseColor("#FDE047") else android.graphics.Color.parseColor("#A16207")
+                paint.color = android.graphics.Color.parseColor("#FDE047")
                 paint.textAlign = android.graphics.Paint.Align.RIGHT
-                canvas.drawText(alightLabel.take(11), xAlight + 8f, h - 10f, paint)
+                canvas.drawText(alightLabel.take(10), xAlight + 12f, h - 12f, paint)
             }
             return bmp
         }
