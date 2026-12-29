@@ -11,8 +11,8 @@ android {
         applicationId = "com.ando.krlwidget"
         minSdk = 26
         targetSdk = 35
-        versionCode = 16
-        versionName = "1.11.1"
+        versionCode = 17
+        versionName = "1.11.2"
     }
 
     signingConfigs {

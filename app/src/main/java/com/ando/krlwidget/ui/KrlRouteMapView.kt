@@ -268,16 +268,7 @@ class KrlRouteMapView @JvmOverloads constructor(
             canvas.drawPath(path, linePaint)
         }
 
-        // Draw all 5 Jabodetabek KRL lines + branches + full Cikarang Loop
-        drawPolyline(KrlLine.BOGOR, 6.2f, "JAKK", "JUA", "GDD", "MRI", "TEB", "CW", "PSM", "UI", "DPB", "CTA", "BJD", "BOO")
-        drawPolyline(KrlLine.BOGOR, 4.6f, "CTA", "CBN", "NMO")
-        drawPolyline(KrlLine.PRIOK, 5.2f, "JAKK", "KPB", "AC", "JIS", "TPK")
-        drawPolyline(KrlLine.CIKARANG, 5.5f, "KPB", "AK", "DU", "THB", "SUD", "MRI", "JNG", "KLDB", "BKS", "TLM", "CKR")
-        drawPolyline(KrlLine.CIKARANG, 4.8f, "KPB", "RJW", "PSE", "KMT", "JNG")
-        drawPolyline(KrlLine.TANGERANG, 5.2f, "DU", "RW", "BPR", "TNG")
-        drawPolyline(KrlLine.RANGKAS, 5.2f, "THB", "KBY", "PDJ", "RU", "SRP", "PRP", "RK")
-
-        // Draw active route highlight WITHOUT overwriting the corridor's official color
+        // Draw subtle translucent active route halo UNDER the corridor lines so official colors stay 100% intact
         val highlightSet = highlightedStops.toSet()
         if (highlightedStops.size >= 2) {
             val ordered = highlightedStops.mapNotNull { stationByCode[it] }
@@ -287,13 +278,21 @@ class KrlRouteMapView @JvmOverloads constructor(
                 for (st in ordered.drop(1)) {
                     p.lineTo(st.nx * sx, st.ny * sy)
                 }
-                // Crisp inner white rail core so the corridor's true color (e.g. Cikarang Blue) stays unmistakable
-                linePaint.color = Color.WHITE
-                linePaint.alpha = 215
-                linePaint.strokeWidth = 2.0f * scale
+                linePaint.color = primaryColor
+                linePaint.alpha = 52
+                linePaint.strokeWidth = 13f * scale
                 canvas.drawPath(p, linePaint)
             }
         }
+
+        // Draw all 5 Jabodetabek KRL lines + branches + full Cikarang Loop ON TOP (pure corridor colors)
+        drawPolyline(KrlLine.BOGOR, 6.2f, "JAKK", "JUA", "GDD", "MRI", "TEB", "CW", "PSM", "UI", "DPB", "CTA", "BJD", "BOO")
+        drawPolyline(KrlLine.BOGOR, 4.6f, "CTA", "CBN", "NMO")
+        drawPolyline(KrlLine.PRIOK, 5.2f, "JAKK", "KPB", "AC", "JIS", "TPK")
+        drawPolyline(KrlLine.CIKARANG, 5.5f, "KPB", "AK", "DU", "THB", "SUD", "MRI", "JNG", "KLDB", "BKS", "TLM", "CKR")
+        drawPolyline(KrlLine.CIKARANG, 4.8f, "KPB", "RJW", "PSE", "KMT", "JNG")
+        drawPolyline(KrlLine.TANGERANG, 5.2f, "DU", "RW", "BPR", "TNG")
+        drawPolyline(KrlLine.RANGKAS, 5.2f, "THB", "KBY", "PDJ", "RU", "SRP", "PRP", "RK")
 
         // Draw station nodes & labels
         for (st in stations) {

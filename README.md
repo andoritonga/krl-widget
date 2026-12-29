@@ -4,11 +4,13 @@ Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline-firs
 
 ---
 
-## Fitur Utama (v1.11.1)
+## Fitur Utama (v1.11.2)
 
 ### 1. Commuter Dashboard, Liquid Glass UI & 4 Palet Warna
+- **Welcome Splash Screen (~650ms):** Pembuka singkat dengan Logo KRL Kita dan sapaan jam WIB yang otomatis mengikuti palet & mode Light/Dark aktif.
+- **Liquid Glass Header & 5-Tab Floating Bottom Bar:** Header menampilkan **Live Clock Glass Pill** (`HH:mm:ss` + indikator live berkedip + tanggal WIB), sementara tombol **Setelan** kini berada di Floating Bottom Bar agar *Settings Bottom Sheet* langsung naik dari posisi jari, dilengkapi *micro-haptic feedback* halus.
 - **Theme Picker 4 Palet Warna (App & Widget):** Ganti suasana warna kapan saja dari menu Pengaturan antara **Moss** (Hijau Pine Emerald), **Crimson** (Merah Commuter), **Plum** (Ungu Editorial), dan **Mono** (Monokrom Minimalis dengan **Pure AMOLED Black `#000000`** di Dark Mode) yang langsung menyelaraskan tampilan aplikasi sekaligus seluruh Home Screen Widget.
-- **Hero Liquid Glass Card ("Kereta Berikutnya"):** Otomatis menampilkan 1 kereta terdekat sesuai jam WIB (Pagi: rute Pergi, Siang/Sore: rute Pulang) lengkap dengan badge KA, peron, kepadatan, dan countdown.
+- **Hero Liquid Glass Card ("Kereta Berikutnya"):** Otomatis menampilkan 1 kereta terdekat sesuai jam WIB (Pagi: rute Pergi, Siang/Sore: rute Pulang) lengkap dengan tombol **Quick-Flip (`⇄ Balik`)**, indikator **Jam Sibuk (*Rush Hour*) & jeda kereta (*headway*)**, badge KA, peron, kepadatan, dan countdown.
 - **Menu Cepat 2×2 & Favorit Cepat:** Akses satu ketukan ke **Cari Rute**, **Jadwal Stasiun**, **Peta Live**, dan **Rute Favorit**, ditambah pratinjau 2 rute favorit teratas di Beranda.
 - **Halaman Cari Rute Terpisah & Transisi Kontekstual:** *Directional slide* saat masuk/kembali dari Cari Rute, *fade-through* antar tab pada **Floating Liquid Glass Bottom Bar**, dan *tactile press-scale* pada kartu kaca.
 - **Adaptive Icon KRL Kita:** Ikon vektor geometris (siluet depan kereta + monogram "K" metro *concentric ring*) dengan dukungan **Material You Monochrome** (Android 13+).

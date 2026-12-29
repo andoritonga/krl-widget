@@ -19,6 +19,7 @@ import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -38,6 +39,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.ando.krlwidget.R
 import com.ando.krlwidget.data.ActiveTrip
 import com.ando.krlwidget.data.AppPalette
@@ -82,11 +84,16 @@ class MainActivity : AppCompatActivity() {
     private val uiJob = Job()
     private val uiScope = CoroutineScope(Dispatchers.Main + uiJob)
     private val tickerHandler = Handler(Looper.getMainLooper())
-    private val clockFmt = DateTimeFormatter.ofPattern("HH:mm")
+    private val clockFmt = DateTimeFormatter.ofPattern("HH:mm:ss")
 
     private lateinit var mainScroll: ScrollView
     private lateinit var tvGreeting: TextView
     private lateinit var tvLiveClock: TextView
+    private lateinit var tvLiveDate: TextView
+    private lateinit var clockLiveDot: View
+    private lateinit var splashOverlay: View
+    private lateinit var splashLogo: View
+    private lateinit var splashGreeting: TextView
     private lateinit var activeTripCard: View
     private lateinit var tvTripBadge: TextView
     private lateinit var tvTripPosition: TextView
@@ -123,14 +130,17 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var heroNextTrainCard: View
     private lateinit var tvHeroModeBadge: TextView
+    private lateinit var btnHeroFlip: TextView
     private lateinit var tvHeroKaBadge: TextView
     private lateinit var tvHeroRoute: TextView
     private lateinit var tvHeroSubtitle: TextView
+    private lateinit var tvHeroRushInfo: TextView
     private lateinit var tvHeroCountdown: TextView
     private lateinit var tvHeroTapHint: TextView
     private lateinit var homeFavoritesSection: View
     private lateinit var homeFavoritesContainer: LinearLayout
     private var heroDeparture: DepartureItem? = null
+    private var heroFlipOverride: Boolean = false
 
     private var pendingReminder: Pair<DepartureItem, Int>? = null
     private val notifPermissionLauncher = registerForActivityResult(
@@ -220,6 +230,7 @@ class MainActivity : AppCompatActivity() {
         renderMapLineFilters()
         renderMapLegend()
         renderAll()
+        playWelcomeSplash(savedInstanceState == null)
     }
 
     override fun onResume() {
@@ -270,6 +281,11 @@ class MainActivity : AppCompatActivity() {
         mainScroll = findViewById(R.id.main_scroll)
         tvGreeting = findViewById(R.id.tv_greeting)
         tvLiveClock = findViewById(R.id.tv_live_clock)
+        tvLiveDate = findViewById(R.id.tv_live_date)
+        clockLiveDot = findViewById(R.id.clock_live_dot)
+        splashOverlay = findViewById(R.id.splash_overlay)
+        splashLogo = findViewById(R.id.splash_logo)
+        splashGreeting = findViewById(R.id.splash_greeting)
         activeTripCard = findViewById(R.id.active_trip_card)
         tvTripBadge = findViewById(R.id.tv_trip_badge)
         tvTripPosition = findViewById(R.id.tv_trip_position)
@@ -306,9 +322,11 @@ class MainActivity : AppCompatActivity() {
 
         heroNextTrainCard = findViewById(R.id.hero_next_train_card)
         tvHeroModeBadge = findViewById(R.id.tv_hero_mode_badge)
+        btnHeroFlip = findViewById(R.id.btn_hero_flip)
         tvHeroKaBadge = findViewById(R.id.tv_hero_ka_badge)
         tvHeroRoute = findViewById(R.id.tv_hero_route)
         tvHeroSubtitle = findViewById(R.id.tv_hero_subtitle)
+        tvHeroRushInfo = findViewById(R.id.tv_hero_rush_info)
         tvHeroCountdown = findViewById(R.id.tv_hero_countdown)
         tvHeroTapHint = findViewById(R.id.tv_hero_tap_hint)
         homeFavoritesSection = findViewById(R.id.home_favorites_section)
@@ -344,30 +362,41 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<TextView>(R.id.nav_beranda_text).text = tr("Beranda", "Home")
         findViewById<TextView>(R.id.nav_jadwal_text).text = tr("Jadwal", "Schedule")
-        findViewById<TextView>(R.id.nav_peta_text).text = tr("Peta Rute", "Route Map")
+        findViewById<TextView>(R.id.nav_peta_text).text = tr("Peta", "Map")
         findViewById<TextView>(R.id.nav_favorit_text).text = tr("Favorit", "Favorites")
+        findViewById<TextView>(R.id.nav_settings_text).text = tr("Setelan", "Settings")
+        btnHeroFlip.text = tr("⇄ Balik", "⇄ Flip")
 
         btnToggleCompactJadwal.text = if (isCompactJadwal) tr("Kartu", "Cards") else tr("Ringkas", "Compact")
     }
 
     private fun setupListeners() {
-        findViewById<View>(R.id.btn_open_settings).setOnClickListener { showSettingsBottomSheet() }
+        findViewById<View>(R.id.nav_settings).setOnClickListener { v ->
+            performMicroHaptic(v)
+            showSettingsBottomSheet()
+        }
+
+        btnHeroFlip.setOnClickListener { v ->
+            performMicroHaptic(v)
+            heroFlipOverride = !heroFlipOverride
+            renderHeroNextTrainCard()
+        }
 
         findViewById<View>(R.id.tile_menu_cari_rute).apply {
             attachPressScale(this)
-            setOnClickListener { switchTab(Tab.CARI_RUTE) }
+            setOnClickListener { v -> performMicroHaptic(v); switchTab(Tab.CARI_RUTE) }
         }
         findViewById<View>(R.id.tile_menu_jadwal).apply {
             attachPressScale(this)
-            setOnClickListener { switchTab(Tab.JADWAL) }
+            setOnClickListener { v -> performMicroHaptic(v); switchTab(Tab.JADWAL) }
         }
         findViewById<View>(R.id.tile_menu_peta).apply {
             attachPressScale(this)
-            setOnClickListener { switchTab(Tab.PETA) }
+            setOnClickListener { v -> performMicroHaptic(v); switchTab(Tab.PETA) }
         }
         findViewById<View>(R.id.tile_menu_favorit).apply {
             attachPressScale(this)
-            setOnClickListener { switchTab(Tab.FAVORIT) }
+            setOnClickListener { v -> performMicroHaptic(v); switchTab(Tab.FAVORIT) }
         }
         findViewById<View>(R.id.btn_home_fav_all).setOnClickListener { switchTab(Tab.FAVORIT) }
         findViewById<View>(R.id.btn_back_from_search).setOnClickListener { switchTab(Tab.BERANDA) }
@@ -434,6 +463,7 @@ class MainActivity : AppCompatActivity() {
                 ).show()
                 return@setOnClickListener
             }
+            performMicroHaptic(btn)
             btn.animate().rotationBy(180f).setDuration(220L).start()
             val tmp = selectedOrigin
             selectedOrigin = selectedDest
@@ -530,10 +560,10 @@ class MainActivity : AppCompatActivity() {
             renderAll()
         }
 
-        findViewById<View>(R.id.nav_beranda).setOnClickListener { switchTab(Tab.BERANDA) }
-        findViewById<View>(R.id.nav_jadwal).setOnClickListener { switchTab(Tab.JADWAL) }
-        findViewById<View>(R.id.nav_peta).setOnClickListener { switchTab(Tab.PETA) }
-        findViewById<View>(R.id.nav_favorit).setOnClickListener { switchTab(Tab.FAVORIT) }
+        findViewById<View>(R.id.nav_beranda).setOnClickListener { v -> performMicroHaptic(v); switchTab(Tab.BERANDA) }
+        findViewById<View>(R.id.nav_jadwal).setOnClickListener { v -> performMicroHaptic(v); switchTab(Tab.JADWAL) }
+        findViewById<View>(R.id.nav_peta).setOnClickListener { v -> performMicroHaptic(v); switchTab(Tab.PETA) }
+        findViewById<View>(R.id.nav_favorit).setOnClickListener { v -> performMicroHaptic(v); switchTab(Tab.FAVORIT) }
     }
 
     private fun showSettingsBottomSheet() {
@@ -662,6 +692,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         fun selectPalette(pal: AppPalette) {
+            performMicroHaptic(view)
             repo.setPalette(pal)
             applySelectedPalette()
             switchTab(activeTab)
@@ -742,6 +773,46 @@ class MainActivity : AppCompatActivity() {
         val now = CommuteTimeResolver.nowWib()
         tvLiveClock.text = now.format(clockFmt)
         tvGreeting.text = AppStrings.greeting(lang, now)
+        val locale = if (AppStrings.isEn(lang)) java.util.Locale.ENGLISH else java.util.Locale("id", "ID")
+        val dateFmt = DateTimeFormatter.ofPattern("EEE, dd MMM", locale)
+        tvLiveDate.text = "${now.format(dateFmt)} • WIB"
+        // Gentle 1Hz live dot pulse
+        clockLiveDot.alpha = if (now.second % 2 == 0) 1.0f else 0.42f
+    }
+
+    private fun playWelcomeSplash(animate: Boolean) {
+        if (!animate) {
+            splashOverlay.visibility = View.GONE
+            return
+        }
+        val now = CommuteTimeResolver.nowWib()
+        val greet = AppStrings.greeting(lang, now).removeSuffix(",")
+        splashGreeting.text = "$greet • GAPEKA 2026"
+        splashOverlay.visibility = View.VISIBLE
+        splashOverlay.alpha = 1f
+        splashLogo.scaleX = 0.86f
+        splashLogo.scaleY = 0.86f
+        splashLogo.animate()
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(260L)
+            .setInterpolator(DecelerateInterpolator(1.6f))
+            .start()
+        splashOverlay.postDelayed({
+            if (!isFinishing && !isDestroyed) {
+                splashOverlay.animate()
+                    .alpha(0f)
+                    .setDuration(240L)
+                    .withEndAction { splashOverlay.visibility = View.GONE }
+                    .start()
+            }
+        }, 620L)
+    }
+
+    private fun performMicroHaptic(view: View) {
+        runCatching {
+            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        }
     }
 
     private fun switchTab(tab: Tab) {
@@ -868,16 +939,58 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderHeroNextTrainCard() {
-        val state = repo.getWidget2x2State()
-        val dep = state.departure
+        val now = CommuteTimeResolver.nowWib()
+        val basePulang = repo.isPulangTime(now)
+        val showPulang = if (heroFlipOverride) !basePulang else basePulang
+        val route = if (showPulang) repo.getPulangRoute() else repo.getPergiRoute()
+        val upcoming = repo.getDepartures(
+            originCode = route.originCode,
+            destCode = route.destCode,
+            lineFilter = KrlLine.ALL,
+            fromMinuteOfDay = null,
+            now = now,
+            limit = 4
+        )
+        val dep = upcoming.firstOrNull()
         heroDeparture = dep
 
-        tvHeroModeBadge.text = if (state.isPulang) {
+        val originName = repo.getStationName(route.originCode)
+        val targetDestName = when {
+            route.destCode != ScheduleRepository.ANY_DEST -> repo.getStationName(route.destCode)
+            dep != null -> dep.destName
+            else -> tr("Semua Tujuan", "All Destinations")
+        }
+
+        tvHeroModeBadge.text = if (showPulang) {
             tr("● RUTE PULANG", "● EVENING COMMUTE")
         } else {
             tr("● RUTE PAGI", "● MORNING COMMUTE")
         }
-        tvHeroRoute.text = "${state.originName} → ${state.targetDestName}"
+        tvHeroRoute.text = "$originName → $targetDestName"
+
+        // Rush Hour & Headway indicator
+        val isWeekend = CommuteTimeResolver.isWeekend(now)
+        val isRushHour = !isWeekend && (
+            now.hour in 6..8 ||
+                (now.hour == 16 && now.minute >= 30) ||
+                now.hour in 17..19
+            )
+        val headwayMin = if (upcoming.size >= 2) {
+            val diff = ((upcoming[1].departureMinuteOfDay - upcoming[0].departureMinuteOfDay) + 1440) % 1440
+            diff.takeIf { it in 1..120 }
+        } else null
+        val rushLabel = if (isRushHour) tr("Jam Sibuk", "Rush Hour") else tr("Lancar", "Off-Peak")
+        tvHeroRushInfo.text = if (headwayMin != null) {
+            tr("$rushLabel • Kereta tiap ~$headwayMin mnt", "$rushLabel • Every ~$headwayMin min")
+        } else {
+            rushLabel
+        }
+        tvHeroRushInfo.setTextColor(
+            ContextCompat.getColor(
+                this,
+                if (isRushHour) R.color.poros_warning else R.color.poros_ink_muted
+            )
+        )
 
         if (dep != null) {
             tvHeroKaBadge.visibility = View.VISIBLE
@@ -889,7 +1002,7 @@ class MainActivity : AppCompatActivity() {
                 CrowdLevel.SEDANG -> tr("Sedang", "Moderate")
                 CrowdLevel.PADAT -> tr("Padat", "Crowded")
             }
-            val nextInfo = state.backupTimes.firstOrNull()?.let {
+            val nextInfo = upcoming.getOrNull(1)?.departureTimeWib?.let {
                 tr(" • Berikutnya $it", " • Next $it")
             } ?: ""
             tvHeroSubtitle.text = tr(
@@ -2340,9 +2453,17 @@ class MainActivity : AppCompatActivity() {
         val strokeHero = (1.2f * resources.displayMetrics.density).toInt().coerceAtLeast(1)
 
         findViewById<View>(R.id.app_root).background = palette.buildLiquidCanvasDrawable(isDark)
+        splashOverlay.background = palette.buildLiquidCanvasDrawable(isDark)
         findViewById<View>(R.id.app_header).setBackgroundColor(spec.glassNavFill)
+        findViewById<View>(R.id.clock_glass_pill).background =
+            palette.buildGlassDrawable(isDark, dp(14).toFloat(), isHero = false, strokePx = stroke1)
         findViewById<View>(R.id.bottom_nav).background =
             palette.buildNavGlassDrawable(isDark, dp(22).toFloat(), stroke1)
+        // Ensure crisp status/nav bar icon contrast across Light, Dark, and Mono AMOLED Black
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !isDark
+            isAppearanceLightNavigationBars = !isDark
+        }
         heroNextTrainCard.background =
             palette.buildGlassDrawable(isDark, dp(22).toFloat(), isHero = true, strokePx = strokeHero)
         activeTripCard.background = palette.buildBannerDrawable(isDark, dp(18).toFloat())
