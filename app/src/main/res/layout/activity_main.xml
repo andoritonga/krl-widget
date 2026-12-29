@@ -199,21 +199,17 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:text="Menuju Manggarai • 65%"
+                        android:text="Berikutnya: Manggarai"
                         android:textColor="#FFFFFF"
                         android:textSize="17sp"
                         android:textStyle="bold" />
 
-                    <ProgressBar
-                        android:id="@+id/pb_trip_progress"
-                        style="?android:attr/progressBarStyleHorizontal"
+                    <!-- CRRC-Style Animated PIDS Route Strip -->
+                    <com.ando.krlwidget.ui.TrainPidsView
+                        android:id="@+id/train_pids_view"
                         android:layout_width="match_parent"
-                        android:layout_height="8dp"
-                        android:layout_marginTop="10dp"
-                        android:max="1000"
-                        android:progress="450"
-                        android:progressBackgroundTint="#44FFFFFF"
-                        android:progressTint="#FFFFFF" />
+                        android:layout_height="92dp"
+                        android:layout_marginTop="10dp" />
 
                     <TextView
                         android:id="@+id/tv_trip_eta"

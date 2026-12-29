@@ -100,7 +100,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var activeTripCard: View
     private lateinit var tvTripBadge: TextView
     private lateinit var tvTripPosition: TextView
-    private lateinit var pbTripProgress: ProgressBar
+    private lateinit var trainPidsView: TrainPidsView
     private lateinit var tvTripEta: TextView
     private lateinit var tvOriginLabel: TextView
     private lateinit var tvDestLabel: TextView
@@ -297,7 +297,7 @@ class MainActivity : AppCompatActivity() {
         activeTripCard = findViewById(R.id.active_trip_card)
         tvTripBadge = findViewById(R.id.tv_trip_badge)
         tvTripPosition = findViewById(R.id.tv_trip_position)
-        pbTripProgress = findViewById(R.id.pb_trip_progress)
+        trainPidsView = findViewById(R.id.train_pids_view)
         tvTripEta = findViewById(R.id.tv_trip_eta)
         tvOriginLabel = findViewById(R.id.tv_origin_label)
         tvDestLabel = findViewById(R.id.tv_dest_label)
@@ -726,11 +726,29 @@ class MainActivity : AppCompatActivity() {
         fun selectPalette(pal: AppPalette) {
             performMicroHaptic(view)
             if (repo.getPalette() == pal) return
-            repo.setPalette(pal)
-            AppPalette.syncLauncherIcon(this, pal)
-            KrlScheduleWidgetProvider.refreshAllWidgets(this)
-            sheet.dismiss()
-            recreate()
+            AlertDialog.Builder(this)
+                .setTitle(tr("Terapkan Tema ${pal.label}?", "Apply ${pal.label} Theme?"))
+                .setMessage(
+                    tr(
+                        "Pilih 'Tema + Logo' untuk ikut mengganti warna logo KRL Kita di Home Screen (aplikasi akan dimuat ulang sebentar), atau 'Warna Saja' untuk perubahan instan tanpa menutup aplikasi.",
+                        "Choose 'Theme + Icon' to also update the KRL Kita icon on your Home Screen (app will restart briefly), or 'Colors Only' for an instant switch without restarting."
+                    )
+                )
+                .setPositiveButton(tr("Tema + Logo", "Theme + Icon")) { _, _ ->
+                    repo.setPalette(pal)
+                    AppPalette.syncLauncherIcon(this, pal)
+                    KrlScheduleWidgetProvider.refreshAllWidgets(this)
+                    sheet.dismiss()
+                    recreate()
+                }
+                .setNeutralButton(tr("Warna Saja", "Colors Only")) { _, _ ->
+                    repo.setPalette(pal)
+                    KrlScheduleWidgetProvider.refreshAllWidgets(this)
+                    sheet.dismiss()
+                    recreate()
+                }
+                .setNegativeButton(tr("Batal", "Cancel"), null)
+                .show()
         }
         btnPalMoss.setOnClickListener { selectPalette(AppPalette.SUICA_MOSS) }
         btnPalCrimson.setOnClickListener { selectPalette(AppPalette.CRIMSON) }
@@ -1214,6 +1232,32 @@ class MainActivity : AppCompatActivity() {
         val alightName = repo.getStationName(trip.alightCode)
         val alightTime = train.stops[alightIdx].timeWib
 
+        // Build compact 4-5 stop PIDS window (prev -> next -> upcoming -> alight)
+        fun buildPidsWindow(anchorIdx: Int): Pair<List<PidsStop>, Int> {
+            val routeStops = train.stops.subList(originIdx, alightIdx + 1)
+            val relAnchor = (anchorIdx - originIdx).coerceIn(0, routeStops.lastIndex)
+            if (routeStops.size <= 5) {
+                val list = routeStops.mapIndexed { idx, s ->
+                    PidsStop(s.stationCode, s.stationName, s.timeWib, idx == routeStops.lastIndex)
+                }
+                return list to relAnchor
+            }
+            val indices = linkedSetOf<Int>()
+            indices.add(relAnchor)
+            if (relAnchor + 1 <= routeStops.lastIndex) indices.add(relAnchor + 1)
+            if (relAnchor + 2 <= routeStops.lastIndex) indices.add(relAnchor + 2)
+            if (relAnchor + 3 <= routeStops.lastIndex && indices.size < 4) indices.add(relAnchor + 3)
+            indices.add(routeStops.lastIndex)
+            val sorted = indices.sorted()
+            val mapped = sorted.map { idx ->
+                val s = routeStops[idx]
+                PidsStop(s.stationCode, s.stationName, s.timeWib, idx == routeStops.lastIndex)
+            }
+            val mappedAnchor = sorted.indexOf(relAnchor).coerceAtLeast(0)
+            return mapped to mappedAnchor
+        }
+
+        val lineColor = train.line.colorInt()
         when {
             nowSec < startSec -> {
                 val minsToBoard = ((startSec - nowSec) + 59) / 60
@@ -1221,20 +1265,26 @@ class MainActivity : AppCompatActivity() {
                     "Menunggu naik di ${repo.getStationName(trip.originCode)} ($minsToBoard mnt)",
                     "Boarding at ${repo.getStationName(trip.originCode)} in $minsToBoard min"
                 )
-                pbTripProgress.progress = 20
+                val (pidsStops, _) = buildPidsWindow(originIdx)
+                trainPidsView.updatePids(pidsStops, 0, 0f, lineColor, tickCount, isBoarding = true)
                 tvTripEta.text = tr("Turun di $alightName • Tiba $alightTime WIB", "Alight at $alightName • ETA $alightTime WIB")
             }
             nowSec >= endSec -> {
                 tvTripPosition.text = tr("Sudah tiba di $alightName!", "Arrived at $alightName!")
-                pbTripProgress.progress = 1000
+                val (pidsStops, _) = buildPidsWindow((alightIdx - 1).coerceAtLeast(originIdx))
+                trainPidsView.updatePids(pidsStops, pidsStops.lastIndex, 1f, lineColor, tickCount, isArrived = true)
                 tvTripEta.text = tr("Perjalanan selesai • Ketuk Selesai untuk menutup", "Trip completed • Tap Stop to dismiss")
             }
             livePos != null -> {
-                val pctSeg = (livePos.segmentProgress * 100).toInt()
-                tvTripPosition.text = tr("Menuju ${livePos.toName} • $pctSeg%", "Approaching ${livePos.toName} • $pctSeg%")
-                val overall = ((nowSec - startSec).toFloat() / (endSec - startSec).coerceAtLeast(1).toFloat())
-                    .coerceIn(0f, 1f)
-                pbTripProgress.progress = (overall * 1000).toInt()
+                tvTripPosition.text = tr("Berikutnya: ${livePos.toName}", "Next Station: ${livePos.toName}")
+                val (pidsStops, anchorInWindow) = buildPidsWindow(livePos.currentStopIndex)
+                trainPidsView.updatePids(
+                    stops = pidsStops,
+                    activeFromIdx = anchorInWindow,
+                    segmentProgress = livePos.segmentProgress,
+                    lineColor = lineColor,
+                    pulseStep = tickCount
+                )
                 val remStops = (alightIdx - livePos.currentStopIndex).coerceAtLeast(1)
                 val remMins = ((endSec - nowSec) + 59) / 60
                 tvTripEta.text = tr(
@@ -1244,7 +1294,8 @@ class MainActivity : AppCompatActivity() {
             }
             else -> {
                 tvTripPosition.text = tr("Menuju $alightName", "En route to $alightName")
-                pbTripProgress.progress = 500
+                val (pidsStops, _) = buildPidsWindow(originIdx)
+                trainPidsView.updatePids(pidsStops, 0, 0.5f, lineColor, tickCount)
                 tvTripEta.text = tr("Estimasi tiba $alightTime WIB", "Estimated arrival $alightTime WIB")
             }
         }

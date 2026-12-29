@@ -4,7 +4,7 @@ Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline-firs
 
 ---
 
-## Ringkasan Fitur Utama (v1.11.5)
+## Ringkasan Fitur Utama (v1.11.6)
 
 ### 1. Tampilan, Animasi & 4 Tema Warna Menyeluruh
 - **Welcome Splash Screen (~650ms):** Logo pembuka KRL Kita (otomatis mengikuti warna ikon tema aktif) beserta sapaan sesuai waktu WIB (*Selamat Pagi / Siang / Sore / Malam*) dan mode Light/Dark aktif.
@@ -14,7 +14,7 @@ Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline-firs
   - Saat mode **Sedang di Kereta** aktif, rel mini di header otomatis menampilkan **progress perjalananmu sendiri** menuju stasiun turun di semua tab. Saat tidak sedang di kereta, rel mengikuti **Hero Card Beranda** (jendela 20 menit menuju keberangkatan, atau detik jam `00-59` jika jadwal hari ini sudah habis).
 - **Dynamic App Icon + 4 Tema Warna Menyeluruh (Android Native Themes):**
   - **Moss** (Hijau Pine Emerald), **Crimson** (Merah Commuter), **Plum** (Ungu Editorial), dan **Mono** (Monokrom Minimalis dengan **Pure AMOLED Black `#000000`** di Dark Mode).
-  - Mengubah tema tidak hanya menyelaraskan **100% seluruh halaman, kartu, input, border, Bottom Sheet, Mini Rail, dan keempat Home Screen Widget**, tetapi juga otomatis **mengganti warna logo aplikasi KRL Kita di launcher Android** (`<activity-alias>`) + dukungan Material You Monochrome (Android 13+).
+  - Mengubah tema dilengkapi dialog konfirmasi pilihan **"Tema + Logo"** (ikut mengganti warna ikon aplikasi di launcher Android dengan muat ulang singkat) atau **"Warna Saja"** (ganti warna seluruh halaman & widget secara instan tanpa restart).
 - **Liquid Glass Terukur & Transisi Kontekstual:**
   - Permukaan kaca semi-transparan dengan *specular top sheen* pada Hero Card, Grid Menu Cepat 2×2, dan **5-Tab Floating Bottom Navigation Bar** (*Beranda, Jadwal, Peta, Favorit, Setelan*).
   - Transisi *directional slide* saat masuk/kembali dari halaman Cari Rute, *fade-through* antar tab Bottom Bar, efek *press-scale* pada kartu kaca, serta *micro-haptic feedback* halus di interaksi utama.
@@ -72,7 +72,7 @@ Semua widget mendukung **Light & Dark Mode**, otomatis mengikuti **4 palet warna
 ---
 
 ### 6. Live Train Position Tracker & Notifikasi Cerdas
-- **Mode "Sedang di Kereta" + Lock Screen Ongoing Notification:** Ketuk *"Saya Naik Kereta Ini"* di Detail Perjalanan lalu pilih stasiun turun untuk memantau progress perjalanan secara live di Beranda, Widget 4×1, maupun sebagai notifikasi berjalan di Lock Screen (lengkap dengan tombol **Selesai**).
+- **Mode "Sedang di Kereta" bergaya PIDS KRL Modern (CRRC CLI-125) + Lock Screen Ongoing Notification:** Ketuk *"Saya Naik Kereta Ini"* di Detail Perjalanan lalu pilih stasiun turun. Kartu aktif di Beranda menampilkan **animasi PIDS horizontal** lengkap dengan siluet KRL berjalan mulus menuju stasiun berikutnya, chevron arah bergerak, indikator berkedip di stasiun berikutnya, penanda **TURUN**, sekaligus sinkron ke Mini Rel header, Widget 4×1, dan notifikasi berjalan di Lock Screen.
 - **Alarm Bangun 1 Stasiun Sebelum Turun:** Otomatis memasang pengingat saat kereta melintasi 1 stasiun sebelum stasiun tujuan agar tidak terlewat.
 - **Pengingat Keberangkatan + Tombol Aksi "KA Berikutnya":** Pasang pengingat 5, 10, atau 15 menit sebelum berangkat. Jika ketinggalan kereta saat notifikasi berbunyi, ketuk tombol **"KA Berikutnya"** langsung di notifikasi untuk otomatis memindahkan pengingat ke kereta selanjutnya tanpa perlu membuka aplikasi.
 - **Notifikasi Cek Update Otomatis Mingguan:** `WorkManager` mengecek rilis baru di GitHub Releases sekali seminggu (hanya saat ada internet) dan memberi notifikasi jika versi baru tersedia.
