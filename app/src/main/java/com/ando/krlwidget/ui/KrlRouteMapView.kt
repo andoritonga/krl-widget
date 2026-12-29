@@ -277,7 +277,7 @@ class KrlRouteMapView @JvmOverloads constructor(
         drawPolyline(KrlLine.TANGERANG, 5.2f, "DU", "RW", "BPR", "TNG")
         drawPolyline(KrlLine.RANGKAS, 5.2f, "THB", "KBY", "PDJ", "RU", "SRP", "PRP", "RK")
 
-        // Draw active route highlight glow following real station-by-station rail path
+        // Draw active route highlight WITHOUT overwriting the corridor's official color
         val highlightSet = highlightedStops.toSet()
         if (highlightedStops.size >= 2) {
             val ordered = highlightedStops.mapNotNull { stationByCode[it] }
@@ -287,9 +287,10 @@ class KrlRouteMapView @JvmOverloads constructor(
                 for (st in ordered.drop(1)) {
                     p.lineTo(st.nx * sx, st.ny * sy)
                 }
-                linePaint.color = primaryColor
-                linePaint.alpha = 245
-                linePaint.strokeWidth = 7.6f * scale
+                // Crisp inner white rail core so the corridor's true color (e.g. Cikarang Blue) stays unmistakable
+                linePaint.color = Color.WHITE
+                linePaint.alpha = 215
+                linePaint.strokeWidth = 2.0f * scale
                 canvas.drawPath(p, linePaint)
             }
         }

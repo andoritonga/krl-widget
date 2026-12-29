@@ -548,9 +548,9 @@ class MainActivity : AppCompatActivity() {
         val btnLight = view.findViewById<TextView>(R.id.btn_theme_light)
         val btnDark = view.findViewById<TextView>(R.id.btn_theme_dark)
         val btnPalMoss = view.findViewById<TextView>(R.id.btn_palette_moss)
-        val btnPalTerra = view.findViewById<TextView>(R.id.btn_palette_terracotta)
-        val btnPalSage = view.findViewById<TextView>(R.id.btn_palette_sage)
-        val btnPalAmber = view.findViewById<TextView>(R.id.btn_palette_amber)
+        val btnPalCrimson = view.findViewById<TextView>(R.id.btn_palette_crimson)
+        val btnPalPlum = view.findViewById<TextView>(R.id.btn_palette_plum)
+        val btnPalMono = view.findViewById<TextView>(R.id.btn_palette_mono)
         val w44Value = view.findViewById<TextView>(R.id.settings_w44_value)
         val pergiValue = view.findViewById<TextView>(R.id.settings_pergi_value)
         val pulangValue = view.findViewById<TextView>(R.id.settings_pulang_value)
@@ -568,9 +568,9 @@ class MainActivity : AppCompatActivity() {
             val current = repo.getPalette()
             val pairs = listOf(
                 AppPalette.SUICA_MOSS to btnPalMoss,
-                AppPalette.TERRACOTTA to btnPalTerra,
-                AppPalette.NORDIC_SAGE to btnPalSage,
-                AppPalette.GRAPHITE_AMBER to btnPalAmber
+                AppPalette.CRIMSON to btnPalCrimson,
+                AppPalette.PLUM to btnPalPlum,
+                AppPalette.MONO to btnPalMono
             )
             pairs.forEach { (pal, btn) ->
                 val active = pal == current
@@ -669,9 +669,9 @@ class MainActivity : AppCompatActivity() {
             refreshPaletteButtons()
         }
         btnPalMoss.setOnClickListener { selectPalette(AppPalette.SUICA_MOSS) }
-        btnPalTerra.setOnClickListener { selectPalette(AppPalette.TERRACOTTA) }
-        btnPalSage.setOnClickListener { selectPalette(AppPalette.NORDIC_SAGE) }
-        btnPalAmber.setOnClickListener { selectPalette(AppPalette.GRAPHITE_AMBER) }
+        btnPalCrimson.setOnClickListener { selectPalette(AppPalette.CRIMSON) }
+        btnPalPlum.setOnClickListener { selectPalette(AppPalette.PLUM) }
+        btnPalMono.setOnClickListener { selectPalette(AppPalette.MONO) }
 
         view.findViewById<View>(R.id.settings_row_pin_widget).setOnClickListener {
             sheet.dismiss()
@@ -1454,6 +1454,65 @@ class MainActivity : AppCompatActivity() {
 
         mapStationDepartures.removeAllViews()
         val dp = resources.displayMetrics.density
+
+        // Preview remaining upcoming stops + arrival WIB times directly in the bottom map panel
+        val remainingStops = lt.train.stops.drop(lt.currentStopIndex + 1)
+        if (remainingStops.isNotEmpty()) {
+            mapStationDepartures.addView(TextView(this).apply {
+                text = tr(
+                    "SISA PERHENTIAN (${remainingStops.size} STASIUN)",
+                    "UPCOMING STOPS (${remainingStops.size} STATIONS)"
+                )
+                textSize = 11f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
+                setPadding(0, (4 * dp).toInt(), 0, (6 * dp).toInt())
+            })
+            val previewList = remainingStops.take(5)
+            for ((idx, stop) in previewList.withIndex()) {
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, (4 * dp).toInt(), 0, (4 * dp).toInt())
+                }
+                row.addView(TextView(this).apply {
+                    text = if (idx == 0) "● ${stop.stationName}" else "○ ${stop.stationName}"
+                    textSize = 13f
+                    setTypeface(null, if (idx == 0) Typeface.BOLD else Typeface.NORMAL)
+                    setTextColor(
+                        ContextCompat.getColor(
+                            this@MainActivity,
+                            if (idx == 0) R.color.poros_ink_primary else R.color.poros_ink_secondary
+                        )
+                    )
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                })
+                row.addView(TextView(this).apply {
+                    text = "${stop.timeWib} WIB"
+                    textSize = 12f
+                    setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
+                    setTextColor(repo.getPalette().spec(AppPalette.isNightMode(this@MainActivity)).accentInk)
+                })
+                mapStationDepartures.addView(row)
+            }
+            if (remainingStops.size > 5) {
+                val lastStop = remainingStops.last()
+                mapStationDepartures.addView(TextView(this).apply {
+                    text = tr(
+                        "+${remainingStops.size - 5} stasiun lagi hingga ${lastStop.stationName} (${lastStop.timeWib} WIB)",
+                        "+${remainingStops.size - 5} more stops to ${lastStop.stationName} (${lastStop.timeWib} WIB)"
+                    )
+                    textSize = 12f
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
+                    setPadding(0, (2 * dp).toInt(), 0, (8 * dp).toInt())
+                })
+            } else {
+                mapStationDepartures.addView(View(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(1, (8 * dp).toInt())
+                })
+            }
+        }
+
         val cta = TextView(this).apply {
             text = tr(
                 "🚆 Lihat Detail & Lacak KA ${lt.train.shortKaNumber()}",
@@ -1463,7 +1522,7 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.WHITE)
-            setBackgroundResource(R.drawable.poros_banner_bg)
+            background = repo.getPalette().buildBannerDrawable(AppPalette.isNightMode(this@MainActivity), 14 * dp)
             setPadding((12 * dp).toInt(), (11 * dp).toInt(), (12 * dp).toInt(), (11 * dp).toInt())
             isClickable = true
             isFocusable = true
@@ -2292,18 +2351,27 @@ class MainActivity : AppCompatActivity() {
             R.id.tile_menu_cari_rute,
             R.id.tile_menu_jadwal,
             R.id.tile_menu_peta,
-            R.id.tile_menu_favorit,
-            R.id.btn_back_from_search
+            R.id.tile_menu_favorit
         )
         for (id in tileIds) {
-            findViewById<View>(id).background =
+            val tile = findViewById<LinearLayout>(id)
+            tile.background =
                 palette.buildGlassDrawable(isDark, dp(18).toFloat(), isHero = false, strokePx = stroke1)
+            val iconHolder = tile.getChildAt(0) as? android.widget.FrameLayout
+            iconHolder?.background = palette.buildSoftChipDrawable(isDark, dp(12).toFloat())
+            val iconImg = iconHolder?.getChildAt(0) as? ImageView
+            iconImg?.setColorFilter(spec.accentInk)
         }
+        findViewById<View>(R.id.btn_back_from_search).background =
+            palette.buildGlassDrawable(isDark, dp(18).toFloat(), isHero = false, strokePx = stroke1)
 
         tvHeroCountdown.setTextColor(spec.accentInk)
         tvHeroModeBadge.setTextColor(spec.accentInk)
         tvHeroModeBadge.background = palette.buildSoftChipDrawable(isDark, dp(12).toFloat())
         findViewById<TextView>(R.id.btn_home_fav_all).setTextColor(spec.accentInk)
+        findViewById<TextView>(R.id.tv_save_fav_label).setTextColor(spec.accentInk)
+        findViewById<TextView>(R.id.tv_jadwal_change_btn).setTextColor(spec.accentInk)
+        findViewById<TextView>(R.id.btn_map_reset_zoom).setTextColor(spec.accentInk)
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()

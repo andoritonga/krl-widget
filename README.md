@@ -4,10 +4,10 @@ Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline-firs
 
 ---
 
-## Fitur Utama (v1.11.0)
+## Fitur Utama (v1.11.1)
 
 ### 1. Commuter Dashboard, Liquid Glass UI & 4 Palet Warna
-- **Theme Picker 4 Palet Warna (App & Widget):** Ganti suasana warna kapan saja dari menu Pengaturan antara **Suica Moss**, **Terracotta Stone**, **Nordic Sage**, dan **Graphite Amber** (masing-masing mendukung **Light & Dark Mode** penuh hingga ke seluruh Home Screen Widget).
+- **Theme Picker 4 Palet Warna (App & Widget):** Ganti suasana warna kapan saja dari menu Pengaturan antara **Moss** (Hijau Pine Emerald), **Crimson** (Merah Commuter), **Plum** (Ungu Editorial), dan **Mono** (Monokrom Minimalis dengan **Pure AMOLED Black `#000000`** di Dark Mode) yang langsung menyelaraskan tampilan aplikasi sekaligus seluruh Home Screen Widget.
 - **Hero Liquid Glass Card ("Kereta Berikutnya"):** Otomatis menampilkan 1 kereta terdekat sesuai jam WIB (Pagi: rute Pergi, Siang/Sore: rute Pulang) lengkap dengan badge KA, peron, kepadatan, dan countdown.
 - **Menu Cepat 2×2 & Favorit Cepat:** Akses satu ketukan ke **Cari Rute**, **Jadwal Stasiun**, **Peta Live**, dan **Rute Favorit**, ditambah pratinjau 2 rute favorit teratas di Beranda.
 - **Halaman Cari Rute Terpisah & Transisi Kontekstual:** *Directional slide* saat masuk/kembali dari Cari Rute, *fade-through* antar tab pada **Floating Liquid Glass Bottom Bar**, dan *tactile press-scale* pada kartu kaca.
@@ -32,7 +32,7 @@ Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline-firs
 - **Live Train Position Tracker ("Sedang di Kereta"):** Progress perjalanan real-time antar stasiun di Beranda, **notifikasi berjalan di Lock Screen**, dan **alarm otomatis 1 stasiun sebelum stasiun turun**.
 
 ### 5. Interactive Zoomable Metro Map, Tab Jadwal Independen & Pengaturan Terpadu
-- **Peta Rute Interaktif:** *Pinch-to-zoom*, *pan*, titik kereta bergerak live sesuai jam WIB, serta panduan peron hub & integrasi antarmoda (`MRT`, `LRT`, `KA Bandara`, `TransJakarta`).
+- **Peta Rute Interaktif:** *Pinch-to-zoom*, *pan*, warna koridor resmi terjaga (Cikarang biru, Bogor merah, Rangkas hijau, Tangerang cokelat, Priok pink), titik kereta bergerak live lengkap dengan **preview sisa stasiun & jam tiba** saat kereta diketuk, serta panduan peron hub & integrasi antarmoda (`MRT`, `LRT`, `KA Bandara`, `TransJakarta`).
 - **Tab Jadwal Independen:** Pemilih stasiun terpisah, filter jam cepat, dan toggle tampilan **Kartu** atau **Ringkas**.
 - **Menu Pengaturan (`⚙` Bottom Sheet):** Toggle **Bahasa (ID/EN)**, **Tema (Terang/Gelap)**, **Palet Warna (4 tema)**, seluruh konfigurasi **Home Screen Widget**, dan tombol **Cek Update**.
 
@@ -40,7 +40,7 @@ Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline-firs
 
 ## Tech Stack
 - **Language:** Kotlin (Android Native, `minSdk 26` / `targetSdk 35`)
-- **UI:** 4-Palette Theme Engine (Suica Moss / Terracotta / Nordic Sage / Graphite Amber), Measured Liquid Glass Surfaces, GPU-Composited Contextual Transitions, Custom Canvas Metro Map, Material 3 Bottom Sheet, Edge-to-Edge WindowInsets
+- **UI:** 4-Palette Theme Engine (Moss / Crimson / Plum / Mono AMOLED Black), Measured Liquid Glass Surfaces, GPU-Composited Contextual Transitions, Custom Canvas Metro Map, Material 3 Bottom Sheet, Edge-to-Edge WindowInsets
 - **Widgets & Background:** Android `AppWidgetProvider` (`RemoteViews` 4×1, 2×2, 4×2, 4×4), `AlarmManager`, `WorkManager`
 - **Data:** Bundled `gapeka_2026.json` (GAPEKA 2026 Update 7 Desember 2026)
 - **CI/CD:** GitHub Actions otomatis build Signed Release APK & publish GitHub Releases

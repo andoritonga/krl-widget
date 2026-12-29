@@ -34,160 +34,161 @@ enum class AppPalette(
 ) {
     SUICA_MOSS(
         id = "suica_moss",
-        label = "Suica Moss",
+        label = "Moss",
         swatchLight = Color.parseColor("#1E7A56"),
         swatchDark = Color.parseColor("#54DB9F"),
         widgetCardDrawable = R.drawable.widget_card_bg
     ),
-    TERRACOTTA(
-        id = "terracotta",
-        label = "Terracotta",
-        swatchLight = Color.parseColor("#C8553D"),
-        swatchDark = Color.parseColor("#E87A5D"),
-        widgetCardDrawable = R.drawable.widget_card_bg_terracotta
+    CRIMSON(
+        id = "crimson",
+        label = "Crimson",
+        swatchLight = Color.parseColor("#B8293D"),
+        swatchDark = Color.parseColor("#F26B7A"),
+        widgetCardDrawable = R.drawable.widget_card_bg_crimson
     ),
-    NORDIC_SAGE(
-        id = "nordic_sage",
-        label = "Nordic Sage",
-        swatchLight = Color.parseColor("#2F6F62"),
-        swatchDark = Color.parseColor("#5AC2AD"),
-        widgetCardDrawable = R.drawable.widget_card_bg_sage
+    PLUM(
+        id = "plum",
+        label = "Plum",
+        swatchLight = Color.parseColor("#7B3F8C"),
+        swatchDark = Color.parseColor("#C68BFF"),
+        widgetCardDrawable = R.drawable.widget_card_bg_plum
     ),
-    GRAPHITE_AMBER(
-        id = "graphite_amber",
-        label = "Graphite",
-        swatchLight = Color.parseColor("#C97A10"),
-        swatchDark = Color.parseColor("#F5B041"),
-        widgetCardDrawable = R.drawable.widget_card_bg_amber
+    MONO(
+        id = "mono",
+        label = "Mono",
+        swatchLight = Color.parseColor("#27272A"),
+        swatchDark = Color.parseColor("#F4F4F5"),
+        widgetCardDrawable = R.drawable.widget_card_bg_mono
     );
 
     fun spec(isDark: Boolean): PaletteSpec = when (this) {
         SUICA_MOSS -> if (!isDark) PaletteSpec(
             bgStart = Color.parseColor("#F7F5EE"),
-            bgMid = Color.parseColor("#EEF1E8"),
-            bgEnd = Color.parseColor("#E1EBE4"),
+            bgMid = Color.parseColor("#ECF2EA"),
+            bgEnd = Color.parseColor("#DCEAE1"),
             accent = Color.parseColor("#1E7A56"),
             accentInk = Color.parseColor("#186A4A"),
             accentSoft = Color.parseColor("#DDF2E8"),
             glassFill = Color.parseColor("#C8FFFFFF"),
-            glassHeroFill = Color.parseColor("#D6FCFFFD"),
+            glassHeroFill = Color.parseColor("#D8F7FFF9"),
             glassNavFill = Color.parseColor("#DCFFFEFA"),
             glassSheen = Color.parseColor("#B8FFFFFF"),
             glassBorder = Color.parseColor("#88FFFFFF"),
-            glassHeroBorder = Color.parseColor("#521E7A56"),
+            glassHeroBorder = Color.parseColor("#581E7A56"),
             bannerStart = Color.parseColor("#1E7A56"),
             bannerEnd = Color.parseColor("#13543B")
         ) else PaletteSpec(
-            bgStart = Color.parseColor("#0F1411"),
-            bgMid = Color.parseColor("#141C17"),
-            bgEnd = Color.parseColor("#1A261F"),
+            bgStart = Color.parseColor("#0E1511"),
+            bgMid = Color.parseColor("#131F18"),
+            bgEnd = Color.parseColor("#192B21"),
             accent = Color.parseColor("#289368"),
             accentInk = Color.parseColor("#54DB9F"),
-            accentSoft = Color.parseColor("#1A3B2C"),
-            glassFill = Color.parseColor("#BA1E2822"),
-            glassHeroFill = Color.parseColor("#CC1E2C24"),
-            glassNavFill = Color.parseColor("#DC17201B"),
-            glassSheen = Color.parseColor("#248BE5B8"),
-            glassBorder = Color.parseColor("#2E8BE5B8"),
-            glassHeroBorder = Color.parseColor("#524CD49A"),
+            accentSoft = Color.parseColor("#183B2B"),
+            glassFill = Color.parseColor("#BE1C2A22"),
+            glassHeroFill = Color.parseColor("#D01E3026"),
+            glassNavFill = Color.parseColor("#E015201A"),
+            glassSheen = Color.parseColor("#268BE5B8"),
+            glassBorder = Color.parseColor("#348BE5B8"),
+            glassHeroBorder = Color.parseColor("#5C54DB9F"),
             bannerStart = Color.parseColor("#289368"),
-            bannerEnd = Color.parseColor("#165E41")
+            bannerEnd = Color.parseColor("#14593D")
         )
 
-        TERRACOTTA -> if (!isDark) PaletteSpec(
-            bgStart = Color.parseColor("#F8F4EF"),
-            bgMid = Color.parseColor("#F2EAE0"),
-            bgEnd = Color.parseColor("#EBE0D4"),
-            accent = Color.parseColor("#C8553D"),
-            accentInk = Color.parseColor("#B0442E"),
-            accentSoft = Color.parseColor("#FAE4DF"),
-            glassFill = Color.parseColor("#C8FFFDF9"),
-            glassHeroFill = Color.parseColor("#D8FFFAF5"),
-            glassNavFill = Color.parseColor("#DCFFFDF9"),
-            glassSheen = Color.parseColor("#B8FFFFFF"),
-            glassBorder = Color.parseColor("#88FFFFFF"),
-            glassHeroBorder = Color.parseColor("#52C8553D"),
-            bannerStart = Color.parseColor("#C8553D"),
-            bannerEnd = Color.parseColor("#9A3A26")
-        ) else PaletteSpec(
-            bgStart = Color.parseColor("#171311"),
-            bgMid = Color.parseColor("#1F1916"),
-            bgEnd = Color.parseColor("#271F1A"),
-            accent = Color.parseColor("#D9644A"),
-            accentInk = Color.parseColor("#F08B71"),
-            accentSoft = Color.parseColor("#3D221B"),
-            glassFill = Color.parseColor("#BA2A211D"),
-            glassHeroFill = Color.parseColor("#CC30251F"),
-            glassNavFill = Color.parseColor("#DC201A17"),
-            glassSheen = Color.parseColor("#24F08B71"),
-            glassBorder = Color.parseColor("#2EF08B71"),
-            glassHeroBorder = Color.parseColor("#52E87A5D"),
-            bannerStart = Color.parseColor("#C8553D"),
-            bannerEnd = Color.parseColor("#8A3422")
-        )
-
-        NORDIC_SAGE -> if (!isDark) PaletteSpec(
-            bgStart = Color.parseColor("#EEF3F1"),
-            bgMid = Color.parseColor("#E6EEEB"),
-            bgEnd = Color.parseColor("#DAE6E1"),
-            accent = Color.parseColor("#2F6F62"),
-            accentInk = Color.parseColor("#245C51"),
-            accentSoft = Color.parseColor("#DCEFE9"),
+        CRIMSON -> if (!isDark) PaletteSpec(
+            bgStart = Color.parseColor("#FCF5F5"),
+            bgMid = Color.parseColor("#F8EAEB"),
+            bgEnd = Color.parseColor("#F2DCDF"),
+            accent = Color.parseColor("#B8293D"),
+            accentInk = Color.parseColor("#9E1F32"),
+            accentSoft = Color.parseColor("#FCE0E4"),
             glassFill = Color.parseColor("#C8FFFFFF"),
-            glassHeroFill = Color.parseColor("#D8F8FCFA"),
-            glassNavFill = Color.parseColor("#DCFAFCFB"),
+            glassHeroFill = Color.parseColor("#DCFFF8F9"),
+            glassNavFill = Color.parseColor("#E0FFFDFD"),
             glassSheen = Color.parseColor("#B8FFFFFF"),
             glassBorder = Color.parseColor("#88FFFFFF"),
-            glassHeroBorder = Color.parseColor("#522F6F62"),
-            bannerStart = Color.parseColor("#2F6F62"),
-            bannerEnd = Color.parseColor("#1E4D44")
+            glassHeroBorder = Color.parseColor("#58B8293D"),
+            bannerStart = Color.parseColor("#B8293D"),
+            bannerEnd = Color.parseColor("#821828")
         ) else PaletteSpec(
-            bgStart = Color.parseColor("#121817"),
-            bgMid = Color.parseColor("#17201E"),
-            bgEnd = Color.parseColor("#1D2927"),
-            accent = Color.parseColor("#3B8D7D"),
-            accentInk = Color.parseColor("#5AC2AD"),
-            accentSoft = Color.parseColor("#1C3833"),
-            glassFill = Color.parseColor("#BA1F2B29"),
-            glassHeroFill = Color.parseColor("#CC21312E"),
-            glassNavFill = Color.parseColor("#DC182220"),
-            glassSheen = Color.parseColor("#245AC2AD"),
-            glassBorder = Color.parseColor("#2E5AC2AD"),
-            glassHeroBorder = Color.parseColor("#525AC2AD"),
-            bannerStart = Color.parseColor("#358273"),
-            bannerEnd = Color.parseColor("#1D4E45")
+            bgStart = Color.parseColor("#180E10"),
+            bgMid = Color.parseColor("#231317"),
+            bgEnd = Color.parseColor("#2E181E"),
+            accent = Color.parseColor("#C93449"),
+            accentInk = Color.parseColor("#F26B7A"),
+            accentSoft = Color.parseColor("#421922"),
+            glassFill = Color.parseColor("#BE2E1A1F"),
+            glassHeroFill = Color.parseColor("#D0361E24"),
+            glassNavFill = Color.parseColor("#E0221317"),
+            glassSheen = Color.parseColor("#26F26B7A"),
+            glassBorder = Color.parseColor("#34F26B7A"),
+            glassHeroBorder = Color.parseColor("#5CF26B7A"),
+            bannerStart = Color.parseColor("#B8293D"),
+            bannerEnd = Color.parseColor("#7A1625")
         )
 
-        GRAPHITE_AMBER -> if (!isDark) PaletteSpec(
-            bgStart = Color.parseColor("#F5F4F0"),
-            bgMid = Color.parseColor("#EEEDE7"),
-            bgEnd = Color.parseColor("#E5E3DA"),
-            accent = Color.parseColor("#C97A10"),
-            accentInk = Color.parseColor("#A86308"),
-            accentSoft = Color.parseColor("#FAECD6"),
-            glassFill = Color.parseColor("#CCFFFFFF"),
-            glassHeroFill = Color.parseColor("#DCFFFEFA"),
-            glassNavFill = Color.parseColor("#E0FFFEFA"),
+        PLUM -> if (!isDark) PaletteSpec(
+            bgStart = Color.parseColor("#F9F5FC"),
+            bgMid = Color.parseColor("#F1E9F8"),
+            bgEnd = Color.parseColor("#E7DBF2"),
+            accent = Color.parseColor("#7B3F8C"),
+            accentInk = Color.parseColor("#652F75"),
+            accentSoft = Color.parseColor("#EFE0FA"),
+            glassFill = Color.parseColor("#C8FFFFFF"),
+            glassHeroFill = Color.parseColor("#DCFCF8FF"),
+            glassNavFill = Color.parseColor("#E0FEFCFF"),
             glassSheen = Color.parseColor("#B8FFFFFF"),
             glassBorder = Color.parseColor("#88FFFFFF"),
-            glassHeroBorder = Color.parseColor("#52C97A10"),
-            bannerStart = Color.parseColor("#C97A10"),
-            bannerEnd = Color.parseColor("#935607")
+            glassHeroBorder = Color.parseColor("#587B3F8C"),
+            bannerStart = Color.parseColor("#7B3F8C"),
+            bannerEnd = Color.parseColor("#532461")
         ) else PaletteSpec(
-            bgStart = Color.parseColor("#141413"),
-            bgMid = Color.parseColor("#1A1917"),
-            bgEnd = Color.parseColor("#22201C"),
-            accent = Color.parseColor("#D98C1A"),
-            accentInk = Color.parseColor("#F5B041"),
-            accentSoft = Color.parseColor("#3B2C12"),
-            glassFill = Color.parseColor("#BA252421"),
-            glassHeroFill = Color.parseColor("#CC2B2924"),
-            glassNavFill = Color.parseColor("#DC1C1B19"),
-            glassSheen = Color.parseColor("#24F5B041"),
-            glassBorder = Color.parseColor("#2EF5B041"),
-            glassHeroBorder = Color.parseColor("#52F5B041"),
-            bannerStart = Color.parseColor("#C97A10"),
-            bannerEnd = Color.parseColor("#8C5208")
+            bgStart = Color.parseColor("#140F1A"),
+            bgMid = Color.parseColor("#1C1425"),
+            bgEnd = Color.parseColor("#251A31"),
+            accent = Color.parseColor("#8E4BA3"),
+            accentInk = Color.parseColor("#C68BFF"),
+            accentSoft = Color.parseColor("#351D47"),
+            glassFill = Color.parseColor("#BE261C33"),
+            glassHeroFill = Color.parseColor("#D02E213D"),
+            glassNavFill = Color.parseColor("#E01B1424"),
+            glassSheen = Color.parseColor("#26C68BFF"),
+            glassBorder = Color.parseColor("#34C68BFF"),
+            glassHeroBorder = Color.parseColor("#5CC68BFF"),
+            bannerStart = Color.parseColor("#7B3F8C"),
+            bannerEnd = Color.parseColor("#4D205C")
+        )
+
+        // Minimalist Monochrome — Pure AMOLED Black (#000000) in Dark Mode
+        MONO -> if (!isDark) PaletteSpec(
+            bgStart = Color.parseColor("#F7F7F7"),
+            bgMid = Color.parseColor("#EFEFEF"),
+            bgEnd = Color.parseColor("#E5E5E5"),
+            accent = Color.parseColor("#27272A"),
+            accentInk = Color.parseColor("#18181B"),
+            accentSoft = Color.parseColor("#E4E4E7"),
+            glassFill = Color.parseColor("#CCFFFFFF"),
+            glassHeroFill = Color.parseColor("#E0FFFFFF"),
+            glassNavFill = Color.parseColor("#E4FFFFFF"),
+            glassSheen = Color.parseColor("#B8FFFFFF"),
+            glassBorder = Color.parseColor("#99FFFFFF"),
+            glassHeroBorder = Color.parseColor("#4827272A"),
+            bannerStart = Color.parseColor("#27272A"),
+            bannerEnd = Color.parseColor("#09090B")
+        ) else PaletteSpec(
+            bgStart = Color.parseColor("#000000"),
+            bgMid = Color.parseColor("#000000"),
+            bgEnd = Color.parseColor("#080808"),
+            accent = Color.parseColor("#3F3F46"),
+            accentInk = Color.parseColor("#F4F4F5"),
+            accentSoft = Color.parseColor("#1F1F23"),
+            glassFill = Color.parseColor("#D4121214"),
+            glassHeroFill = Color.parseColor("#E0161618"),
+            glassNavFill = Color.parseColor("#EC0A0A0C"),
+            glassSheen = Color.parseColor("#20FFFFFF"),
+            glassBorder = Color.parseColor("#2EFFFFFF"),
+            glassHeroBorder = Color.parseColor("#52FFFFFF"),
+            bannerStart = Color.parseColor("#27272A"),
+            bannerEnd = Color.parseColor("#111113")
         )
     }
 

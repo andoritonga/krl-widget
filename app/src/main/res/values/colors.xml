@@ -69,13 +69,13 @@
     <color name="widget_brand_link">#186A4A</color>
 
     <!-- Alternate Palette Widget Glass Surfaces (Light) -->
-    <color name="widget_surface_terracotta">#E8FAF4EE</color>
-    <color name="widget_sheen_terracotta">#CCFFFFFF</color>
-    <color name="widget_border_terracotta">#48C8553D</color>
-    <color name="widget_surface_sage">#E6F1F6F4</color>
-    <color name="widget_sheen_sage">#CCFFFFFF</color>
-    <color name="widget_border_sage">#482F6F62</color>
-    <color name="widget_surface_amber">#E8F7F6F0</color>
-    <color name="widget_sheen_amber">#CCFFFFFF</color>
-    <color name="widget_border_amber">#48C97A10</color>
+    <color name="widget_surface_crimson">#EAFBF2F3</color>
+    <color name="widget_sheen_crimson">#CCFFFFFF</color>
+    <color name="widget_border_crimson">#52B8293D</color>
+    <color name="widget_surface_plum">#EAF7F1FC</color>
+    <color name="widget_sheen_plum">#CCFFFFFF</color>
+    <color name="widget_border_plum">#527B3F8C</color>
+    <color name="widget_surface_mono">#ECFFFFFF</color>
+    <color name="widget_sheen_mono">#CCFFFFFF</color>
+    <color name="widget_border_mono">#4827272A</color>
 </resources>
