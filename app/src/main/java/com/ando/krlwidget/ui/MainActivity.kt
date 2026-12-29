@@ -40,6 +40,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.ando.krlwidget.R
 import com.ando.krlwidget.data.ActiveTrip
+import com.ando.krlwidget.data.AppPalette
 import com.ando.krlwidget.data.AppStrings
 import com.ando.krlwidget.data.AppUpdateChecker
 import com.ando.krlwidget.data.CommuteTimeResolver
@@ -50,10 +51,12 @@ import com.ando.krlwidget.data.KrlLine
 import com.ando.krlwidget.data.LiveTrainPosition
 import com.ando.krlwidget.data.ScheduleRepository
 import com.ando.krlwidget.data.StationHubDirectory
+import com.ando.krlwidget.data.StationLocationHelper
 import com.ando.krlwidget.data.TransitRouteOption
 import com.ando.krlwidget.data.UrgencyLevel
 import com.ando.krlwidget.widget.KrlScheduleWidgetProvider
 import com.ando.krlwidget.widget.KrlWidgetLargeProvider
+import com.ando.krlwidget.widget.KrlWidgetSlimProvider
 import com.ando.krlwidget.widget.KrlWidgetSmallProvider
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import kotlinx.coroutines.CoroutineScope
@@ -146,6 +149,25 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private var pendingLocationAction: (() -> Unit)? = null
+    private val locationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        val granted = results[Manifest.permission.ACCESS_COARSE_LOCATION] == true ||
+            results[Manifest.permission.ACCESS_FINE_LOCATION] == true
+        val action = pendingLocationAction
+        pendingLocationAction = null
+        if (granted && action != null) {
+            action()
+        } else if (!granted) {
+            Toast.makeText(
+                this,
+                tr("Izin lokasi ditolak. Kamu tetap bisa memilih stasiun secara manual.", "Location permission denied. You can still pick stations manually."),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
     private var tickCount = 0
     private val liveTicker = object : Runnable {
         override fun run() {
@@ -180,6 +202,7 @@ class MainActivity : AppCompatActivity() {
         jadwalStationCode = selectedOrigin
 
         bindViews()
+        applySelectedPalette()
         setupListeners()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -524,6 +547,10 @@ class MainActivity : AppCompatActivity() {
         val btnEn = view.findViewById<TextView>(R.id.btn_lang_en)
         val btnLight = view.findViewById<TextView>(R.id.btn_theme_light)
         val btnDark = view.findViewById<TextView>(R.id.btn_theme_dark)
+        val btnPalMoss = view.findViewById<TextView>(R.id.btn_palette_moss)
+        val btnPalTerra = view.findViewById<TextView>(R.id.btn_palette_terracotta)
+        val btnPalSage = view.findViewById<TextView>(R.id.btn_palette_sage)
+        val btnPalAmber = view.findViewById<TextView>(R.id.btn_palette_amber)
         val w44Value = view.findViewById<TextView>(R.id.settings_w44_value)
         val pergiValue = view.findViewById<TextView>(R.id.settings_pergi_value)
         val pulangValue = view.findViewById<TextView>(R.id.settings_pulang_value)
@@ -537,10 +564,36 @@ class MainActivity : AppCompatActivity() {
             inactive.setTextColor(ContextCompat.getColor(this, R.color.poros_ink_primary))
         }
 
+        fun refreshPaletteButtons() {
+            val current = repo.getPalette()
+            val pairs = listOf(
+                AppPalette.SUICA_MOSS to btnPalMoss,
+                AppPalette.TERRACOTTA to btnPalTerra,
+                AppPalette.NORDIC_SAGE to btnPalSage,
+                AppPalette.GRAPHITE_AMBER to btnPalAmber
+            )
+            pairs.forEach { (pal, btn) ->
+                val active = pal == current
+                val swatch = if (isNight) pal.swatchDark else pal.swatchLight
+                if (active) {
+                    btn.background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        setColor(swatch)
+                        cornerRadius = dp(12).toFloat()
+                    }
+                    btn.setTextColor(if (isNight) Color.parseColor("#111513") else Color.WHITE)
+                } else {
+                    btn.setBackgroundResource(R.drawable.poros_input_bg)
+                    btn.setTextColor(swatch)
+                }
+            }
+        }
+
         fun refreshSheetLabels() {
             view.findViewById<TextView>(R.id.settings_title).text = tr("Pengaturan", "Settings")
             view.findViewById<TextView>(R.id.settings_lang_label).text = tr("BAHASA / LANGUAGE", "LANGUAGE / BAHASA")
             view.findViewById<TextView>(R.id.settings_theme_label).text = tr("TEMA TAMPILAN", "APPEARANCE THEME")
+            view.findViewById<TextView>(R.id.settings_palette_label).text = tr("PALET WARNA (APP & WIDGET)", "COLOR PALETTE (APP & WIDGETS)")
             btnLight.text = tr("Terang", "Light")
             btnDark.text = tr("Gelap", "Dark")
             view.findViewById<TextView>(R.id.settings_widget_label).text = tr("HOME SCREEN WIDGET", "HOME SCREEN WIDGETS")
@@ -560,6 +613,7 @@ class MainActivity : AppCompatActivity() {
 
             if (lang == AppStrings.LANG_EN) styleSegment(btnEn, btnId) else styleSegment(btnId, btnEn)
             if (isNight) styleSegment(btnDark, btnLight) else styleSegment(btnLight, btnDark)
+            refreshPaletteButtons()
 
             val wCode = repo.getWidgetStation()
             w44Value.text = "${repo.getStationName(wCode)} ($wCode)"
@@ -606,6 +660,18 @@ class MainActivity : AppCompatActivity() {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
             sheet.dismiss()
         }
+
+        fun selectPalette(pal: AppPalette) {
+            repo.setPalette(pal)
+            applySelectedPalette()
+            switchTab(activeTab)
+            KrlScheduleWidgetProvider.refreshAllWidgets(this)
+            refreshPaletteButtons()
+        }
+        btnPalMoss.setOnClickListener { selectPalette(AppPalette.SUICA_MOSS) }
+        btnPalTerra.setOnClickListener { selectPalette(AppPalette.TERRACOTTA) }
+        btnPalSage.setOnClickListener { selectPalette(AppPalette.NORDIC_SAGE) }
+        btnPalAmber.setOnClickListener { selectPalette(AppPalette.GRAPHITE_AMBER) }
 
         view.findViewById<View>(R.id.settings_row_pin_widget).setOnClickListener {
             sheet.dismiss()
@@ -722,7 +788,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        val activeColor = ContextCompat.getColor(this, R.color.poros_primary_ink)
+        val activeColor = repo.getPalette().spec(AppPalette.isNightMode(this)).accentInk
         val mutedColor = ContextCompat.getColor(this, R.color.poros_ink_muted)
 
         fun styleNav(iconId: Int, textId: Int, selected: Boolean, animatePop: Boolean) {
@@ -1873,7 +1939,10 @@ class MainActivity : AppCompatActivity() {
             trainId = item.train.shortKaNumber(),
             timeWib = item.departureTimeWib,
             minutesUntilDeparture = item.minutesUntil,
-            minutesBefore = minutesBefore
+            minutesBefore = minutesBefore,
+            originCode = item.originCode,
+            destCode = selectedDest,
+            departureMinuteOfDay = item.departureMinuteOfDay
         )
         val msg = if (ok) {
             tr(
@@ -1909,10 +1978,36 @@ class MainActivity : AppCompatActivity() {
         }
         container.addView(searchInput)
 
+        val nearbyContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (8 * dp).toInt() }
+        }
+
+        val btnNearest = TextView(this).apply {
+            text = tr("📍 Cari Stasiun Terdekat (Izin Sekali)", "📍 Find Nearest Station (Ask Each Time)")
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            val accent = repo.getPalette().spec(AppPalette.isNightMode(this@MainActivity)).accentInk
+            setTextColor(accent)
+            background = repo.getPalette().buildSoftChipDrawable(AppPalette.isNightMode(this@MainActivity), 12 * dp)
+            setPadding((12 * dp).toInt(), (10 * dp).toInt(), (12 * dp).toInt(), (10 * dp).toInt())
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (8 * dp).toInt() }
+        }
+        container.addView(btnNearest)
+        container.addView(nearbyContainer)
+
         val scroll = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                (340 * dp).toInt()
+                (310 * dp).toInt()
             ).apply { topMargin = (10 * dp).toInt() }
         }
         val listLayout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -1924,6 +2019,80 @@ class MainActivity : AppCompatActivity() {
             .setView(container)
             .setNegativeButton(tr("Batal", "Cancel"), null)
             .create()
+
+        fun detectNearestNow() {
+            val loc = StationLocationHelper.getOneShotLocation(this)
+            if (loc == null) {
+                Toast.makeText(
+                    this,
+                    tr("Lokasi belum tersedia. Pastikan GPS / Layanan Lokasi aktif.", "Location unavailable. Please enable GPS / Location Services."),
+                    Toast.LENGTH_LONG
+                ).show()
+                return
+            }
+            val nearest = StationLocationHelper.findNearestStations(loc.latitude, loc.longitude, repo, limit = 3)
+            nearbyContainer.removeAllViews()
+            nearbyContainer.visibility = View.VISIBLE
+            nearbyContainer.addView(TextView(this).apply {
+                text = tr("STASIUN TERDEKAT", "NEAREST STATIONS")
+                textSize = 11f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
+                setPadding((4 * dp).toInt(), 0, (4 * dp).toInt(), (4 * dp).toInt())
+            })
+            for (st in nearest) {
+                val distLabel = String.format(java.util.Locale.US, "%.1f km", st.distanceKm)
+                nearbyContainer.addView(TextView(this).apply {
+                    text = "${st.name} (${st.code}) • $distLabel"
+                    textSize = 14f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(repo.getPalette().spec(AppPalette.isNightMode(this@MainActivity)).accentInk)
+                    setBackgroundResource(R.drawable.poros_input_bg)
+                    setPadding((10 * dp).toInt(), (9 * dp).toInt(), (10 * dp).toInt(), (9 * dp).toInt())
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = (6 * dp).toInt() }
+                    setOnClickListener {
+                        dialog.dismiss()
+                        onSelected(st.code)
+                    }
+                })
+            }
+        }
+
+        // Always ask explicit user confirmation every single time before reading location
+        btnNearest.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(tr("Izin Lokasi Sekali Pakai", "One-Time Location Access"))
+                .setMessage(
+                    tr(
+                        "KRL Kita hanya membaca lokasi sekali sekarang untuk mencari 3 stasiun KRL terdekat. Tidak ada pelacakan lokasi di latar belakang.",
+                        "KRL Kita will read your location once right now to find the 3 nearest KRL stations. No background location tracking is ever used."
+                    )
+                )
+                .setPositiveButton(tr("Izinkan Sekali", "Allow Once")) { _, _ ->
+                    val hasCoarse = ContextCompat.checkSelfPermission(
+                        this, Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+                    val hasFine = ContextCompat.checkSelfPermission(
+                        this, Manifest.permission.ACCESS_FINE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (hasCoarse || hasFine) {
+                        detectNearestNow()
+                    } else {
+                        pendingLocationAction = { detectNearestNow() }
+                        locationPermissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_COARSE_LOCATION,
+                                Manifest.permission.ACCESS_FINE_LOCATION
+                            )
+                        )
+                    }
+                }
+                .setNegativeButton(tr("Batal", "Cancel"), null)
+                .show()
+        }
 
         fun populate(query: String) {
             listLayout.removeAllViews()
@@ -1975,6 +2144,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showPinWidgetPicker() {
         val options = arrayOf(
+            tr("Widget Ringkas (4×1) • Bar Minimalis", "Slim Widget (4×1) • Minimal Bar"),
             tr("Widget Kecil (2×2) • Auto Pergi / Pulang", "Small Widget (2×2) • Auto Commute"),
             tr("Widget Sedang (4×2) • 2 Rute Favorit", "Medium Widget (4×2) • Top 2 Favorites"),
             tr("Widget Besar (4×4) • Daftar Lengkap", "Large Widget (4×4) • Full Board")
@@ -1983,8 +2153,9 @@ class MainActivity : AppCompatActivity() {
             .setTitle(tr("Pasang Widget ke Home Screen", "Pin Widget to Home Screen"))
             .setItems(options) { _, which ->
                 val cls = when (which) {
-                    0 -> KrlWidgetSmallProvider::class.java
-                    2 -> KrlWidgetLargeProvider::class.java
+                    0 -> KrlWidgetSlimProvider::class.java
+                    1 -> KrlWidgetSmallProvider::class.java
+                    3 -> KrlWidgetLargeProvider::class.java
                     else -> KrlScheduleWidgetProvider::class.java
                 }
                 val manager = AppWidgetManager.getInstance(this)
@@ -2100,6 +2271,39 @@ class MainActivity : AppCompatActivity() {
         KrlLine.TANGERANG -> R.drawable.ka_pill_tangerang
         KrlLine.PRIOK -> R.drawable.ka_pill_priok
         KrlLine.ALL -> R.drawable.ka_pill_cikarang
+    }
+
+    private fun applySelectedPalette() {
+        val palette = repo.getPalette()
+        val isDark = AppPalette.isNightMode(this)
+        val spec = palette.spec(isDark)
+        val stroke1 = dp(1).coerceAtLeast(1)
+        val strokeHero = (1.2f * resources.displayMetrics.density).toInt().coerceAtLeast(1)
+
+        findViewById<View>(R.id.app_root).background = palette.buildLiquidCanvasDrawable(isDark)
+        findViewById<View>(R.id.app_header).setBackgroundColor(spec.glassNavFill)
+        findViewById<View>(R.id.bottom_nav).background =
+            palette.buildNavGlassDrawable(isDark, dp(22).toFloat(), stroke1)
+        heroNextTrainCard.background =
+            palette.buildGlassDrawable(isDark, dp(22).toFloat(), isHero = true, strokePx = strokeHero)
+        activeTripCard.background = palette.buildBannerDrawable(isDark, dp(18).toFloat())
+
+        val tileIds = listOf(
+            R.id.tile_menu_cari_rute,
+            R.id.tile_menu_jadwal,
+            R.id.tile_menu_peta,
+            R.id.tile_menu_favorit,
+            R.id.btn_back_from_search
+        )
+        for (id in tileIds) {
+            findViewById<View>(id).background =
+                palette.buildGlassDrawable(isDark, dp(18).toFloat(), isHero = false, strokePx = stroke1)
+        }
+
+        tvHeroCountdown.setTextColor(spec.accentInk)
+        tvHeroModeBadge.setTextColor(spec.accentInk)
+        tvHeroModeBadge.background = palette.buildSoftChipDrawable(isDark, dp(12).toFloat())
+        findViewById<TextView>(R.id.btn_home_fav_all).setTextColor(spec.accentInk)
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()

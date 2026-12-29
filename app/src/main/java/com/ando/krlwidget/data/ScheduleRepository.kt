@@ -250,6 +250,23 @@ class ScheduleRepository(private val context: Context) {
         prefs.edit().putString(KEY_LANGUAGE, lang).apply()
     }
 
+    fun getPalette(): AppPalette {
+        val id = prefs.getString("app_palette", AppPalette.SUICA_MOSS.id)
+        return AppPalette.fromId(id)
+    }
+
+    fun setPalette(palette: AppPalette) {
+        prefs.edit().putString("app_palette", palette.id).apply()
+    }
+
+    fun getLastNotifiedUpdateTag(): String {
+        return prefs.getString("last_notified_update_tag", "") ?: ""
+    }
+
+    fun setLastNotifiedUpdateTag(tag: String) {
+        prefs.edit().putString("last_notified_update_tag", tag).apply()
+    }
+
     fun getFavorites(): List<FavoriteRoute> {
         val raw = prefs.getString(KEY_FAVORITES, null)
         if (raw.isNullOrBlank()) {

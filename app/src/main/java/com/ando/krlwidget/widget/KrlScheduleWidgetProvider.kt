@@ -12,6 +12,7 @@ import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
 import com.ando.krlwidget.R
+import com.ando.krlwidget.data.AppPalette
 import com.ando.krlwidget.data.CommuteTimeResolver
 import com.ando.krlwidget.data.CrowdLevel
 import com.ando.krlwidget.data.DepartureItem
@@ -24,7 +25,7 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
 
     protected open val defaultSize: WidgetSize = WidgetSize.MEDIUM_4X2
 
-    enum class WidgetSize { SMALL_2X2, MEDIUM_4X2, LARGE_4X4 }
+    enum class WidgetSize { SMALL_2X2, MEDIUM_4X2, LARGE_4X4, SLIM_4X1 }
 
     override fun onUpdate(
         context: Context,
@@ -76,7 +77,8 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
             val providers = listOf(
                 KrlScheduleWidgetProvider::class.java to WidgetSize.MEDIUM_4X2,
                 KrlWidgetSmallProvider::class.java to WidgetSize.SMALL_2X2,
-                KrlWidgetLargeProvider::class.java to WidgetSize.LARGE_4X4
+                KrlWidgetLargeProvider::class.java to WidgetSize.LARGE_4X4,
+                KrlWidgetSlimProvider::class.java to WidgetSize.SLIM_4X1
             )
             for ((cls, defaultSize) in providers) {
                 val ids = manager.getAppWidgetIds(ComponentName(context, cls))
@@ -91,7 +93,8 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
             val classes = listOf(
                 KrlScheduleWidgetProvider::class.java,
                 KrlWidgetSmallProvider::class.java,
-                KrlWidgetLargeProvider::class.java
+                KrlWidgetLargeProvider::class.java,
+                KrlWidgetSlimProvider::class.java
             )
             return classes.any { manager.getAppWidgetIds(ComponentName(context, it)).isNotEmpty() }
         }
@@ -109,20 +112,24 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
             // - 2x2: Time-based Auto Route (01:00-12:59 Pergi -> THB, 13:00-00:59 Pulang -> CKR)
             // - 4x2: Strictly Top 2 Favorite Routes (never overflows or morphs into 4x4)
             // - 4x4: Full 4-row station departures & crowd overview
+            val palette = repo.getPalette()
             val views = when (widgetSize) {
                 WidgetSize.SMALL_2X2 -> {
                     val state = repo.getWidget2x2State(now)
-                    build2x2View(context, state)
+                    build2x2View(context, state, palette)
                 }
                 WidgetSize.MEDIUM_4X2 -> {
                     val top2 = repo.getFavoriteRouteDepartures(limit = 2, now = now)
-                    build4x2View(context, top2)
+                    build4x2View(context, top2, palette)
                 }
                 WidgetSize.LARGE_4X4 -> {
                     val stationCode = repo.getWidgetStation()
                     val stationName = repo.getStationName(stationCode)
                     val departures = repo.getWidgetDepartures(stationCode, now, limit = 4)
-                    build4x4View(context, stationName, departures)
+                    build4x4View(context, stationName, departures, palette)
+                }
+                WidgetSize.SLIM_4X1 -> {
+                    build4x1View(context, repo, now, palette)
                 }
             }
 
@@ -133,9 +140,11 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
 
         private fun build2x2View(
             context: Context,
-            state: ScheduleRepository.Widget2x2State
+            state: ScheduleRepository.Widget2x2State,
+            palette: AppPalette
         ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_krl_2x2)
+            views.setInt(R.id.widget_2x2_root, "setBackgroundResource", palette.widgetCardDrawable)
             views.setOnClickPendingIntent(R.id.widget_2x2_root, openAppPendingIntent(context))
             views.setOnClickPendingIntent(
                 R.id.w22_refresh,
@@ -193,6 +202,66 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
             return views
         }
 
+        private fun build4x1View(
+            context: Context,
+            repo: ScheduleRepository,
+            now: java.time.ZonedDateTime,
+            palette: AppPalette
+        ): RemoteViews {
+            val views = RemoteViews(context.packageName, R.layout.widget_krl_4x1)
+            views.setInt(R.id.widget_4x1_root, "setBackgroundResource", palette.widgetCardDrawable)
+            views.setOnClickPendingIntent(R.id.widget_4x1_root, openAppPendingIntent(context))
+            views.setOnClickPendingIntent(
+                R.id.w41_refresh,
+                broadcastPendingIntent(context, ACTION_REFRESH, REQ_REFRESH)
+            )
+            val accentColor = palette.spec(AppPalette.isNightMode(context)).accentInk
+
+            val activeTrip = repo.getActiveTrip()
+            val activeTrain = activeTrip?.let { repo.findTrainById(it.trainId, it.lineId) }
+            if (activeTrip != null && activeTrain != null) {
+                val livePos = repo.getLiveTrainPosition(activeTrain, now)
+                val alightStop = activeTrain.stops.firstOrNull { it.stationCode == activeTrip.alightCode }
+                views.setTextViewText(R.id.w41_ka_pill, "KA ${activeTrain.shortKaNumber()}")
+                views.setInt(R.id.w41_ka_pill, "setBackgroundResource", pillDrawableFor(activeTrain.line))
+                views.setTextViewText(
+                    R.id.w41_route,
+                    if (livePos != null) "● Menuju ${livePos.toName}" else "● Sedang di Kereta"
+                )
+                views.setTextViewText(
+                    R.id.w41_meta,
+                    "Turun ${repo.getStationName(activeTrip.alightCode)} • Tiba ${alightStop?.timeWib ?: "--:--"} WIB"
+                )
+                views.setTextViewText(
+                    R.id.w41_cd,
+                    if (livePos != null) "${(livePos.segmentProgress * 100).toInt()}%" else "LIVE"
+                )
+                views.setTextColor(R.id.w41_cd, accentColor)
+                return views
+            }
+
+            val state = repo.getWidget2x2State(now)
+            val item = state.departure
+            val modeLabel = if (state.isPulang) "PULANG" else "PERGI"
+            views.setTextViewText(R.id.w41_route, "${state.originName} → ${state.targetDestName}")
+            if (item != null) {
+                views.setTextViewText(R.id.w41_ka_pill, "KA ${item.train.shortKaNumber()}")
+                views.setInt(R.id.w41_ka_pill, "setBackgroundResource", pillDrawableFor(item.train.line))
+                views.setTextViewText(
+                    R.id.w41_meta,
+                    "$modeLabel • ${item.departureTimeWib} WIB • Peron ${item.platform}"
+                )
+                views.setTextViewText(R.id.w41_cd, item.countdownCompact())
+                views.setTextColor(R.id.w41_cd, urgencyColorFor(context, item))
+            } else {
+                views.setTextViewText(R.id.w41_ka_pill, "KRL")
+                views.setTextViewText(R.id.w41_meta, "$modeLabel • Jadwal hari ini selesai")
+                views.setTextViewText(R.id.w41_cd, "--")
+                views.setTextColor(R.id.w41_cd, accentColor)
+            }
+            return views
+        }
+
         private fun urgencyColorFor(context: Context, item: DepartureItem): Int = when (item.urgency()) {
             UrgencyLevel.CRITICAL -> ContextCompat.getColor(context, R.color.poros_danger)
             UrgencyLevel.HURRY -> ContextCompat.getColor(context, R.color.poros_warning)
@@ -201,9 +270,11 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
 
         private fun build4x2View(
             context: Context,
-            top2: List<DepartureItem>
+            top2: List<DepartureItem>,
+            palette: AppPalette
         ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_krl_4x2)
+            views.setInt(R.id.widget_4x2_root, "setBackgroundResource", palette.widgetCardDrawable)
             val first = top2.getOrNull(0)
             val second = top2.getOrNull(1)
 
@@ -284,9 +355,11 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
         private fun build4x4View(
             context: Context,
             stationName: String,
-            departures: List<DepartureItem>
+            departures: List<DepartureItem>,
+            palette: AppPalette
         ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_krl_4x4)
+            views.setInt(R.id.widget_4x4_root, "setBackgroundResource", palette.widgetCardDrawable)
             views.setTextViewText(R.id.w44_station_title, "Stasiun $stationName")
             views.setOnClickPendingIntent(R.id.widget_4x4_root, openAppPendingIntent(context))
             views.setOnClickPendingIntent(

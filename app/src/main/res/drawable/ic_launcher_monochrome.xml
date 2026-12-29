@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Monochrome Silhouette for Android 13+ Material You Themed Icons -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M43,75 C40,79 34,82 26,82.5"
+        android:strokeWidth="3.3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M65,75 C68,79 74,82 82,82.5"
+        android:strokeWidth="3.3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M39,71.5 L69,71.5 L66,76.5 C65.4,77.4 64.4,78 63.2,78 L44.8,78 C43.6,78 42.6,77.4 42,76.5 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M35.5,31 C35.5,27.5 43.5,24.5 54,24.5 C64.5,24.5 72.5,27.5 72.5,31 L72.5,66.5 C72.5,68.6 70.8,70.2 68.7,70.2 L39.3,70.2 C37.2,70.2 35.5,68.6 35.5,66.5 Z M41.5,33 C39.7,33 38.3,34.4 38.3,36.2 L38.3,55.2 C38.3,57 39.7,58.4 41.5,58.4 L66.5,58.4 C68.3,58.4 69.7,57 69.7,55.2 L69.7,36.2 C69.7,34.4 68.3,33 66.5,33 Z M42.8,61.2 A3,3 0 1,0 42.8,67.2 A3,3 0 1,0 42.8,61.2 Z M65.2,61.2 A3,3 0 1,0 65.2,67.2 A3,3 0 1,0 65.2,61.2 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M48.5,38.2 L48.5,53.2 M49.5,45.7 L59.6,38.3 M49.5,45.7 L59.6,53.1"
+        android:strokeWidth="3.1"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+</vector>

@@ -11,25 +11,28 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.ando.krlwidget.R
 import com.ando.krlwidget.data.CommuteTimeResolver
+import com.ando.krlwidget.data.KrlLine
+import com.ando.krlwidget.data.ScheduleRepository
 
 class TrainReminderReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        ensureChannel(nm)
+
+        if (intent.action == ACTION_SNOOZE_NEXT_TRAIN) {
+            handleSnoozeNextTrain(context, intent, nm)
+            return
+        }
+
         val stationName = intent.getStringExtra(EXTRA_STATION_NAME) ?: "KRL"
         val destination = intent.getStringExtra(EXTRA_DESTINATION) ?: ""
         val trainId = intent.getStringExtra(EXTRA_TRAIN_ID) ?: ""
         val timeWib = intent.getStringExtra(EXTRA_TIME_WIB) ?: ""
         val minutesBefore = intent.getIntExtra(EXTRA_MINUTES_BEFORE, 10)
-
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            "Pengingat Kereta KRL",
-            NotificationManager.IMPORTANCE_HIGH
-        ).apply {
-            description = "Notifikasi sebelum kereta KRL berangkat"
-        }
-        nm.createNotificationChannel(channel)
+        val originCode = intent.getStringExtra(EXTRA_ORIGIN_CODE) ?: ""
+        val destCode = intent.getStringExtra(EXTRA_DEST_CODE) ?: ScheduleRepository.ANY_DEST
+        val depMinute = intent.getIntExtra(EXTRA_DEP_MINUTE, -1)
 
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
             return
@@ -44,27 +47,122 @@ class TrainReminderReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle("KA $trainId berangkat $minutesBefore mnt lagi ($timeWib WIB)")
             .setContentText("$stationName → $destination")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(openPi)
-            .build()
+
+        // Add "KA Berikutnya" action button when origin station is known
+        if (originCode.isNotBlank() && depMinute >= 0) {
+            val nextIntent = Intent(context, TrainReminderReceiver::class.java).apply {
+                action = ACTION_SNOOZE_NEXT_TRAIN
+                putExtra(EXTRA_ORIGIN_CODE, originCode)
+                putExtra(EXTRA_DEST_CODE, destCode)
+                putExtra(EXTRA_DEP_MINUTE, depMinute)
+                putExtra(EXTRA_MINUTES_BEFORE, minutesBefore)
+                putExtra(EXTRA_NOTIF_ID, notifId)
+            }
+            val nextPi = PendingIntent.getBroadcast(
+                context,
+                notifId + 77,
+                nextIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            builder.addAction(0, "KA Berikutnya", nextPi)
+        }
 
         runCatching {
-            nm.notify(notifId, notification)
+            nm.notify(notifId, builder.build())
         }
+    }
+
+    private fun handleSnoozeNextTrain(context: Context, intent: Intent, nm: NotificationManager) {
+        val oldNotifId = intent.getIntExtra(EXTRA_NOTIF_ID, 0)
+        if (oldNotifId != 0) nm.cancel(oldNotifId)
+
+        val originCode = intent.getStringExtra(EXTRA_ORIGIN_CODE) ?: return
+        val destCode = intent.getStringExtra(EXTRA_DEST_CODE) ?: ScheduleRepository.ANY_DEST
+        val prevDepMinute = intent.getIntExtra(EXTRA_DEP_MINUTE, 0)
+        val minutesBefore = intent.getIntExtra(EXTRA_MINUTES_BEFORE, 10)
+
+        val repo = ScheduleRepository(context)
+        val now = CommuteTimeResolver.nowWib()
+        val next = repo.getDepartures(
+            originCode = originCode,
+            destCode = destCode,
+            lineFilter = KrlLine.ALL,
+            fromMinuteOfDay = (prevDepMinute + 1).coerceAtMost(1439),
+            now = now,
+            limit = 5
+        ).firstOrNull { !it.isTomorrow && it.minutesUntil > minutesBefore }
+
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+
+        val confirmTitle: String
+        val confirmBody: String
+        if (next != null) {
+            scheduleReminder(
+                context = context,
+                stationName = next.originName,
+                destination = next.destName,
+                trainId = next.train.shortKaNumber(),
+                timeWib = next.departureTimeWib,
+                minutesUntilDeparture = next.minutesUntil,
+                minutesBefore = minutesBefore,
+                originCode = next.originCode,
+                destCode = destCode,
+                departureMinuteOfDay = next.departureMinuteOfDay
+            )
+            confirmTitle = "Dipindahkan ke KA ${next.train.shortKaNumber()} (${next.departureTimeWib} WIB)"
+            confirmBody = "Pengingat $minutesBefore mnt sebelum berangkat • ${next.originName} → ${next.destName}"
+        } else {
+            confirmTitle = "Tidak ada KA berikutnya hari ini"
+            confirmBody = "Jadwal ${repo.getStationName(originCode)} hari ini sudah habis."
+        }
+
+        val openPi = PendingIntent.getActivity(
+            context,
+            9011,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val notif = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setContentTitle(confirmTitle)
+            .setContentText(confirmBody)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .setContentIntent(openPi)
+            .build()
+        runCatching { nm.notify(9011, notif) }
+    }
+
+    private fun ensureChannel(nm: NotificationManager) {
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            "Pengingat Kereta KRL",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Notifikasi sebelum kereta KRL berangkat"
+        }
+        nm.createNotificationChannel(channel)
     }
 
     companion object {
         private const val CHANNEL_ID = "krl_train_reminders"
+        private const val ACTION_SNOOZE_NEXT_TRAIN = "com.ando.krlwidget.ACTION_SNOOZE_NEXT_TRAIN"
         private const val EXTRA_STATION_NAME = "extra_station_name"
         private const val EXTRA_DESTINATION = "extra_destination"
         private const val EXTRA_TRAIN_ID = "extra_train_id"
         private const val EXTRA_TIME_WIB = "extra_time_wib"
         private const val EXTRA_MINUTES_BEFORE = "extra_minutes_before"
+        private const val EXTRA_ORIGIN_CODE = "extra_origin_code"
+        private const val EXTRA_DEST_CODE = "extra_dest_code"
+        private const val EXTRA_DEP_MINUTE = "extra_dep_minute"
+        private const val EXTRA_NOTIF_ID = "extra_notif_id"
 
         fun scheduleReminder(
             context: Context,
@@ -73,7 +171,10 @@ class TrainReminderReceiver : BroadcastReceiver() {
             trainId: String,
             timeWib: String,
             minutesUntilDeparture: Int,
-            minutesBefore: Int
+            minutesBefore: Int,
+            originCode: String = "",
+            destCode: String = ScheduleRepository.ANY_DEST,
+            departureMinuteOfDay: Int = -1
         ): Boolean {
             val triggerInMinutes = minutesUntilDeparture - minutesBefore
             if (triggerInMinutes <= 0) return false
@@ -90,6 +191,9 @@ class TrainReminderReceiver : BroadcastReceiver() {
                 putExtra(EXTRA_TRAIN_ID, trainId)
                 putExtra(EXTRA_TIME_WIB, timeWib)
                 putExtra(EXTRA_MINUTES_BEFORE, minutesBefore)
+                putExtra(EXTRA_ORIGIN_CODE, originCode)
+                putExtra(EXTRA_DEST_CODE, destCode)
+                putExtra(EXTRA_DEP_MINUTE, departureMinuteOfDay)
             }
 
             val pi = PendingIntent.getBroadcast(

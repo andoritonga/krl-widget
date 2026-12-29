@@ -3,6 +3,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <application
         android:name=".KrlWidgetApp"
@@ -64,6 +66,19 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/krl_widget_info_large" />
+        </receiver>
+
+        <!-- Widget Ringkas (4x1) — Slim Pill Bar -->
+        <receiver
+            android:name=".widget.KrlWidgetSlimProvider"
+            android:exported="true"
+            android:label="@string/widget_name_slim">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/krl_widget_info_slim" />
         </receiver>
 
         <receiver
