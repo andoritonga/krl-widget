@@ -726,29 +726,31 @@ class MainActivity : AppCompatActivity() {
         fun selectPalette(pal: AppPalette) {
             performMicroHaptic(view)
             if (repo.getPalette() == pal) return
-            AlertDialog.Builder(this)
-                .setTitle(tr("Terapkan Tema ${pal.label}?", "Apply ${pal.label} Theme?"))
-                .setMessage(
-                    tr(
-                        "Pilih 'Tema + Logo' untuk ikut mengganti warna logo KRL Kita di Home Screen (aplikasi akan dimuat ulang sebentar), atau 'Warna Saja' untuk perubahan instan tanpa menutup aplikasi.",
-                        "Choose 'Theme + Icon' to also update the KRL Kita icon on your Home Screen (app will restart briefly), or 'Colors Only' for an instant switch without restarting."
-                    )
-                )
-                .setPositiveButton(tr("Tema + Logo", "Theme + Icon")) { _, _ ->
+            showModernDialog(
+                title = tr("Terapkan Tema ${pal.label}?", "Apply ${pal.label} Theme?"),
+                message = tr(
+                    "Pilih 'Tema + Logo' untuk ikut mengganti warna logo KRL Kita di Home Screen (aplikasi akan dimuat ulang sebentar), atau 'Warna Saja' untuk perubahan instan tanpa menutup aplikasi.",
+                    "Choose 'Theme + Icon' to also update the KRL Kita icon on your Home Screen (app will restart briefly), or 'Colors Only' for an instant switch without restarting."
+                ),
+                badgeIconRes = R.drawable.ic_palette,
+                previewPalette = pal,
+                primaryText = tr("Tema + Logo", "Theme + Icon"),
+                onPrimary = {
                     repo.setPalette(pal)
                     AppPalette.syncLauncherIcon(this, pal)
                     KrlScheduleWidgetProvider.refreshAllWidgets(this)
                     sheet.dismiss()
                     recreate()
-                }
-                .setNeutralButton(tr("Warna Saja", "Colors Only")) { _, _ ->
+                },
+                secondaryText = tr("Warna Saja (Instan)", "Colors Only (Instant)"),
+                onSecondary = {
                     repo.setPalette(pal)
                     KrlScheduleWidgetProvider.refreshAllWidgets(this)
                     sheet.dismiss()
                     recreate()
-                }
-                .setNegativeButton(tr("Batal", "Cancel"), null)
-                .show()
+                },
+                cancelText = tr("Batal", "Cancel")
+            )
         }
         btnPalMoss.setOnClickListener { selectPalette(AppPalette.SUICA_MOSS) }
         btnPalCrimson.setOnClickListener { selectPalette(AppPalette.CRIMSON) }
@@ -2197,13 +2199,54 @@ class MainActivity : AppCompatActivity() {
         val upcomingStops = train.stops.drop(originIdx + 1)
         if (upcomingStops.isEmpty()) return
 
-        val labels = upcomingStops.map {
-            "${it.stationName} (${tr("Tiba", "Arr")} ${it.timeWib} WIB)"
-        }.toTypedArray()
-        AlertDialog.Builder(this)
-            .setTitle(tr("Pilih Stasiun Turun (KA ${train.shortKaNumber()})", "Select Alighting Station (KA ${train.shortKaNumber()})"))
-            .setItems(labels) { _, which ->
-                val chosenStop = upcomingStops[which]
+        val dp = resources.displayMetrics.density
+        val listWrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                (300 * dp).toInt()
+            )
+            addView(listWrap)
+        }
+
+        val dialog = buildModernCustomDialog(
+            title = tr("Pilih Stasiun Turun", "Select Alighting Station"),
+            subtitle = "KA ${train.shortKaNumber()} • ${train.line.displayName}",
+            badgeIconRes = R.drawable.ic_train,
+            bodyView = scroll,
+            cancelText = tr("Batal", "Cancel")
+        )
+
+        upcomingStops.forEachIndexed { which, chosenStop ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.poros_input_bg)
+                setPadding((12 * dp).toInt(), (11 * dp).toInt(), (12 * dp).toInt(), (11 * dp).toInt())
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (7 * dp).toInt() }
+                isClickable = true
+                isFocusable = true
+            }
+            row.addView(TextView(this).apply {
+                text = chosenStop.stationName
+                textSize = 14f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_primary))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            row.addView(TextView(this).apply {
+                text = "${tr("Tiba", "Arr")} ${chosenStop.timeWib} WIB"
+                textSize = 12f
+                typeface = Typeface.MONOSPACE
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(repo.getPalette().spec(AppPalette.isNightMode(this@MainActivity)).accentInk)
+            })
+            row.setOnClickListener {
+                performMicroHaptic(it)
+                dialog.dismiss()
                 val trip = ActiveTrip(
                     trainId = train.id,
                     lineId = train.line.id,
@@ -2243,8 +2286,9 @@ class MainActivity : AppCompatActivity() {
                 ).show()
                 switchTab(Tab.BERANDA)
             }
-            .setNegativeButton(tr("Batal", "Cancel"), null)
-            .show()
+            listWrap.addView(row)
+        }
+        dialog.show()
     }
 
     private fun requestReminder(item: DepartureItem, minutesBefore: Int) {
@@ -2345,11 +2389,13 @@ class MainActivity : AppCompatActivity() {
         scroll.addView(listLayout)
         container.addView(scroll)
 
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(title)
-            .setView(container)
-            .setNegativeButton(tr("Batal", "Cancel"), null)
-            .create()
+        val dialog = buildModernCustomDialog(
+            title = title,
+            subtitle = tr("84 Stasiun Commuter Line Jabodetabek", "84 Jabodetabek Commuter Line Stations"),
+            badgeIconRes = R.drawable.ic_search,
+            bodyView = container,
+            cancelText = tr("Batal", "Cancel")
+        )
 
         fun detectNearestNow() {
             val loc = StationLocationHelper.getOneShotLocation(this)
@@ -2394,15 +2440,15 @@ class MainActivity : AppCompatActivity() {
 
         // Always ask explicit user confirmation every single time before reading location
         btnNearest.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle(tr("Izin Lokasi Sekali Pakai", "One-Time Location Access"))
-                .setMessage(
-                    tr(
-                        "KRL Kita hanya membaca lokasi sekali sekarang untuk mencari 3 stasiun KRL terdekat. Tidak ada pelacakan lokasi di latar belakang.",
-                        "KRL Kita will read your location once right now to find the 3 nearest KRL stations. No background location tracking is ever used."
-                    )
-                )
-                .setPositiveButton(tr("Izinkan Sekali", "Allow Once")) { _, _ ->
+            showModernDialog(
+                title = tr("Izin Lokasi Sekali Pakai", "One-Time Location Access"),
+                message = tr(
+                    "KRL Kita hanya membaca lokasi sekali sekarang untuk mencari 3 stasiun KRL terdekat. Tidak ada pelacakan lokasi di latar belakang.",
+                    "KRL Kita will read your location once right now to find the 3 nearest KRL stations. No background location tracking is ever used."
+                ),
+                badgeIconRes = R.drawable.ic_location,
+                primaryText = tr("Izinkan Sekali", "Allow Once"),
+                onPrimary = {
                     val hasCoarse = ContextCompat.checkSelfPermission(
                         this, Manifest.permission.ACCESS_COARSE_LOCATION
                     ) == PackageManager.PERMISSION_GRANTED
@@ -2420,9 +2466,9 @@ class MainActivity : AppCompatActivity() {
                             )
                         )
                     }
-                }
-                .setNegativeButton(tr("Batal", "Cancel"), null)
-                .show()
+                },
+                cancelText = tr("Batal", "Cancel")
+            )
         }
 
         fun populate(query: String) {
@@ -2789,36 +2835,44 @@ class MainActivity : AppCompatActivity() {
                     val notesPreview = info.releaseNotes.take(360).ifBlank {
                         tr("Versi terbaru KRL Kita sudah tersedia di GitHub Releases.", "A new version of KRL Kita is available on GitHub Releases.")
                     }
-                    AlertDialog.Builder(this@MainActivity)
-                        .setTitle(tr("Update Tersedia: v${info.latestVersion}", "Update Available: v${info.latestVersion}"))
-                        .setMessage("${tr("Versi terpasang", "Installed")}: v$installedVersion\n\n$notesPreview")
-                        .setPositiveButton("Download APK") { _, _ ->
+                    showModernDialog(
+                        title = tr("Update Tersedia: v${info.latestVersion}", "Update Available: v${info.latestVersion}"),
+                        message = "${tr("Versi terpasang", "Installed")}: v$installedVersion\n\n$notesPreview",
+                        badgeIconRes = R.drawable.ic_update,
+                        primaryText = "Download APK",
+                        onPrimary = {
                             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.apkDownloadUrl)))
-                        }
-                        .setNeutralButton("GitHub") { _, _ ->
+                        },
+                        secondaryText = "GitHub Releases",
+                        onSecondary = {
                             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.releasePageUrl)))
-                        }
-                        .setNegativeButton(tr("Nanti", "Later"), null)
-                        .show()
+                        },
+                        cancelText = tr("Nanti", "Later")
+                    )
                 } else {
-                    AlertDialog.Builder(this@MainActivity)
-                        .setTitle(tr("Sudah Versi Terbaru", "Up to Date"))
-                        .setMessage(tr("KRL Kita v$installedVersion sudah merupakan rilis terbaru.", "KRL Kita v$installedVersion is already the latest release."))
-                        .setPositiveButton("OK", null)
-                        .setNeutralButton("GitHub Releases") { _, _ ->
+                    showModernDialog(
+                        title = tr("Sudah Versi Terbaru", "Up to Date"),
+                        message = tr("KRL Kita v$installedVersion sudah merupakan rilis terbaru.", "KRL Kita v$installedVersion is already the latest release."),
+                        badgeIconRes = R.drawable.ic_update,
+                        primaryText = "OK",
+                        onPrimary = {},
+                        secondaryText = "GitHub Releases",
+                        onSecondary = {
                             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(info.releasePageUrl)))
                         }
-                        .show()
+                    )
                 }
             }.onFailure {
-                AlertDialog.Builder(this@MainActivity)
-                    .setTitle(tr("Cek Update di GitHub", "Check GitHub Releases"))
-                    .setMessage(tr("Tidak dapat memeriksa versi otomatis. Buka GitHub Releases langsung?", "Could not check automatically. Open GitHub Releases directly?"))
-                    .setPositiveButton(tr("Buka Releases", "Open Releases")) { _, _ ->
+                showModernDialog(
+                    title = tr("Cek Update di GitHub", "Check GitHub Releases"),
+                    message = tr("Tidak dapat memeriksa versi otomatis. Buka GitHub Releases langsung?", "Could not check automatically. Open GitHub Releases directly?"),
+                    badgeIconRes = R.drawable.ic_update,
+                    primaryText = tr("Buka Releases", "Open Releases"),
+                    onPrimary = {
                         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AppUpdateChecker.RELEASES_PAGE_URL)))
-                    }
-                    .setNegativeButton(tr("Tutup", "Close"), null)
-                    .show()
+                    },
+                    cancelText = tr("Tutup", "Close")
+                )
             }
         }
     }
@@ -2933,6 +2987,282 @@ class MainActivity : AppCompatActivity() {
             btnToggleCompactJadwal.setBackgroundResource(R.drawable.poros_input_bg)
             btnToggleCompactJadwal.setTextColor(pal.spec(isDark).accentInk)
         }
+    }
+
+    private fun showModernDialog(
+        title: String,
+        message: String,
+        badgeIconRes: Int,
+        previewPalette: AppPalette? = null,
+        primaryText: String,
+        onPrimary: () -> Unit,
+        secondaryText: String? = null,
+        onSecondary: (() -> Unit)? = null,
+        cancelText: String? = null
+    ) {
+        val pal = previewPalette ?: repo.getPalette()
+        val isDark = AppPalette.isNightMode(this)
+        val spec = pal.spec(isDark)
+        val dp = resources.displayMetrics.density
+
+        val dialog = android.app.Dialog(this)
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(resolveThemeColor(R.attr.krlSurfaceSolid, R.color.poros_surface_solid))
+                cornerRadius = 24 * dp
+                setStroke((1.3f * dp).toInt().coerceAtLeast(1), spec.glassHeroBorder)
+            }
+            setPadding((20 * dp).toInt(), (20 * dp).toInt(), (20 * dp).toInt(), (18 * dp).toInt())
+        }
+
+        // Branded Header: KRL Kita App Logo + Functional Icon Badge
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (14 * dp).toInt() }
+        }
+        val logoBadge = android.widget.FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams((44 * dp).toInt(), (44 * dp).toInt())
+        }
+        logoBadge.addView(ImageView(this).apply {
+            setImageResource(pal.launcherIconRes)
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                (44 * dp).toInt(), (44 * dp).toInt()
+            )
+        })
+        headerRow.addView(logoBadge)
+
+        val funcBadge = android.widget.FrameLayout(this).apply {
+            background = pal.buildSoftChipDrawable(isDark, 12 * dp)
+            layoutParams = LinearLayout.LayoutParams((36 * dp).toInt(), (36 * dp).toInt()).apply {
+                marginStart = (10 * dp).toInt()
+            }
+        }
+        funcBadge.addView(ImageView(this).apply {
+            setImageResource(badgeIconRes)
+            setColorFilter(spec.accentInk)
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                (19 * dp).toInt(), (19 * dp).toInt(), Gravity.CENTER
+            )
+        })
+        headerRow.addView(funcBadge)
+
+        headerRow.addView(TextView(this).apply {
+            text = "KRL Kita"
+            textSize = 12f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = (10 * dp).toInt()
+            }
+        })
+        card.addView(headerRow)
+
+        card.addView(TextView(this).apply {
+            text = title
+            textSize = 18f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_primary))
+        })
+
+        card.addView(TextView(this).apply {
+            text = message
+            textSize = 13.5f
+            setLineSpacing(3 * dp, 1f)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_secondary))
+            setPadding(0, (8 * dp).toInt(), 0, (18 * dp).toInt())
+        })
+
+        // Primary CTA Pill
+        card.addView(TextView(this).apply {
+            text = primaryText
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            background = pal.buildBannerDrawable(isDark, 14 * dp)
+            minHeight = (46 * dp).toInt()
+            setPadding((14 * dp).toInt(), (11 * dp).toInt(), (14 * dp).toInt(), (11 * dp).toInt())
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (8 * dp).toInt() }
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { v ->
+                performMicroHaptic(v)
+                dialog.dismiss()
+                onPrimary()
+            }
+        })
+
+        // Optional Secondary Soft Pill
+        if (secondaryText != null && onSecondary != null) {
+            card.addView(TextView(this).apply {
+                text = secondaryText
+                textSize = 13.5f
+                gravity = Gravity.CENTER
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(spec.accentInk)
+                background = pal.buildSoftChipDrawable(isDark, 14 * dp)
+                minHeight = (44 * dp).toInt()
+                setPadding((14 * dp).toInt(), (10 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt())
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (6 * dp).toInt() }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { v ->
+                    performMicroHaptic(v)
+                    dialog.dismiss()
+                    onSecondary()
+                }
+            })
+        }
+
+        // Optional Cancel Button
+        if (cancelText != null) {
+            card.addView(TextView(this).apply {
+                text = cancelText
+                textSize = 13f
+                gravity = Gravity.CENTER
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
+                minHeight = (42 * dp).toInt()
+                setPadding((14 * dp).toInt(), (8 * dp).toInt(), (14 * dp).toInt(), (8 * dp).toInt())
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { dialog.dismiss() }
+            })
+        }
+
+        val wrapper = android.widget.FrameLayout(this).apply {
+            setPadding((20 * dp).toInt(), (16 * dp).toInt(), (20 * dp).toInt(), (16 * dp).toInt())
+            addView(card)
+        }
+        dialog.setContentView(wrapper)
+        dialog.window?.apply {
+            setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+            setLayout(
+                android.view.WindowManager.LayoutParams.MATCH_PARENT,
+                android.view.WindowManager.LayoutParams.WRAP_CONTENT
+            )
+        }
+        card.alpha = 0f
+        card.scaleX = 0.94f
+        card.scaleY = 0.94f
+        dialog.show()
+        card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(160L)
+            .setInterpolator(DecelerateInterpolator(1.5f)).start()
+    }
+
+    private fun buildModernCustomDialog(
+        title: String,
+        subtitle: String,
+        badgeIconRes: Int,
+        bodyView: View,
+        cancelText: String
+    ): android.app.Dialog {
+        val pal = repo.getPalette()
+        val isDark = AppPalette.isNightMode(this)
+        val spec = pal.spec(isDark)
+        val dp = resources.displayMetrics.density
+
+        val dialog = android.app.Dialog(this)
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(resolveThemeColor(R.attr.krlSurfaceSolid, R.color.poros_surface_solid))
+                cornerRadius = 24 * dp
+                setStroke((1.3f * dp).toInt().coerceAtLeast(1), spec.glassHeroBorder)
+            }
+            setPadding((18 * dp).toInt(), (18 * dp).toInt(), (18 * dp).toInt(), (14 * dp).toInt())
+        }
+
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (10 * dp).toInt() }
+        }
+        val funcBadge = android.widget.FrameLayout(this).apply {
+            background = pal.buildSoftChipDrawable(isDark, 12 * dp)
+            layoutParams = LinearLayout.LayoutParams((38 * dp).toInt(), (38 * dp).toInt())
+        }
+        funcBadge.addView(ImageView(this).apply {
+            setImageResource(badgeIconRes)
+            setColorFilter(spec.accentInk)
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                (19 * dp).toInt(), (19 * dp).toInt(), Gravity.CENTER
+            )
+        })
+        headerRow.addView(funcBadge)
+
+        val titleCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = (10 * dp).toInt()
+            }
+        }
+        titleCol.addView(TextView(this).apply {
+            text = title
+            textSize = 16f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_primary))
+        })
+        titleCol.addView(TextView(this).apply {
+            text = subtitle
+            textSize = 11.5f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
+        })
+        headerRow.addView(titleCol)
+
+        headerRow.addView(ImageView(this).apply {
+            setImageResource(pal.launcherIconRes)
+            layoutParams = LinearLayout.LayoutParams((30 * dp).toInt(), (30 * dp).toInt())
+        })
+        card.addView(headerRow)
+        card.addView(bodyView)
+
+        card.addView(TextView(this).apply {
+            text = cancelText
+            textSize = 13.5f
+            gravity = Gravity.CENTER
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
+            minHeight = (44 * dp).toInt()
+            setPadding((12 * dp).toInt(), (8 * dp).toInt(), (12 * dp).toInt(), (6 * dp).toInt())
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { dialog.dismiss() }
+        })
+
+        val wrapper = android.widget.FrameLayout(this).apply {
+            setPadding((16 * dp).toInt(), (16 * dp).toInt(), (16 * dp).toInt(), (16 * dp).toInt())
+            addView(card)
+        }
+        dialog.setContentView(wrapper)
+        dialog.window?.apply {
+            setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+            setLayout(
+                android.view.WindowManager.LayoutParams.MATCH_PARENT,
+                android.view.WindowManager.LayoutParams.WRAP_CONTENT
+            )
+        }
+        return dialog
     }
 
     private fun resolveThemeColor(attrId: Int, fallbackRes: Int): Int {
