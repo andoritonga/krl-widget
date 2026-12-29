@@ -29,11 +29,11 @@ class UpdateCheckWorker(
                 .getPackageInfo(applicationContext.packageName, 0).versionName ?: "1.0.0"
         }.getOrDefault("1.0.0")
 
-        val info = AppUpdateChecker.checkLatestRelease(currentVersion) ?: return Result.success()
+        val info = AppUpdateChecker.checkLatestRelease(currentVersion).getOrNull() ?: return Result.success()
         if (!info.hasUpdate) return Result.success()
 
         val repo = ScheduleRepository(applicationContext)
-        if (repo.getLastNotifiedUpdateTag() == info.latestTag) {
+        if (repo.getLastNotifiedUpdateTag() == info.latestVersion) {
             return Result.success()
         }
 
@@ -51,7 +51,7 @@ class UpdateCheckWorker(
         }
         nm.createNotificationChannel(channel)
 
-        val targetUrl = info.apkDownloadUrl ?: info.releaseUrl
+        val targetUrl = info.apkDownloadUrl.ifBlank { info.releasePageUrl }
         val openIntent = Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl))
         val openPi = PendingIntent.getActivity(
             applicationContext,
@@ -62,7 +62,7 @@ class UpdateCheckWorker(
 
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("KRL Kita ${info.latestTag} tersedia")
+            .setContentTitle("KRL Kita v${info.latestVersion} tersedia")
             .setContentText("Ketuk untuk mengunduh pembaruan terbaru dari GitHub Releases")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
@@ -71,7 +71,7 @@ class UpdateCheckWorker(
 
         runCatching {
             nm.notify(NOTIF_ID, notification)
-            repo.setLastNotifiedUpdateTag(info.latestTag)
+            repo.setLastNotifiedUpdateTag(info.latestVersion)
         }
         return Result.success()
     }
