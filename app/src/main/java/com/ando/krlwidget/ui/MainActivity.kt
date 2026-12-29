@@ -379,6 +379,29 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
+        miniRailClock.setOnClickListener { v ->
+            performMicroHaptic(v)
+            val trip = repo.getActiveTrip()
+            if (trip != null) {
+                val trTrain = repo.findTrainById(trip.trainId, trip.lineId)
+                if (trTrain != null) {
+                    showLiveTrainSheet(trTrain, trip.originCode)
+                    return@setOnClickListener
+                }
+            }
+            val dep = heroDeparture
+            if (dep != null) {
+                showDetailBottomSheet(dep)
+            } else {
+                switchTab(Tab.CARI_RUTE)
+            }
+        }
+
+        findViewById<View>(R.id.btn_open_desk_board).setOnClickListener { v ->
+            performMicroHaptic(v)
+            showDeskDepartureBoard()
+        }
+
         findViewById<View>(R.id.nav_settings).setOnClickListener { v ->
             performMicroHaptic(v)
             showSettingsBottomSheet()
@@ -704,6 +727,7 @@ class MainActivity : AppCompatActivity() {
             performMicroHaptic(view)
             if (repo.getPalette() == pal) return
             repo.setPalette(pal)
+            AppPalette.syncLauncherIcon(this, pal)
             KrlScheduleWidgetProvider.refreshAllWidgets(this)
             sheet.dismiss()
             recreate()
@@ -796,17 +820,33 @@ class MainActivity : AppCompatActivity() {
         // Gentle 1Hz live dot pulse
         clockLiveDot.alpha = if (now.second % 2 == 0) 1.0f else 0.42f
 
-        // Smoothly glide mini KRL along header track scrubber toward right-hand Peron icon
-        val dep = heroDeparture
-        val trackProgress = if (dep != null && !dep.isTomorrow) {
+        // Smoothly glide mini KRL along header track scrubber:
+        // If Active Trip ("Sedang di Kereta") is running, reflect live user journey progress;
+        // otherwise reflect 20-minute approach countdown to Hero Card's next train.
+        val activeTrip = repo.getActiveTrip()
+        val activeTrain = activeTrip?.let { repo.findTrainById(it.trainId, it.lineId) }
+        val trackProgress = if (activeTrip != null && activeTrain != null) {
+            val oIdx = activeTrain.stops.indexOfFirst { it.stationCode == activeTrip.originCode }.coerceAtLeast(0)
+            val aIdx = activeTrain.stops.indexOfFirst { it.stationCode == activeTrip.alightCode }
+                .takeIf { it > oIdx } ?: activeTrain.stops.lastIndex
             val nowSec = now.hour * 3600 + now.minute * 60 + now.second
-            var depSec = dep.departureMinuteOfDay * 60
-            if (depSec < nowSec) depSec += 86400
-            val remSec = (depSec - nowSec).coerceAtLeast(0).toFloat()
-            val windowSec = 20f * 60f // 20-minute approach window to Peron
-            (1f - (remSec / windowSec)).coerceIn(0.06f, 0.96f)
+            val startSec = activeTrain.stops[oIdx].minuteOfDay * 60
+            var endSec = activeTrain.stops[aIdx].minuteOfDay * 60
+            if (endSec < startSec) endSec += 86400
+            val span = (endSec - startSec).coerceAtLeast(60).toFloat()
+            ((nowSec - startSec) / span).coerceIn(0.06f, 0.96f)
         } else {
-            0.08f + (now.second / 60f) * 0.84f
+            val dep = heroDeparture
+            if (dep != null && !dep.isTomorrow) {
+                val nowSec = now.hour * 3600 + now.minute * 60 + now.second
+                var depSec = dep.departureMinuteOfDay * 60
+                if (depSec < nowSec) depSec += 86400
+                val remSec = (depSec - nowSec).coerceAtLeast(0).toFloat()
+                val windowSec = 20f * 60f
+                (1f - (remSec / windowSec)).coerceIn(0.06f, 0.96f)
+            } else {
+                0.08f + (now.second / 60f) * 0.84f
+            }
         }
         miniRailClock.setTrainProgress(trackProgress)
     }
@@ -819,6 +859,7 @@ class MainActivity : AppCompatActivity() {
         val now = CommuteTimeResolver.nowWib()
         val greet = AppStrings.greeting(lang, now).removeSuffix(",")
         splashGreeting.text = "$greet • GAPEKA 2026"
+        (splashLogo as? ImageView)?.setImageResource(repo.getPalette().launcherIconRes)
         splashOverlay.visibility = View.VISIBLE
         splashOverlay.alpha = 1f
         splashLogo.scaleX = 0.86f
@@ -2382,23 +2423,124 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showPinWidgetPicker() {
-        val options = arrayOf(
-            tr("Widget Ringkas (4×1) • Bar Minimalis", "Slim Widget (4×1) • Minimal Bar"),
-            tr("Widget Kecil (2×2) • Auto Pergi / Pulang", "Small Widget (2×2) • Auto Commute"),
-            tr("Widget Sedang (4×2) • 2 Rute Favorit", "Medium Widget (4×2) • Top 2 Favorites"),
-            tr("Widget Besar (4×4) • Daftar Lengkap", "Large Widget (4×4) • Full Board")
+        val sheet = BottomSheetDialog(this)
+        val pal = repo.getPalette()
+        val isDark = AppPalette.isNightMode(this)
+        val spec = pal.spec(isDark)
+        val dp = resources.displayMetrics.density
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.poros_sheet_bg)
+            setPadding((20 * dp).toInt(), (14 * dp).toInt(), (20 * dp).toInt(), (26 * dp).toInt())
+        }
+        // Drag handle
+        root.addView(View(this).apply {
+            setBackgroundResource(R.drawable.poros_chip_subtle_bg)
+            layoutParams = LinearLayout.LayoutParams((40 * dp).toInt(), (4 * dp).toInt()).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                bottomMargin = (14 * dp).toInt()
+            }
+        })
+        root.addView(TextView(this).apply {
+            text = tr("Pilih & Pasang Widget", "Preview & Pin Widget")
+            textSize = 19f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_primary))
+        })
+        root.addView(TextView(this).apply {
+            text = tr("Ketuk salah satu preview untuk memasang ke Home Screen", "Tap any preview to pin it to your Home Screen")
+            textSize = 12f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
+            setPadding(0, (2 * dp).toInt(), 0, (14 * dp).toInt())
+        })
+
+        data class WidgetOption(
+            val title: String,
+            val desc: String,
+            val previewLines: String,
+            val cls: Class<*>
         )
-        AlertDialog.Builder(this)
-            .setTitle(tr("Pasang Widget ke Home Screen", "Pin Widget to Home Screen"))
-            .setItems(options) { _, which ->
-                val cls = when (which) {
-                    0 -> KrlWidgetSlimProvider::class.java
-                    1 -> KrlWidgetSmallProvider::class.java
-                    3 -> KrlWidgetLargeProvider::class.java
-                    else -> KrlScheduleWidgetProvider::class.java
-                }
-                val manager = AppWidgetManager.getInstance(this)
-                val provider = ComponentName(this, cls)
+        val items = listOf(
+            WidgetOption(
+                tr("Ringkas (4×1) • Slim Pill Bar", "Slim (4×1) • Minimal Pill Bar"),
+                tr("1 baris elegan: progress naik kereta / kereta terdekat", "1-row bar: live trip progress or next auto train"),
+                "[ KA 5112 ]  Manggarai → Tanah Abang   4 mnt",
+                KrlWidgetSlimProvider::class.java
+            ),
+            WidgetOption(
+                tr("Kecil (2×2) • Auto Pergi / Pulang", "Small (2×2) • Auto Commute"),
+                tr("Pagi otomatis Pergi, ≥13:00 otomatis Pulang + Next", "Auto Morning/Evening commute + backup trains"),
+                "● PERGI • KA 5112\nTanah Abang • 4 mnt • Next 10:54",
+                KrlWidgetSmallProvider::class.java
+            ),
+            WidgetOption(
+                tr("Sedang (4×2) • 2 Rute Favorit", "Medium (4×2) • Top 2 Favorites"),
+                tr("2 kartu berdampingan dari 2 rute teratas Favorit", "Side-by-side cards for your top 2 favorite routes"),
+                "[ KA 5112 • Angke 4m ]  |  [ KA 5510 • Ckr 8m ]",
+                KrlScheduleWidgetProvider::class.java
+            ),
+            WidgetOption(
+                tr("Besar (4×4) • Papan Lengkap", "Large (4×4) • Full Departure Board"),
+                tr("4 jadwal terdekat + peron + status kepadatan", "4 upcoming trains + platform + crowd level"),
+                "● Stasiun Manggarai\n┃ Angke 4m  •  ┃ Cikarang 8m  •  ┃ Bogor 5m",
+                KrlWidgetLargeProvider::class.java
+            )
+        )
+
+        val manager = AppWidgetManager.getInstance(this)
+        for (opt in items) {
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = pal.buildGlassDrawable(isDark, 16 * dp, isHero = false, strokePx = (1 * dp).toInt().coerceAtLeast(1))
+                setPadding((14 * dp).toInt(), (12 * dp).toInt(), (14 * dp).toInt(), (12 * dp).toInt())
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (10 * dp).toInt() }
+                isClickable = true
+                isFocusable = true
+            }
+            val topRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            topRow.addView(TextView(this).apply {
+                text = opt.title
+                textSize = 14f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_primary))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            topRow.addView(TextView(this).apply {
+                text = tr("Pasang ›", "Pin ›")
+                textSize = 12f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(spec.accentInk)
+            })
+            card.addView(topRow)
+
+            card.addView(TextView(this).apply {
+                text = opt.desc
+                textSize = 11f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_ink_muted))
+                setPadding(0, (2 * dp).toInt(), 0, (8 * dp).toInt())
+            })
+
+            // Miniature visual preview box
+            card.addView(TextView(this).apply {
+                text = opt.previewLines
+                textSize = 11f
+                typeface = Typeface.MONOSPACE
+                setTextColor(spec.accentInk)
+                background = pal.buildSoftChipDrawable(isDark, 10 * dp)
+                setPadding((10 * dp).toInt(), (7 * dp).toInt(), (10 * dp).toInt(), (7 * dp).toInt())
+            })
+
+            card.setOnClickListener { v ->
+                performMicroHaptic(v)
+                sheet.dismiss()
+                val provider = ComponentName(this, opt.cls)
                 if (manager.isRequestPinAppWidgetSupported) {
                     manager.requestPinAppWidget(provider, null, null)
                 } else {
@@ -2409,7 +2551,158 @@ class MainActivity : AppCompatActivity() {
                     ).show()
                 }
             }
-            .show()
+            root.addView(card)
+        }
+
+        val scrollWrap = ScrollView(this).apply { addView(root) }
+        sheet.setContentView(scrollWrap)
+        sheet.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            ?.setBackgroundColor(Color.TRANSPARENT)
+        sheet.show()
+    }
+
+    private fun showDeskDepartureBoard() {
+        val dialog = android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+        val dp = resources.displayMetrics.density
+        val pal = repo.getPalette()
+        val accent = pal.spec(true).accentInk
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#07080A"))
+            setPadding((22 * dp).toInt(), (24 * dp).toInt(), (22 * dp).toInt(), (20 * dp).toInt())
+        }
+
+        val topBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val stationTitle = TextView(this).apply {
+            text = "${repo.getStationName(jadwalStationCode)} ($jadwalStationCode)"
+            textSize = 22f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val boardClock = TextView(this).apply {
+            textSize = 24f
+            typeface = Typeface.MONOSPACE
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(accent)
+            setPadding(0, 0, (14 * dp).toInt(), 0)
+        }
+        val closeBtn = TextView(this).apply {
+            text = "✕"
+            textSize = 18f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#E4E4E7"))
+            setPadding((12 * dp).toInt(), (6 * dp).toInt(), (12 * dp).toInt(), (6 * dp).toInt())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(Color.parseColor("#1C1D22"))
+                cornerRadius = 10 * dp
+            }
+            setOnClickListener { dialog.dismiss() }
+        }
+        topBar.addView(stationTitle)
+        topBar.addView(boardClock)
+        topBar.addView(closeBtn)
+        root.addView(topBar)
+
+        root.addView(TextView(this).apply {
+            text = tr("PAPAN KEBERANGKATAN LANGSUNG • GAPEKA 2026", "LIVE DEPARTURE BOARD • GAPEKA 2026")
+            textSize = 11f
+            letterSpacing = 0.08f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#8A909B"))
+            setPadding(0, (4 * dp).toInt(), 0, (16 * dp).toInt())
+        })
+
+        val rowsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+            )
+            addView(rowsContainer)
+        }
+        root.addView(scroll)
+
+        fun refreshBoard() {
+            val now = CommuteTimeResolver.nowWib()
+            boardClock.text = now.format(DateTimeFormatter.ofPattern("HH:mm:ss"))
+            rowsContainer.removeAllViews()
+            val deps = repo.getDepartures(jadwalStationCode, ScheduleRepository.ANY_DEST, KrlLine.ALL, limit = 6)
+            for (dep in deps) {
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        setColor(Color.parseColor("#121418"))
+                        cornerRadius = 14 * dp
+                        setStroke((1 * dp).toInt().coerceAtLeast(1), Color.parseColor("#242830"))
+                    }
+                    setPadding((14 * dp).toInt(), (13 * dp).toInt(), (14 * dp).toInt(), (13 * dp).toInt())
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = (10 * dp).toInt() }
+                }
+                row.addView(TextView(this).apply {
+                    text = "KA ${dep.train.shortKaNumber()}"
+                    textSize = 12f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(Color.WHITE)
+                    setBackgroundResource(badgeDrawableFor(dep.train.line))
+                    setPadding((9 * dp).toInt(), (5 * dp).toInt(), (9 * dp).toInt(), (5 * dp).toInt())
+                })
+                val mid = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginStart = (12 * dp).toInt()
+                        marginEnd = (8 * dp).toInt()
+                    }
+                }
+                mid.addView(TextView(this).apply {
+                    text = dep.destName
+                    textSize = 18f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(Color.WHITE)
+                    maxLines = 1
+                })
+                mid.addView(TextView(this).apply {
+                    text = "${dep.departureTimeWib} WIB • ${dep.platform}"
+                    textSize = 12f
+                    typeface = Typeface.MONOSPACE
+                    setTextColor(Color.parseColor("#9AA3B2"))
+                })
+                row.addView(mid)
+                row.addView(TextView(this).apply {
+                    text = formatCountdown(dep)
+                    textSize = 20f
+                    typeface = Typeface.MONOSPACE
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(accent)
+                })
+                rowsContainer.addView(row)
+            }
+        }
+
+        val boardHandler = Handler(Looper.getMainLooper())
+        val boardTick = object : Runnable {
+            override fun run() {
+                if (dialog.isShowing) {
+                    refreshBoard()
+                    boardHandler.postDelayed(this, 1000L)
+                }
+            }
+        }
+        dialog.setOnDismissListener { boardHandler.removeCallbacks(boardTick) }
+        dialog.setContentView(root)
+        dialog.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        refreshBoard()
+        dialog.show()
+        boardHandler.postDelayed(boardTick, 1000L)
     }
 
     private fun createEmptyCard(message: String): View {

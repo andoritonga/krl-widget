@@ -1,6 +1,8 @@
 package com.ando.krlwidget.data
 
+import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -32,7 +34,9 @@ enum class AppPalette(
     val swatchLight: Int,
     val swatchDark: Int,
     @DrawableRes val widgetCardDrawable: Int,
-    @StyleRes val themeResId: Int
+    @StyleRes val themeResId: Int,
+    val launcherAliasName: String,
+    val launcherIconRes: Int
 ) {
     SUICA_MOSS(
         id = "suica_moss",
@@ -40,7 +44,9 @@ enum class AppPalette(
         swatchLight = Color.parseColor("#1E7A56"),
         swatchDark = Color.parseColor("#54DB9F"),
         widgetCardDrawable = R.drawable.widget_card_bg,
-        themeResId = R.style.Theme_KRLWidget_Moss
+        themeResId = R.style.Theme_KRLWidget_Moss,
+        launcherAliasName = "com.ando.krlwidget.LauncherMoss",
+        launcherIconRes = R.mipmap.ic_launcher
     ),
     CRIMSON(
         id = "crimson",
@@ -48,7 +54,9 @@ enum class AppPalette(
         swatchLight = Color.parseColor("#B8293D"),
         swatchDark = Color.parseColor("#F26B7A"),
         widgetCardDrawable = R.drawable.widget_card_bg_crimson,
-        themeResId = R.style.Theme_KRLWidget_Crimson
+        themeResId = R.style.Theme_KRLWidget_Crimson,
+        launcherAliasName = "com.ando.krlwidget.LauncherCrimson",
+        launcherIconRes = R.mipmap.ic_launcher_crimson
     ),
     PLUM(
         id = "plum",
@@ -56,7 +64,9 @@ enum class AppPalette(
         swatchLight = Color.parseColor("#7B3F8C"),
         swatchDark = Color.parseColor("#C68BFF"),
         widgetCardDrawable = R.drawable.widget_card_bg_plum,
-        themeResId = R.style.Theme_KRLWidget_Plum
+        themeResId = R.style.Theme_KRLWidget_Plum,
+        launcherAliasName = "com.ando.krlwidget.LauncherPlum",
+        launcherIconRes = R.mipmap.ic_launcher_plum
     ),
     MONO(
         id = "mono",
@@ -64,7 +74,9 @@ enum class AppPalette(
         swatchLight = Color.parseColor("#27272A"),
         swatchDark = Color.parseColor("#F4F4F5"),
         widgetCardDrawable = R.drawable.widget_card_bg_mono,
-        themeResId = R.style.Theme_KRLWidget_Mono
+        themeResId = R.style.Theme_KRLWidget_Mono,
+        launcherAliasName = "com.ando.krlwidget.LauncherMono",
+        launcherIconRes = R.mipmap.ic_launcher_mono
     );
 
     fun spec(isDark: Boolean): PaletteSpec = when (this) {
@@ -277,5 +289,26 @@ enum class AppPalette(
         fun isNightMode(context: Context): Boolean =
             (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                 Configuration.UI_MODE_NIGHT_YES
+
+        fun syncLauncherIcon(context: Context, selected: AppPalette) {
+            runCatching {
+                val pm = context.packageManager
+                // Enable target alias FIRST so Android always has an active launcher icon
+                pm.setComponentEnabledSetting(
+                    ComponentName(context, selected.launcherAliasName),
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                    PackageManager.DONT_KILL_APP
+                )
+                for (pal in entries) {
+                    if (pal != selected) {
+                        pm.setComponentEnabledSetting(
+                            ComponentName(context, pal.launcherAliasName),
+                            PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                            PackageManager.DONT_KILL_APP
+                        )
+                    }
+                }
+            }
+        }
     }
 }

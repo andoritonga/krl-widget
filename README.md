@@ -4,20 +4,17 @@ Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline-firs
 
 ---
 
-## Ringkasan Fitur Utama (v1.11.4)
+## Ringkasan Fitur Utama (v1.11.5)
 
 ### 1. Tampilan, Animasi & 4 Tema Warna Menyeluruh
-- **Welcome Splash Screen (~650ms):** Logo pembuka KRL Kita (Adaptive Vector Icon) beserta sapaan sesuai waktu WIB (*Selamat Pagi / Siang / Sore / Malam*) yang otomatis mengikuti palet warna dan mode Light/Dark aktif.
-- **Header Editorial Clock + Mini Rel & Kereta Berjalan (*Track Scrubber*):**
+- **Welcome Splash Screen (~650ms):** Logo pembuka KRL Kita (otomatis mengikuti warna ikon tema aktif) beserta sapaan sesuai waktu WIB (*Selamat Pagi / Siang / Sore / Malam*) dan mode Light/Dark aktif.
+- **Header Editorial Clock + Mini Rel & Kereta Berjalan Interaktif (*Track Scrubber*):**
   - Menampilkan jam real-time besar (`HH:mm:ss` monospace dengan titik live berkedip 1Hz + hari & tanggal WIB).
-  - Garis pemisah header berupa **rel kereta mini** dengan siluet kecil KRL yang bergerak mulus dari kiri ke kanan menuju ikon **Peron** di ujung kanan.
-  - Sumber jadwal mengikuti **Hero Card Beranda** (rute Auto Pergi 01:00-12:59 WIB / Pulang ≥ 13:00 WIB, atau rute hasil tombol `⇄ Balik`): panjang rel merepresentasikan **jendela 20 menit menuju keberangkatan** (≥ 20 mnt di ujung kiri, 10 mnt di tengah, dan tiba tepat di ikon Peron saat 0 mnt). Jika jadwal hari ini sudah habis (tengah malam), kereta bergerak halus mengikuti detik jam (`00-59`).
-- **Theme Picker 4 Palet Warna (Android Native Themes, 100% Menyeluruh):**
-  - **Moss:** Hijau Pine Emerald dengan kanvas kertas krem hangat (Light) dan hijau-arang gelap (Dark).
-  - **Crimson:** Merah ruby elegan terinspirasi identitas komuter dengan kanvas rose-stone (Light) dan burgundy-charcoal (Dark).
-  - **Plum:** Ungu plum editorial hangat dengan kanvas alabaster-lilac (Light) dan obsidian-plum (Dark).
-  - **Mono:** Monokrom hitam-putih minimalis dengan **Pure AMOLED Black (`#000000`)** di Dark Mode untuk hemat baterai dan kontras maksimal di layar AMOLED.
-  - Mengubah tema langsung menyelaraskan **100% seluruh halaman** (*Beranda, Cari Rute, Jadwal, Peta Rute, Favorit*), seluruh kartu, input, border, divider, pill filter, Bottom Sheet, Mini Rail, hingga **keempat Home Screen Widget**.
+  - Garis pemisah header berupa **rel kereta mini interaktif** dengan siluet kecil KRL yang bergerak mulus dari kiri ke kanan menuju ikon **Peron** di ujung kanan. Ketuk relnya untuk langsung membuka detail kereta terkait.
+  - Saat mode **Sedang di Kereta** aktif, rel mini di header otomatis menampilkan **progress perjalananmu sendiri** menuju stasiun turun di semua tab. Saat tidak sedang di kereta, rel mengikuti **Hero Card Beranda** (jendela 20 menit menuju keberangkatan, atau detik jam `00-59` jika jadwal hari ini sudah habis).
+- **Dynamic App Icon + 4 Tema Warna Menyeluruh (Android Native Themes):**
+  - **Moss** (Hijau Pine Emerald), **Crimson** (Merah Commuter), **Plum** (Ungu Editorial), dan **Mono** (Monokrom Minimalis dengan **Pure AMOLED Black `#000000`** di Dark Mode).
+  - Mengubah tema tidak hanya menyelaraskan **100% seluruh halaman, kartu, input, border, Bottom Sheet, Mini Rail, dan keempat Home Screen Widget**, tetapi juga otomatis **mengganti warna logo aplikasi KRL Kita di launcher Android** (`<activity-alias>`) + dukungan Material You Monochrome (Android 13+).
 - **Liquid Glass Terukur & Transisi Kontekstual:**
   - Permukaan kaca semi-transparan dengan *specular top sheen* pada Hero Card, Grid Menu Cepat 2×2, dan **5-Tab Floating Bottom Navigation Bar** (*Beranda, Jadwal, Peta, Favorit, Setelan*).
   - Transisi *directional slide* saat masuk/kembali dari halaman Cari Rute, *fade-through* antar tab Bottom Bar, efek *press-scale* pada kartu kaca, serta *micro-haptic feedback* halus di interaksi utama.
@@ -46,7 +43,7 @@ Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline-firs
   - **Tangerang Line** (cokelat)
   - **Tanjung Priok Line** (pink)
 - **Filter Akhir Pekan Otomatis:** Secara otomatis menyembunyikan kereta yang bertanda `Sabtu/Minggu/Libur Nasional Batal` pada hari Sabtu & Minggu sesuai kalender WIB.
-- **Tab Jadwal Independen:** Memiliki pemilih stasiun terpisah dari Beranda, filter loncat jam cepat (`04:00` - `20:00` atau pilih jam manual via *Time Picker*), serta toggle tampilan **Kartu** atau **Ringkas** (gaya papan keberangkatan stasiun).
+- **Tab Jadwal Independen & Desk Departure Board (Fullscreen):** Memiliki pemilih stasiun terpisah dari Beranda, filter loncat jam cepat (`04:00` - `20:00` atau pilih jam manual via *Time Picker*), toggle tampilan **Kartu** atau **Ringkas**, serta tombol **Board** untuk membuka **Papan Keberangkatan Stasiun Layar Penuh** (layar tetap menyala, jam besar `HH:mm:ss`, auto-refresh tiap detik, cocok ditaruh di meja kerja).
 - **Detail Perjalanan (Bottom Sheet):** Ketuk jadwal mana saja untuk melihat nomor KA, relasi, peron, estimasi kepadatan, tarif, tombol **"Saya Naik Kereta Ini"**, tombol pengingat **5 / 10 / 15 menit**, serta daftar lengkap stasiun perhentian beserta jam tiba WIB yang dapat di-scroll bebas.
 - **Tombol Opsional "Cari Stasiun Terdekat" (Privasi Terjaga):**
   - Tersedia di dialog pemilih stasiun.
@@ -54,8 +51,8 @@ Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline-firs
 
 ---
 
-### 4. 4 Ukuran Home Screen Widget (Liquid Glass & Selaras Tema)
-Semua widget mendukung **Light & Dark Mode** serta otomatis mengikuti **4 palet warna** (*Moss, Crimson, Plum, Mono AMOLED*) dan dapat dipasang langsung dari **Setelan -> Pasang Widget ke Home Screen**:
+### 4. 4 Ukuran Home Screen Widget (Liquid Glass, Selaras Tema & Visual Mini-Preview)
+Semua widget mendukung **Light & Dark Mode**, otomatis mengikuti **4 palet warna** (*Moss, Crimson, Plum, Mono AMOLED*), dan dilengkapi **Visual Mini-Preview** di **Setelan -> Pasang Widget ke Home Screen** agar bentuk setiap ukuran terlihat sebelum dipasang:
 1. **Widget Ringkas (4×1) • Slim Pill Bar:** Widget 1 baris minimalis yang menampilkan progress *Sedang di Kereta* saat aktif, atau kereta terdekat rute Auto Pergi/Pulang beserta countdown.
 2. **Widget Kecil (2×2) • Auto Pergi / Pulang sesuai Jam WIB:**
    - **01:00 - 12:59 WIB (`PERGI`):** Menampilkan rute berangkat (default `Metland Telagamurni → Tanah Abang`).

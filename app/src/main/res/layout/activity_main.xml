@@ -113,11 +113,13 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Mini Rail & Gliding KRL Track Scrubber (Header Separator) -->
+        <!-- Mini Rail & Gliding KRL Track Scrubber (Interactive Header Separator) -->
         <com.ando.krlwidget.ui.MiniRailClockView
             android:id="@+id/mini_rail_clock"
             android:layout_width="match_parent"
-            android:layout_height="24dp" />
+            android:layout_height="26dp"
+            android:clickable="true"
+            android:focusable="true" />
     </LinearLayout>
 
     <!-- MAIN SCROLLABLE BODY -->
@@ -1001,6 +1003,22 @@
                             android:paddingStart="12dp"
                             android:paddingEnd="12dp"
                             android:text="Ringkas"
+                            android:textColor="?attr/krlPrimaryInk"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/btn_open_desk_board"
+                            android:layout_width="wrap_content"
+                            android:layout_height="36dp"
+                            android:layout_marginStart="6dp"
+                            android:background="@drawable/poros_input_bg"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="Board"
                             android:textColor="?attr/krlPrimaryInk"
                             android:textSize="12sp"
                             android:textStyle="bold" />
