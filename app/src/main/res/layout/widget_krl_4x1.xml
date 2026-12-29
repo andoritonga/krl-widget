@@ -83,13 +83,13 @@
             android:src="@drawable/ic_refresh" />
     </LinearLayout>
 
-    <!-- Full-height CRRC-style LCD PIDS Strip (Tall, un-squashed, high-contrast) -->
+    <!-- Full-width CRRC-style LCD PIDS Strip (Edge-to-edge 940x114 aspect match) -->
     <ImageView
         android:id="@+id/w41_pids_strip"
         android:layout_width="match_parent"
         android:layout_height="44dp"
         android:layout_marginTop="3dp"
         android:contentDescription="PIDS Kereta"
-        android:scaleType="fitCenter"
+        android:scaleType="fitXY"
         android:visibility="gone" />
 </LinearLayout>
