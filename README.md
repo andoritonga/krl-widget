@@ -4,7 +4,7 @@ Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline-firs
 
 ---
 
-## Fitur Utama (v1.11.3)
+## Fitur Utama (v1.11.4)
 
 ### 1. Commuter Dashboard, Liquid Glass UI & 4 Palet Warna
 - **Welcome Splash Screen (~650ms):** Pembuka singkat dengan Logo KRL Kita dan sapaan jam WIB yang otomatis mengikuti palet & mode Light/Dark aktif.

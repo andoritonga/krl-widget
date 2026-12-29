@@ -203,6 +203,9 @@ class MainActivity : AppCompatActivity() {
     private fun tr(idText: String, enText: String): String = AppStrings.t(lang, idText, enText)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val savedPaletteId = getSharedPreferences("krl_gapeka_2026_prefs", MODE_PRIVATE)
+            .getString("app_palette", AppPalette.SUICA_MOSS.id)
+        setTheme(AppPalette.fromId(savedPaletteId).themeResId)
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_main)
@@ -699,12 +702,11 @@ class MainActivity : AppCompatActivity() {
 
         fun selectPalette(pal: AppPalette) {
             performMicroHaptic(view)
+            if (repo.getPalette() == pal) return
             repo.setPalette(pal)
-            applySelectedPalette()
-            renderAll()
-            switchTab(activeTab)
             KrlScheduleWidgetProvider.refreshAllWidgets(this)
-            refreshSheetLabels()
+            sheet.dismiss()
+            recreate()
         }
         btnPalMoss.setOnClickListener { selectPalette(AppPalette.SUICA_MOSS) }
         btnPalCrimson.setOnClickListener { selectPalette(AppPalette.CRIMSON) }
@@ -771,8 +773,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         sheet.setContentView(view)
-        sheet.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
-        sheet.behavior.skipCollapsed = true
+        sheet.setOnShowListener {
+            runCatching {
+                sheet.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+                sheet.behavior.skipCollapsed = true
+                sheet.behavior.isDraggable = false
+            }
+        }
         sheet.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             ?.setBackgroundColor(Color.TRANSPARENT)
         sheet.show()
@@ -1967,7 +1974,7 @@ class MainActivity : AppCompatActivity() {
             sheet.dismiss()
         }
 
-        // Prevent BottomSheetBehavior from stealing upward scroll inside the stops list
+        // Prevent BottomSheetBehavior from stealing scroll inside the stops list
         val stopsScroll = view.findViewById<View>(R.id.sheet_stops_scroll)
         stopsScroll.setOnTouchListener { v, event ->
             when (event.actionMasked) {
@@ -2057,8 +2064,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         sheet.setContentView(view)
-        sheet.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
-        sheet.behavior.skipCollapsed = true
+        sheet.setOnShowListener {
+            runCatching {
+                sheet.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+                sheet.behavior.skipCollapsed = true
+                sheet.behavior.isDraggable = false
+            }
+        }
         sheet.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             ?.setBackgroundColor(Color.TRANSPARENT)
         sheet.show()
@@ -2511,11 +2523,15 @@ class MainActivity : AppCompatActivity() {
         splashOverlay.background = palette.buildLiquidCanvasDrawable(isDark)
         findViewById<View>(R.id.app_header).setBackgroundColor(spec.glassNavFill)
         tvLiveSec.setTextColor(spec.accentInk)
+        clockLiveDot.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(spec.accentInk)
+        }
         miniRailClock.setThemeColors(
             accent = spec.accentInk,
-            track = ContextCompat.getColor(this, R.color.poros_border),
+            track = resolveThemeColor(R.attr.krlBorder, R.color.poros_border),
             muted = ContextCompat.getColor(this, R.color.poros_ink_muted),
-            surface = ContextCompat.getColor(this, R.color.poros_surface_solid)
+            surface = resolveThemeColor(R.attr.krlSurfaceSolid, R.color.poros_surface_solid)
         )
         findViewById<View>(R.id.bottom_nav).background =
             palette.buildNavGlassDrawable(isDark, dp(22).toFloat(), stroke1)
@@ -2573,6 +2589,12 @@ class MainActivity : AppCompatActivity() {
             btnToggleCompactJadwal.setBackgroundResource(R.drawable.poros_input_bg)
             btnToggleCompactJadwal.setTextColor(pal.spec(isDark).accentInk)
         }
+    }
+
+    private fun resolveThemeColor(attrId: Int, fallbackRes: Int): Int {
+        val tv = android.util.TypedValue()
+        return if (theme.resolveAttribute(attrId, tv, true)) tv.data
+        else ContextCompat.getColor(this, fallbackRes)
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()

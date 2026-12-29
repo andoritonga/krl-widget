@@ -227,10 +227,15 @@ class KrlRouteMapView @JvmOverloads constructor(
         canvas.translate(panX, panY)
         canvas.scale(zoomScale, zoomScale)
 
-        val surfaceColor = ContextCompat.getColor(context, R.color.poros_surface_solid)
+        fun resolveThemeColor(attrId: Int, fallbackRes: Int): Int {
+            val tv = android.util.TypedValue()
+            return if (context.theme.resolveAttribute(attrId, tv, true)) tv.data
+            else ContextCompat.getColor(context, fallbackRes)
+        }
+        val surfaceColor = resolveThemeColor(R.attr.krlSurfaceSolid, R.color.poros_surface_solid)
         val inkPrimary = ContextCompat.getColor(context, R.color.poros_ink_primary)
-        val primaryColor = ContextCompat.getColor(context, R.color.poros_primary)
-        gridPaint.color = ContextCompat.getColor(context, R.color.poros_divider)
+        val primaryColor = resolveThemeColor(R.attr.krlPrimary, R.color.poros_primary)
+        gridPaint.color = resolveThemeColor(R.attr.krlDivider, R.color.poros_divider)
 
         // Subtle metro schematic grid
         var gx = 28f

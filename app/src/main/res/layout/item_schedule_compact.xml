@@ -73,7 +73,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="monospace"
         android:text="4 mnt"
-        android:textColor="@color/poros_primary_ink"
+        android:textColor="?attr/krlPrimaryInk"
         android:textSize="14sp"
         android:textStyle="bold" />
 </LinearLayout>

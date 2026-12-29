@@ -280,7 +280,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Pasang ›"
-                    android:textColor="@color/poros_primary_ink"
+                    android:textColor="?attr/krlPrimaryInk"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -290,7 +290,7 @@
                 android:layout_height="1dp"
                 android:layout_marginTop="6dp"
                 android:layout_marginBottom="6dp"
-                android:background="@color/poros_divider" />
+                android:background="?attr/krlDivider" />
 
             <!-- Widget 4x4 Station -->
             <LinearLayout
@@ -332,7 +332,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Ubah"
-                    android:textColor="@color/poros_primary_ink"
+                    android:textColor="?attr/krlPrimaryInk"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -342,7 +342,7 @@
                 android:layout_height="1dp"
                 android:layout_marginTop="6dp"
                 android:layout_marginBottom="6dp"
-                android:background="@color/poros_divider" />
+                android:background="?attr/krlDivider" />
 
             <!-- Widget 2x2 Morning Route -->
             <LinearLayout
@@ -366,7 +366,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Widget 2×2 • Pagi (01:00–12:59)"
-                        android:textColor="@color/poros_primary_ink"
+                        android:textColor="?attr/krlPrimaryInk"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -385,7 +385,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Ubah"
-                    android:textColor="@color/poros_primary_ink"
+                    android:textColor="?attr/krlPrimaryInk"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -395,7 +395,7 @@
                 android:layout_height="1dp"
                 android:layout_marginTop="6dp"
                 android:layout_marginBottom="6dp"
-                android:background="@color/poros_divider" />
+                android:background="?attr/krlDivider" />
 
             <!-- Widget 2x2 Evening Route -->
             <LinearLayout

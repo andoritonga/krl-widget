@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import androidx.annotation.DrawableRes
+import androidx.annotation.StyleRes
 import com.ando.krlwidget.R
 
 data class PaletteSpec(
@@ -30,35 +31,40 @@ enum class AppPalette(
     val label: String,
     val swatchLight: Int,
     val swatchDark: Int,
-    @DrawableRes val widgetCardDrawable: Int
+    @DrawableRes val widgetCardDrawable: Int,
+    @StyleRes val themeResId: Int
 ) {
     SUICA_MOSS(
         id = "suica_moss",
         label = "Moss",
         swatchLight = Color.parseColor("#1E7A56"),
         swatchDark = Color.parseColor("#54DB9F"),
-        widgetCardDrawable = R.drawable.widget_card_bg
+        widgetCardDrawable = R.drawable.widget_card_bg,
+        themeResId = R.style.Theme_KRLWidget_Moss
     ),
     CRIMSON(
         id = "crimson",
         label = "Crimson",
         swatchLight = Color.parseColor("#B8293D"),
         swatchDark = Color.parseColor("#F26B7A"),
-        widgetCardDrawable = R.drawable.widget_card_bg_crimson
+        widgetCardDrawable = R.drawable.widget_card_bg_crimson,
+        themeResId = R.style.Theme_KRLWidget_Crimson
     ),
     PLUM(
         id = "plum",
         label = "Plum",
         swatchLight = Color.parseColor("#7B3F8C"),
         swatchDark = Color.parseColor("#C68BFF"),
-        widgetCardDrawable = R.drawable.widget_card_bg_plum
+        widgetCardDrawable = R.drawable.widget_card_bg_plum,
+        themeResId = R.style.Theme_KRLWidget_Plum
     ),
     MONO(
         id = "mono",
         label = "Mono",
         swatchLight = Color.parseColor("#27272A"),
         swatchDark = Color.parseColor("#F4F4F5"),
-        widgetCardDrawable = R.drawable.widget_card_bg_mono
+        widgetCardDrawable = R.drawable.widget_card_bg_mono,
+        themeResId = R.style.Theme_KRLWidget_Mono
     );
 
     fun spec(isDark: Boolean): PaletteSpec = when (this) {

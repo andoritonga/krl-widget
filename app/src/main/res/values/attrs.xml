@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="krlGround" format="color" />
+    <attr name="krlBgStart" format="color" />
+    <attr name="krlBgMid" format="color" />
+    <attr name="krlBgEnd" format="color" />
+    <attr name="krlSurface" format="color" />
+    <attr name="krlSurfaceSolid" format="color" />
+    <attr name="krlElevated" format="color" />
+    <attr name="krlBorder" format="color" />
+    <attr name="krlDivider" format="color" />
+    <attr name="krlPrimary" format="color" />
+    <attr name="krlPrimaryInk" format="color" />
+    <attr name="krlPrimarySoft" format="color" />
+</resources>

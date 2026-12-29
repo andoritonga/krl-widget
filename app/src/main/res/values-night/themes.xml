@@ -3,11 +3,73 @@
     <style name="Theme.KRLWidget" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
-        <item name="colorPrimary">@color/poros_primary</item>
+        <item name="colorPrimary">?attr/krlPrimary</item>
         <item name="colorOnPrimary">@color/poros_on_primary</item>
-        <item name="android:windowBackground">@color/poros_ground</item>
+        <item name="android:windowBackground">?attr/krlGround</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
+
+        <!-- Default: Suica Moss (Dark) -->
+        <item name="krlGround">#0E1511</item>
+        <item name="krlBgStart">#0E1511</item>
+        <item name="krlBgMid">#131F18</item>
+        <item name="krlBgEnd">#192B21</item>
+        <item name="krlSurface">#EB17221C</item>
+        <item name="krlSurfaceSolid">#15201A</item>
+        <item name="krlElevated">#202E26</item>
+        <item name="krlBorder">#2B3D32</item>
+        <item name="krlDivider">#233229</item>
+        <item name="krlPrimary">#289368</item>
+        <item name="krlPrimaryInk">#54DB9F</item>
+        <item name="krlPrimarySoft">#183B2B</item>
+    </style>
+
+    <style name="Theme.KRLWidget.Moss" parent="Theme.KRLWidget" />
+
+    <style name="Theme.KRLWidget.Crimson" parent="Theme.KRLWidget">
+        <item name="krlGround">#180E10</item>
+        <item name="krlBgStart">#180E10</item>
+        <item name="krlBgMid">#231317</item>
+        <item name="krlBgEnd">#2E181E</item>
+        <item name="krlSurface">#EB26151A</item>
+        <item name="krlSurfaceSolid">#221216</item>
+        <item name="krlElevated">#341C22</item>
+        <item name="krlBorder">#4A2831</item>
+        <item name="krlDivider">#3B2027</item>
+        <item name="krlPrimary">#C93449</item>
+        <item name="krlPrimaryInk">#F26B7A</item>
+        <item name="krlPrimarySoft">#421922</item>
+    </style>
+
+    <style name="Theme.KRLWidget.Plum" parent="Theme.KRLWidget">
+        <item name="krlGround">#140F1A</item>
+        <item name="krlBgStart">#140F1A</item>
+        <item name="krlBgMid">#1C1425</item>
+        <item name="krlBgEnd">#251A31</item>
+        <item name="krlSurface">#EB21182C</item>
+        <item name="krlSurfaceSolid">#1D1426</item>
+        <item name="krlElevated">#2C203A</item>
+        <item name="krlBorder">#3E2D52</item>
+        <item name="krlDivider">#322442</item>
+        <item name="krlPrimary">#8E4BA3</item>
+        <item name="krlPrimaryInk">#C68BFF</item>
+        <item name="krlPrimarySoft">#351D47</item>
+    </style>
+
+    <style name="Theme.KRLWidget.Mono" parent="Theme.KRLWidget">
+        <!-- Pure AMOLED Black (#000000) -->
+        <item name="krlGround">#000000</item>
+        <item name="krlBgStart">#000000</item>
+        <item name="krlBgMid">#000000</item>
+        <item name="krlBgEnd">#080808</item>
+        <item name="krlSurface">#F0101012</item>
+        <item name="krlSurfaceSolid">#0E0E10</item>
+        <item name="krlElevated">#1C1C1F</item>
+        <item name="krlBorder">#2C2C30</item>
+        <item name="krlDivider">#222226</item>
+        <item name="krlPrimary">#3F3F46</item>
+        <item name="krlPrimaryInk">#F4F4F5</item>
+        <item name="krlPrimarySoft">#1F1F23</item>
     </style>
 </resources>

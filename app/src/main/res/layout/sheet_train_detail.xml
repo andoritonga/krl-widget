@@ -221,7 +221,7 @@
             android:paddingEnd="10dp"
             android:paddingBottom="5dp"
             android:text="5 mnt"
-            android:textColor="@color/poros_primary_ink"
+            android:textColor="?attr/krlPrimaryInk"
             android:textSize="11sp"
             android:textStyle="bold" />
 
@@ -238,7 +238,7 @@
             android:paddingEnd="10dp"
             android:paddingBottom="5dp"
             android:text="10 mnt"
-            android:textColor="@color/poros_primary_ink"
+            android:textColor="?attr/krlPrimaryInk"
             android:textSize="11sp"
             android:textStyle="bold" />
 
@@ -254,7 +254,7 @@
             android:paddingEnd="10dp"
             android:paddingBottom="5dp"
             android:text="15 mnt"
-            android:textColor="@color/poros_primary_ink"
+            android:textColor="?attr/krlPrimaryInk"
             android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -270,11 +270,10 @@
         android:textSize="11sp"
         android:textStyle="bold" />
 
-    <androidx.core.widget.NestedScrollView
+    <ScrollView
         android:id="@+id/sheet_stops_scroll"
         android:layout_width="match_parent"
         android:layout_height="260dp"
-        android:nestedScrollingEnabled="true"
         android:overScrollMode="always"
         android:scrollbars="vertical">
 
@@ -283,5 +282,5 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" />
-    </androidx.core.widget.NestedScrollView>
+    </ScrollView>
 </LinearLayout>

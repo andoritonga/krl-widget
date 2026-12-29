@@ -29,7 +29,7 @@
                 android:layout_height="18dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_train"
-                app:tint="@color/poros_primary_ink" />
+                app:tint="?attr/krlPrimaryInk" />
         </FrameLayout>
 
         <LinearLayout
