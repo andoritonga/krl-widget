@@ -221,24 +221,64 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
             val activeTrain = activeTrip?.let { repo.findTrainById(it.trainId, it.lineId) }
             if (activeTrip != null && activeTrain != null) {
                 val livePos = repo.getLiveTrainPosition(activeTrain, now)
-                val alightStop = activeTrain.stops.firstOrNull { it.stationCode == activeTrip.alightCode }
+                val originIdx = activeTrain.stops.indexOfFirst { it.stationCode == activeTrip.originCode }.coerceAtLeast(0)
+                val alightIdx = activeTrain.stops.indexOfFirst { it.stationCode == activeTrip.alightCode }
+                    .takeIf { it > originIdx } ?: activeTrain.stops.lastIndex
+                val alightStop = activeTrain.stops[alightIdx]
+                val nowSec = now.hour * 3600 + now.minute * 60 + now.second
+                val startSec = activeTrain.stops[originIdx].minuteOfDay * 60
+                val endSec = alightStop.minuteOfDay * 60
+
                 views.setTextViewText(R.id.w41_ka_pill, "KA ${activeTrain.shortKaNumber()}")
                 views.setInt(R.id.w41_ka_pill, "setBackgroundResource", pillDrawableFor(activeTrain.line))
                 views.setTextViewText(
                     R.id.w41_route,
-                    if (livePos != null) "● Menuju ${livePos.toName}" else "● Sedang di Kereta"
+                    when {
+                        nowSec < startSec -> "Naik di ${repo.getStationName(activeTrip.originCode)}"
+                        nowSec >= endSec -> "Tiba di ${alightStop.stationName}!"
+                        livePos != null -> "Berikutnya: ${livePos.toName}"
+                        else -> "Menuju ${alightStop.stationName}"
+                    }
                 )
                 views.setTextViewText(
                     R.id.w41_meta,
-                    "Turun ${repo.getStationName(activeTrip.alightCode)} • Tiba ${alightStop?.timeWib ?: "--:--"} WIB"
+                    "Turun ${alightStop.stationName} • Tiba ${alightStop.timeWib} WIB"
                 )
+                val remStops = if (livePos != null) (alightIdx - livePos.currentStopIndex).coerceAtLeast(1) else 0
                 views.setTextViewText(
                     R.id.w41_cd,
-                    if (livePos != null) "${(livePos.segmentProgress * 100).toInt()}%" else "LIVE"
+                    when {
+                        nowSec >= endSec -> "TIBA"
+                        remStops > 0 -> "${remStops} st"
+                        else -> "LIVE"
+                    }
                 )
                 views.setTextColor(R.id.w41_cd, accentColor)
+
+                // Render crisp CRRC-style Mini PIDS Bitmap into 4x1 widget strip
+                val segProg = when {
+                    nowSec < startSec -> 0f
+                    nowSec >= endSec -> 1f
+                    livePos != null -> livePos.segmentProgress
+                    else -> 0.5f
+                }
+                val fromLabel = livePos?.fromName ?: repo.getStationName(activeTrip.originCode)
+                val nextLabel = livePos?.toName ?: alightStop.stationName
+                val pidsBmp = renderMiniPidsBitmap(
+                    fromLabel = fromLabel,
+                    nextLabel = nextLabel,
+                    alightLabel = alightStop.stationName,
+                    progress = segProg,
+                    lineColor = activeTrain.line.colorInt(),
+                    accentColor = accentColor,
+                    isDark = AppPalette.isNightMode(context)
+                )
+                views.setViewVisibility(R.id.w41_pids_strip, View.VISIBLE)
+                views.setImageViewBitmap(R.id.w41_pids_strip, pidsBmp)
                 return views
             }
+
+            views.setViewVisibility(R.id.w41_pids_strip, View.GONE)
 
             val state = repo.getWidget2x2State(now)
             val item = state.departure
@@ -266,6 +306,101 @@ open class KrlScheduleWidgetProvider : AppWidgetProvider() {
             UrgencyLevel.CRITICAL -> ContextCompat.getColor(context, R.color.poros_danger)
             UrgencyLevel.HURRY -> ContextCompat.getColor(context, R.color.poros_warning)
             else -> item.train.line.colorInt()
+        }
+
+        private fun renderMiniPidsBitmap(
+            fromLabel: String,
+            nextLabel: String,
+            alightLabel: String,
+            progress: Float,
+            lineColor: Int,
+            accentColor: Int,
+            isDark: Boolean
+        ): android.graphics.Bitmap {
+            val w = 640
+            val h = 68
+            val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(bmp)
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+
+            // Subtle translucent PIDS strip backdrop
+            paint.style = android.graphics.Paint.Style.FILL
+            paint.color = if (isDark) android.graphics.Color.parseColor("#38000000") else android.graphics.Color.parseColor("#16000000")
+            canvas.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), 14f, 14f, paint)
+
+            val padX = 36f
+            val railY = 38f
+            val hasSeparateAlight = !nextLabel.equals(alightLabel, ignoreCase = true)
+            val xFrom = padX
+            val xNext = if (hasSeparateAlight) w * 0.64f else w - padX
+            val xAlight = w - padX
+
+            // Base rail
+            paint.style = android.graphics.Paint.Style.STROKE
+            paint.strokeCap = android.graphics.Paint.Cap.ROUND
+            paint.strokeWidth = 5f
+            paint.color = if (isDark) android.graphics.Color.parseColor("#55FFFFFF") else android.graphics.Color.parseColor("#44181D19")
+            canvas.drawLine(xFrom, railY, xAlight, railY, paint)
+
+            // Active rail progress
+            val trainX = xFrom + (xNext - xFrom) * progress.coerceIn(0.05f, 0.96f)
+            paint.color = lineColor
+            paint.strokeWidth = 6f
+            canvas.drawLine(xFrom, railY, trainX, railY, paint)
+
+            // Nodes
+            paint.style = android.graphics.Paint.Style.FILL
+            paint.color = if (isDark) android.graphics.Color.parseColor("#99FFFFFF") else android.graphics.Color.parseColor("#88181D19")
+            canvas.drawCircle(xFrom, railY, 7f, paint)
+
+            // Next station pulsing node
+            paint.color = accentColor
+            paint.alpha = 80
+            canvas.drawCircle(xNext, railY, 15f, paint)
+            paint.alpha = 255
+            canvas.drawCircle(xNext, railY, 8.5f, paint)
+            paint.color = android.graphics.Color.WHITE
+            canvas.drawCircle(xNext, railY, 3.8f, paint)
+
+            if (hasSeparateAlight) {
+                paint.color = android.graphics.Color.parseColor("#EAB308")
+                canvas.drawCircle(xAlight, railY, 8f, paint)
+            }
+
+            // Sleek mini KRL train silhouette gliding above rail
+            val tw = 58f
+            val th = 22f
+            val left = (trainX - tw * 0.5f).coerceIn(14f, w - tw - 14f)
+            val top = railY - th - 6f
+            paint.color = if (isDark) android.graphics.Color.WHITE else android.graphics.Color.parseColor("#181D19")
+            canvas.drawRoundRect(left, top, left + tw, top + th, 7f, 7f, paint)
+            // Corridor stripe
+            paint.color = lineColor
+            canvas.drawRoundRect(left + 3f, top + th - 6.5f, left + tw - 3f, top + th - 2.5f, 2f, 2f, paint)
+            // Tiny windows
+            paint.color = if (isDark) android.graphics.Color.parseColor("#18181B") else android.graphics.Color.WHITE
+            canvas.drawRoundRect(left + 7f, top + 4f, left + 19f, top + 12f, 2f, 2f, paint)
+            canvas.drawRoundRect(left + 23f, top + 4f, left + 35f, top + 12f, 2f, 2f, paint)
+            canvas.drawRoundRect(left + 39f, top + 4f, left + 51f, top + 12f, 2f, 2f, paint)
+            // Headlight dot
+            paint.color = android.graphics.Color.parseColor("#FDE047")
+            canvas.drawCircle(left + tw - 4.5f, top + th - 9f, 2.4f, paint)
+
+            // Crisp micro labels underneath
+            paint.textSize = 15f
+            paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
+            paint.color = if (isDark) android.graphics.Color.parseColor("#CBD5E1") else android.graphics.Color.parseColor("#3A453D")
+            paint.textAlign = android.graphics.Paint.Align.LEFT
+            canvas.drawText(fromLabel.take(12), xFrom - 6f, h - 7f, paint)
+            paint.color = if (isDark) android.graphics.Color.WHITE else android.graphics.Color.parseColor("#181D19")
+            paint.textAlign = if (hasSeparateAlight) android.graphics.Paint.Align.CENTER else android.graphics.Paint.Align.RIGHT
+            canvas.drawText(nextLabel.take(13), if (hasSeparateAlight) xNext else xAlight + 6f, h - 7f, paint)
+            if (hasSeparateAlight) {
+                paint.color = android.graphics.Color.parseColor("#EAB308")
+                paint.textAlign = android.graphics.Paint.Align.RIGHT
+                canvas.drawText(alightLabel.take(10), xAlight + 6f, h - 7f, paint)
+            }
+            return bmp
         }
 
         private fun build4x2View(

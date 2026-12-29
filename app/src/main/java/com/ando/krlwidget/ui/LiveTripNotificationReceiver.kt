@@ -11,6 +11,7 @@ import androidx.core.app.NotificationCompat
 import com.ando.krlwidget.R
 import com.ando.krlwidget.data.CommuteTimeResolver
 import com.ando.krlwidget.data.ScheduleRepository
+import com.ando.krlwidget.widget.KrlScheduleWidgetProvider
 
 class LiveTripNotificationReceiver : BroadcastReceiver() {
 
@@ -20,9 +21,11 @@ class LiveTripNotificationReceiver : BroadcastReceiver() {
                 val repo = ScheduleRepository(context)
                 repo.setActiveTrip(null)
                 cancel(context)
+                KrlScheduleWidgetProvider.refreshAllWidgets(context)
             }
             ACTION_UPDATE_LIVE_TRIP -> {
                 showOrUpdate(context)
+                KrlScheduleWidgetProvider.refreshAllWidgets(context)
             }
         }
     }

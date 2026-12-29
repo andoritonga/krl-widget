@@ -4,7 +4,7 @@ Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline-firs
 
 ---
 
-## Ringkasan Fitur Utama (v1.11.7)
+## Ringkasan Fitur Utama (v1.11.8)
 
 ### 1. Tampilan, Animasi & 4 Tema Warna Menyeluruh
 - **Welcome Splash Screen (~650ms):** Logo pembuka KRL Kita (otomatis mengikuti warna ikon tema aktif) beserta sapaan sesuai waktu WIB (*Selamat Pagi / Siang / Sore / Malam*) dan mode Light/Dark aktif.
@@ -53,7 +53,7 @@ Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline-firs
 
 ### 4. 4 Ukuran Home Screen Widget (Liquid Glass, Selaras Tema & Visual Mini-Preview)
 Semua widget mendukung **Light & Dark Mode**, otomatis mengikuti **4 palet warna** (*Moss, Crimson, Plum, Mono AMOLED*), dan dilengkapi **Visual Mini-Preview** di **Setelan -> Pasang Widget ke Home Screen** agar bentuk setiap ukuran terlihat sebelum dipasang:
-1. **Widget Ringkas (4×1) • Slim Pill Bar:** Widget 1 baris minimalis yang menampilkan progress *Sedang di Kereta* saat aktif, atau kereta terdekat rute Auto Pergi/Pulang beserta countdown.
+1. **Widget Ringkas (4×1) • Slim Pill Bar & Mini PIDS Live:** Saat mode *Sedang di Kereta* aktif, widget 4×1 otomatis menampilkan **strip Mini PIDS KRL** lengkap dengan siluet kereta bergerak menuju stasiun berikutnya dan penanda stasiun turun; saat normal tampil 1 baris elegan rute Auto Pergi/Pulang.
 2. **Widget Kecil (2×2) • Auto Pergi / Pulang sesuai Jam WIB:**
    - **01:00 - 12:59 WIB (`PERGI`):** Menampilkan rute berangkat (default `Metland Telagamurni → Tanah Abang`).
    - **≥ 13:00 WIB (`PULANG`):** Otomatis berganti ke rute pulang (default `Tanah Abang → Cikarang`). Ketuk nama stasiun pulang (`⇄`) untuk ganti cepat stasiun pulang (`THB → SUD → KLDB → MRI`) langsung dari Home Screen.
@@ -73,7 +73,7 @@ Semua widget mendukung **Light & Dark Mode**, otomatis mengikuti **4 palet warna
 
 ### 6. Live Train Position Tracker & Notifikasi Cerdas
 - **Mode "Sedang di Kereta" bergaya PIDS KRL Modern (CRRC CLI-125) + Lock Screen Ongoing Notification:** Ketuk *"Saya Naik Kereta Ini"* di Detail Perjalanan lalu pilih stasiun turun. Kartu aktif di Beranda menampilkan **animasi PIDS horizontal** lengkap dengan siluet KRL berjalan mulus menuju stasiun berikutnya, chevron arah bergerak, indikator berkedip di stasiun berikutnya, penanda **TURUN**, sekaligus sinkron ke Mini Rel header, Widget 4×1, dan notifikasi berjalan di Lock Screen.
-- **Alarm Bangun 1 Stasiun Sebelum Turun:** Otomatis memasang pengingat saat kereta melintasi 1 stasiun sebelum stasiun tujuan agar tidak terlewat.
+- **Alarm Bangun 1 Stasiun Sebelum Turun (Channel Khusus + Popup Izin Notifikasi):** Saat mengaktifkan *"Saya Naik Kereta Ini"* di Android 13+ tanpa izin notifikasi, aplikasi menampilkan popup konfirmasi modern untuk mengaktifkan notifikasi, lalu otomatis memasang **Alarm Bangun** (`IMPORTANCE_HIGH` + pola getar kuat berulang) 1 stasiun sebelum tujuan (atau 2 menit sebelum tiba untuk perjalanan 1 stasiun).
 - **Pengingat Keberangkatan + Tombol Aksi "KA Berikutnya":** Pasang pengingat 5, 10, atau 15 menit sebelum berangkat. Jika ketinggalan kereta saat notifikasi berbunyi, ketuk tombol **"KA Berikutnya"** langsung di notifikasi untuk otomatis memindahkan pengingat ke kereta selanjutnya tanpa perlu membuka aplikasi.
 - **Notifikasi Cek Update Otomatis Mingguan:** `WorkManager` mengecek rilis baru di GitHub Releases sekali seminggu (hanya saat ada internet) dan memberi notifikasi jika versi baru tersedia.
 

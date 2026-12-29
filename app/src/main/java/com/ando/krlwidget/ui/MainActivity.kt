@@ -146,9 +146,16 @@ class MainActivity : AppCompatActivity() {
     private var heroFlipOverride: Boolean = false
 
     private var pendingReminder: Pair<DepartureItem, Int>? = null
+    private var pendingBoardTrip: Triple<GapekaTrain, Int, String>? = null
     private val notifPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
+        val pendingBoard = pendingBoardTrip
+        pendingBoardTrip = null
+        if (pendingBoard != null) {
+            showBoardTrainPicker(pendingBoard.first, pendingBoard.second, pendingBoard.third)
+            return@registerForActivityResult
+        }
         val pending = pendingReminder
         pendingReminder = null
         if (granted && pending != null) {
@@ -528,6 +535,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.btn_stop_trip).setOnClickListener {
             repo.setActiveTrip(null)
             LiveTripNotificationReceiver.cancel(this)
+            KrlScheduleWidgetProvider.refreshAllWidgets(this)
             renderActiveTripCard()
             Toast.makeText(this, tr("Pelacakan perjalanan dihentikan", "Trip tracking stopped"), Toast.LENGTH_SHORT).show()
         }
@@ -2046,7 +2054,7 @@ class MainActivity : AppCompatActivity() {
         boardBtn.background = pal.buildBannerDrawable(isDark, dp(14).toFloat())
         boardBtn.setOnClickListener {
             sheet.dismiss()
-            showBoardTrainPicker(item.train, item.originStopIndex, item.originCode)
+            requestBoardTrainWithNotificationCheck(item.train, item.originStopIndex, item.originCode)
         }
 
         val r5 = view.findViewById<TextView>(R.id.sheet_remind_5)
@@ -2195,6 +2203,37 @@ class MainActivity : AppCompatActivity() {
         showDetailBottomSheet(synthetic)
     }
 
+    private fun requestBoardTrainWithNotificationCheck(train: GapekaTrain, originIdx: Int, originCode: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                showModernDialog(
+                    title = tr("Aktifkan Notifikasi Perjalanan?", "Enable Trip Notifications?"),
+                    message = tr(
+                        "Izinkan notifikasi agar KRL Kita bisa menampilkan progress perjalanan di Lock Screen dan membangunkanmu dengan alarm getar kuat 1 stasiun sebelum stasiun turun.",
+                        "Allow notifications so KRL Kita can show live progress on your Lock Screen and wake you with a strong vibration alarm 1 stop before alighting."
+                    ),
+                    badgeIconRes = R.drawable.ic_train,
+                    primaryText = tr("Izinkan Notifikasi", "Allow Notifications"),
+                    onPrimary = {
+                        pendingBoardTrip = Triple(train, originIdx, originCode)
+                        notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    },
+                    secondaryText = tr("Lanjut Tanpa Notifikasi", "Continue Without Notifications"),
+                    onSecondary = {
+                        showBoardTrainPicker(train, originIdx, originCode)
+                    },
+                    cancelText = tr("Batal", "Cancel")
+                )
+                return
+            }
+        }
+        showBoardTrainPicker(train, originIdx, originCode)
+    }
+
     private fun showBoardTrainPicker(train: GapekaTrain, originIdx: Int, originCode: String) {
         val upcomingStops = train.stops.drop(originIdx + 1)
         if (upcomingStops.isEmpty()) return
@@ -2256,22 +2295,40 @@ class MainActivity : AppCompatActivity() {
                 repo.setActiveTrip(trip)
                 renderActiveTripCard()
                 LiveTripNotificationReceiver.showOrUpdate(this)
+                KrlScheduleWidgetProvider.refreshAllWidgets(this)
 
                 val alightAbsIdx = originIdx + 1 + which
                 val prevStop = train.stops.getOrNull(alightAbsIdx - 1)
+                val now = CommuteTimeResolver.nowWib()
+                val nowMin = now.hour * 60 + now.minute
                 if (prevStop != null && alightAbsIdx - 1 > originIdx) {
-                    val now = CommuteTimeResolver.nowWib()
-                    val nowMin = now.hour * 60 + now.minute
                     val minsUntilPrev = ((prevStop.minuteOfDay - nowMin) + 1440) % 1440
                     if (minsUntilPrev in 1..240) {
-                        TrainReminderReceiver.scheduleReminder(
+                        TrainReminderReceiver.scheduleWakeAlightAlarm(
                             context = this,
-                            stationName = tr("Bersiap turun di ${chosenStop.stationName}", "Prepare to alight at ${chosenStop.stationName}"),
-                            destination = tr("1 stasiun lagi (melintas ${prevStop.stationName})", "1 stop left (passing ${prevStop.stationName})"),
+                            alightStationName = chosenStop.stationName,
+                            subtitle = tr(
+                                "1 stasiun lagi (melintas ${prevStop.stationName}) • Tiba ${chosenStop.timeWib} WIB",
+                                "1 stop left (passing ${prevStop.stationName}) • Arr ${chosenStop.timeWib} WIB"
+                            ),
                             trainId = train.shortKaNumber(),
-                            timeWib = chosenStop.timeWib,
-                            minutesUntilDeparture = minsUntilPrev + 1,
-                            minutesBefore = 1
+                            triggerInMinutes = minsUntilPrev
+                        )
+                    }
+                } else {
+                    // 1-stop trip: wake 2 minutes before arrival
+                    val minsUntilArrive = ((chosenStop.minuteOfDay - nowMin) + 1440) % 1440
+                    val triggerIn = (minsUntilArrive - 2).coerceAtLeast(1)
+                    if (minsUntilArrive in 1..60) {
+                        TrainReminderReceiver.scheduleWakeAlightAlarm(
+                            context = this,
+                            alightStationName = chosenStop.stationName,
+                            subtitle = tr(
+                                "Sebentar lagi tiba di ${chosenStop.stationName} (${chosenStop.timeWib} WIB)",
+                                "Arriving soon at ${chosenStop.stationName} (${chosenStop.timeWib} WIB)"
+                            ),
+                            trainId = train.shortKaNumber(),
+                            triggerInMinutes = triggerIn
                         )
                     }
                 }

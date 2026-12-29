@@ -24,6 +24,10 @@ class TrainReminderReceiver : BroadcastReceiver() {
             handleSnoozeNextTrain(context, intent, nm)
             return
         }
+        if (intent.action == ACTION_WAKE_ALIGHT_ALARM) {
+            handleWakeAlightAlarm(context, intent, nm)
+            return
+        }
 
         val stationName = intent.getStringExtra(EXTRA_STATION_NAME) ?: "KRL"
         val destination = intent.getStringExtra(EXTRA_DESTINATION) ?: ""
@@ -140,6 +144,46 @@ class TrainReminderReceiver : BroadcastReceiver() {
         runCatching { nm.notify(9011, notif) }
     }
 
+    private fun handleWakeAlightAlarm(context: Context, intent: Intent, nm: NotificationManager) {
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+
+        val wakeChannel = NotificationChannel(
+            WAKE_CHANNEL_ID,
+            "Alarm Bangun Turun KRL",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Peringatan getar kuat 1 stasiun sebelum stasiun turun agar tidak terlewat"
+            enableVibration(true)
+            vibrationPattern = longArrayOf(0L, 450L, 180L, 450L, 180L, 650L)
+        }
+        nm.createNotificationChannel(wakeChannel)
+
+        val alightName = intent.getStringExtra(EXTRA_STATION_NAME) ?: "Stasiun Tujuan"
+        val subtitle = intent.getStringExtra(EXTRA_DESTINATION) ?: "Bersiap turun dari kereta!"
+        val trainId = intent.getStringExtra(EXTRA_TRAIN_ID) ?: ""
+        val notifId = ("wake_$trainId$alightName").hashCode()
+
+        val openPi = PendingIntent.getActivity(
+            context,
+            notifId,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(context, WAKE_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setContentTitle("🔔 Bersiap Turun di $alightName!")
+            .setContentText("KA $trainId • $subtitle")
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVibrate(longArrayOf(0L, 450L, 180L, 450L, 180L, 650L))
+            .setAutoCancel(true)
+            .setContentIntent(openPi)
+            .build()
+
+        runCatching { nm.notify(notifId, notification) }
+    }
+
     private fun ensureChannel(nm: NotificationManager) {
         val channel = NotificationChannel(
             CHANNEL_ID,
@@ -153,7 +197,9 @@ class TrainReminderReceiver : BroadcastReceiver() {
 
     companion object {
         private const val CHANNEL_ID = "krl_train_reminders"
+        private const val WAKE_CHANNEL_ID = "krl_wake_alight_alarm"
         private const val ACTION_SNOOZE_NEXT_TRAIN = "com.ando.krlwidget.ACTION_SNOOZE_NEXT_TRAIN"
+        private const val ACTION_WAKE_ALIGHT_ALARM = "com.ando.krlwidget.ACTION_WAKE_ALIGHT_ALARM"
         private const val EXTRA_STATION_NAME = "extra_station_name"
         private const val EXTRA_DESTINATION = "extra_destination"
         private const val EXTRA_TRAIN_ID = "extra_train_id"
@@ -203,6 +249,37 @@ class TrainReminderReceiver : BroadcastReceiver() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
+            return true
+        }
+
+        fun scheduleWakeAlightAlarm(
+            context: Context,
+            alightStationName: String,
+            subtitle: String,
+            trainId: String,
+            triggerInMinutes: Int
+        ): Boolean {
+            if (triggerInMinutes <= 0) return false
+            val triggerAtMillis = CommuteTimeResolver.nowWib()
+                .plusMinutes(triggerInMinutes.toLong())
+                .withSecond(0)
+                .toInstant()
+                .toEpochMilli()
+
+            val intent = Intent(context, TrainReminderReceiver::class.java).apply {
+                action = ACTION_WAKE_ALIGHT_ALARM
+                putExtra(EXTRA_STATION_NAME, alightStationName)
+                putExtra(EXTRA_DESTINATION, subtitle)
+                putExtra(EXTRA_TRAIN_ID, trainId)
+            }
+            val pi = PendingIntent.getBroadcast(
+                context,
+                ("wake_$trainId$alightStationName").hashCode(),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi)
             return true
