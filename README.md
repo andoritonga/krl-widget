@@ -4,7 +4,7 @@ Aplikasi & Home Screen Widget Android ringan (**Kotlin Native, 100% offline-firs
 
 ---
 
-## Ringkasan Fitur Utama (v1.11.8)
+## Ringkasan Fitur Utama (v1.11.9)
 
 ### 1. Tampilan, Animasi & 4 Tema Warna Menyeluruh
 - **Welcome Splash Screen (~650ms):** Logo pembuka KRL Kita (otomatis mengikuti warna ikon tema aktif) beserta sapaan sesuai waktu WIB (*Selamat Pagi / Siang / Sore / Malam*) dan mode Light/Dark aktif.
