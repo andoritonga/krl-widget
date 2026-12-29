@@ -255,6 +255,15 @@ enum class AppPalette(
         }
     }
 
+    fun buildAccentPillDrawable(isDark: Boolean, radiusPx: Float): GradientDrawable {
+        val s = spec(isDark)
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            setColor(s.accent)
+            cornerRadius = radiusPx
+        }
+    }
+
     companion object {
         fun fromId(id: String?): AppPalette =
             entries.firstOrNull { it.id == id } ?: SUICA_MOSS

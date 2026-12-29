@@ -84,13 +84,16 @@ class MainActivity : AppCompatActivity() {
     private val uiJob = Job()
     private val uiScope = CoroutineScope(Dispatchers.Main + uiJob)
     private val tickerHandler = Handler(Looper.getMainLooper())
-    private val clockFmt = DateTimeFormatter.ofPattern("HH:mm:ss")
+    private val clockFmt = DateTimeFormatter.ofPattern("HH:mm")
+    private val secFmt = DateTimeFormatter.ofPattern(":ss")
 
     private lateinit var mainScroll: ScrollView
     private lateinit var tvGreeting: TextView
     private lateinit var tvLiveClock: TextView
+    private lateinit var tvLiveSec: TextView
     private lateinit var tvLiveDate: TextView
     private lateinit var clockLiveDot: View
+    private lateinit var miniRailClock: MiniRailClockView
     private lateinit var splashOverlay: View
     private lateinit var splashLogo: View
     private lateinit var splashGreeting: TextView
@@ -281,8 +284,10 @@ class MainActivity : AppCompatActivity() {
         mainScroll = findViewById(R.id.main_scroll)
         tvGreeting = findViewById(R.id.tv_greeting)
         tvLiveClock = findViewById(R.id.tv_live_clock)
+        tvLiveSec = findViewById(R.id.tv_live_sec)
         tvLiveDate = findViewById(R.id.tv_live_date)
         clockLiveDot = findViewById(R.id.clock_live_dot)
+        miniRailClock = findViewById(R.id.mini_rail_clock)
         splashOverlay = findViewById(R.id.splash_overlay)
         splashLogo = findViewById(R.id.splash_logo)
         splashGreeting = findViewById(R.id.splash_greeting)
@@ -474,18 +479,11 @@ class MainActivity : AppCompatActivity() {
             renderAll()
         }
 
-        btnToggleCompactJadwal.setOnClickListener {
+        btnToggleCompactJadwal.setOnClickListener { v ->
+            performMicroHaptic(v)
             isCompactJadwal = !isCompactJadwal
             btnToggleCompactJadwal.text = if (isCompactJadwal) tr("Kartu", "Cards") else tr("Ringkas", "Compact")
-            btnToggleCompactJadwal.setBackgroundResource(
-                if (isCompactJadwal) R.drawable.poros_pill_active_bg else R.drawable.poros_input_bg
-            )
-            btnToggleCompactJadwal.setTextColor(
-                ContextCompat.getColor(
-                    this,
-                    if (isCompactJadwal) R.color.poros_on_primary else R.color.poros_primary_ink
-                )
-            )
+            styleCompactJadwalButton()
             renderJadwalTab()
         }
 
@@ -588,7 +586,8 @@ class MainActivity : AppCompatActivity() {
         val btnUpdate = view.findViewById<TextView>(R.id.settings_btn_check_update)
 
         fun styleSegment(active: TextView, inactive: TextView) {
-            active.setBackgroundResource(R.drawable.poros_pill_active_bg)
+            val pal = repo.getPalette()
+            active.background = pal.buildAccentPillDrawable(isNight, dp(12).toFloat())
             active.setTextColor(ContextCompat.getColor(this, R.color.poros_on_primary))
             inactive.setBackgroundResource(R.drawable.poros_input_bg)
             inactive.setTextColor(ContextCompat.getColor(this, R.color.poros_ink_primary))
@@ -643,6 +642,13 @@ class MainActivity : AppCompatActivity() {
 
             if (lang == AppStrings.LANG_EN) styleSegment(btnEn, btnId) else styleSegment(btnId, btnEn)
             if (isNight) styleSegment(btnDark, btnLight) else styleSegment(btnLight, btnDark)
+            val accent = repo.getPalette().spec(isNight).accentInk
+            view.findViewById<TextView>(R.id.settings_pin_widget_action).setTextColor(accent)
+            view.findViewById<TextView>(R.id.settings_w44_action).setTextColor(accent)
+            view.findViewById<TextView>(R.id.settings_pergi_action).setTextColor(accent)
+            view.findViewById<TextView>(R.id.settings_pulang_action).setTextColor(accent)
+            btnUpdate.background = repo.getPalette().buildAccentPillDrawable(isNight, dp(10).toFloat())
+            btnUpdate.setTextColor(Color.WHITE)
             refreshPaletteButtons()
 
             val wCode = repo.getWidgetStation()
@@ -695,9 +701,10 @@ class MainActivity : AppCompatActivity() {
             performMicroHaptic(view)
             repo.setPalette(pal)
             applySelectedPalette()
+            renderAll()
             switchTab(activeTab)
             KrlScheduleWidgetProvider.refreshAllWidgets(this)
-            refreshPaletteButtons()
+            refreshSheetLabels()
         }
         btnPalMoss.setOnClickListener { selectPalette(AppPalette.SUICA_MOSS) }
         btnPalCrimson.setOnClickListener { selectPalette(AppPalette.CRIMSON) }
@@ -764,6 +771,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         sheet.setContentView(view)
+        sheet.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+        sheet.behavior.skipCollapsed = true
         sheet.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             ?.setBackgroundColor(Color.TRANSPARENT)
         sheet.show()
@@ -772,12 +781,27 @@ class MainActivity : AppCompatActivity() {
     private fun updateClockAndGreeting() {
         val now = CommuteTimeResolver.nowWib()
         tvLiveClock.text = now.format(clockFmt)
+        tvLiveSec.text = now.format(secFmt)
         tvGreeting.text = AppStrings.greeting(lang, now)
         val locale = if (AppStrings.isEn(lang)) java.util.Locale.ENGLISH else java.util.Locale("id", "ID")
         val dateFmt = DateTimeFormatter.ofPattern("EEE, dd MMM", locale)
         tvLiveDate.text = "${now.format(dateFmt)} • WIB"
         // Gentle 1Hz live dot pulse
         clockLiveDot.alpha = if (now.second % 2 == 0) 1.0f else 0.42f
+
+        // Smoothly glide mini KRL along header track scrubber toward right-hand Peron icon
+        val dep = heroDeparture
+        val trackProgress = if (dep != null && !dep.isTomorrow) {
+            val nowSec = now.hour * 3600 + now.minute * 60 + now.second
+            var depSec = dep.departureMinuteOfDay * 60
+            if (depSec < nowSec) depSec += 86400
+            val remSec = (depSec - nowSec).coerceAtLeast(0).toFloat()
+            val windowSec = 20f * 60f // 20-minute approach window to Peron
+            (1f - (remSec / windowSec)).coerceIn(0.06f, 0.96f)
+        } else {
+            0.08f + (now.second / 60f) * 0.84f
+        }
+        miniRailClock.setTrainProgress(trackProgress)
     }
 
     private fun playWelcomeSplash(animate: Boolean) {
@@ -1095,7 +1119,7 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     "›"
                 }
-                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_primary_ink))
+                setTextColor(repo.getPalette().spec(AppPalette.isNightMode(this@MainActivity)).accentInk)
                 textSize = 14f
                 setTypeface(null, Typeface.BOLD)
             })
@@ -1379,6 +1403,8 @@ class MainActivity : AppCompatActivity() {
 
         val onPrimary = ContextCompat.getColor(this, R.color.poros_on_primary)
         val inkSecondary = ContextCompat.getColor(this, R.color.poros_ink_secondary)
+        val pal = repo.getPalette()
+        val isDark = AppPalette.isNightMode(this)
 
         fun addTimePill(label: String, selected: Boolean, onClick: () -> Unit) {
             val pill = TextView(this).apply {
@@ -1386,7 +1412,11 @@ class MainActivity : AppCompatActivity() {
                 textSize = 12f
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(if (selected) onPrimary else inkSecondary)
-                setBackgroundResource(if (selected) R.drawable.poros_pill_active_bg else R.drawable.poros_input_bg)
+                if (selected) {
+                    background = pal.buildAccentPillDrawable(isDark, 18 * dp)
+                } else {
+                    setBackgroundResource(R.drawable.poros_input_bg)
+                }
                 setPadding((14 * dp).toInt(), (7 * dp).toInt(), (14 * dp).toInt(), (7 * dp).toInt())
                 isClickable = true
                 isFocusable = true
@@ -1906,24 +1936,47 @@ class MainActivity : AppCompatActivity() {
 
         view.findViewById<View>(R.id.sheet_close_btn).setOnClickListener { sheet.dismiss() }
 
+        val pal = repo.getPalette()
+        val isDark = AppPalette.isNightMode(this)
+        val accentInk = pal.spec(isDark).accentInk
+
         val boardBtn = view.findViewById<TextView>(R.id.sheet_btn_board_train)
         boardBtn.text = tr("🚆 Saya Naik Kereta Ini (Live Tracker)", "🚆 Board This Train (Live Tracker)")
+        boardBtn.background = pal.buildBannerDrawable(isDark, dp(14).toFloat())
         boardBtn.setOnClickListener {
             sheet.dismiss()
             showBoardTrainPicker(item.train, item.originStopIndex, item.originCode)
         }
 
-        view.findViewById<View>(R.id.sheet_remind_5).setOnClickListener {
+        val r5 = view.findViewById<TextView>(R.id.sheet_remind_5)
+        val r10 = view.findViewById<TextView>(R.id.sheet_remind_10)
+        val r15 = view.findViewById<TextView>(R.id.sheet_remind_15)
+        r5.setTextColor(accentInk)
+        r10.setTextColor(accentInk)
+        r15.setTextColor(accentInk)
+        r5.setOnClickListener {
             requestReminder(item, 5)
             sheet.dismiss()
         }
-        view.findViewById<View>(R.id.sheet_remind_10).setOnClickListener {
+        r10.setOnClickListener {
             requestReminder(item, 10)
             sheet.dismiss()
         }
-        view.findViewById<View>(R.id.sheet_remind_15).setOnClickListener {
+        r15.setOnClickListener {
             requestReminder(item, 15)
             sheet.dismiss()
+        }
+
+        // Prevent BottomSheetBehavior from stealing upward scroll inside the stops list
+        val stopsScroll = view.findViewById<View>(R.id.sheet_stops_scroll)
+        stopsScroll.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE ->
+                    v.parent?.requestDisallowInterceptTouchEvent(true)
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                    v.parent?.requestDisallowInterceptTouchEvent(false)
+            }
+            false
         }
 
         val stopsContainer = view.findViewById<LinearLayout>(R.id.sheet_stops_container)
@@ -2004,6 +2057,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         sheet.setContentView(view)
+        sheet.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+        sheet.behavior.skipCollapsed = true
         sheet.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             ?.setBackgroundColor(Color.TRANSPARENT)
         sheet.show()
@@ -2275,7 +2330,7 @@ class MainActivity : AppCompatActivity() {
                     text = anyLabel
                     textSize = 15f
                     setTypeface(null, Typeface.BOLD)
-                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.poros_primary_ink))
+                    setTextColor(repo.getPalette().spec(AppPalette.isNightMode(this@MainActivity)).accentInk)
                     setPadding((8 * dp).toInt(), (12 * dp).toInt(), (8 * dp).toInt(), (12 * dp).toInt())
                     setOnClickListener {
                         dialog.dismiss()
@@ -2455,8 +2510,13 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.app_root).background = palette.buildLiquidCanvasDrawable(isDark)
         splashOverlay.background = palette.buildLiquidCanvasDrawable(isDark)
         findViewById<View>(R.id.app_header).setBackgroundColor(spec.glassNavFill)
-        findViewById<View>(R.id.clock_glass_pill).background =
-            palette.buildGlassDrawable(isDark, dp(14).toFloat(), isHero = false, strokePx = stroke1)
+        tvLiveSec.setTextColor(spec.accentInk)
+        miniRailClock.setThemeColors(
+            accent = spec.accentInk,
+            track = ContextCompat.getColor(this, R.color.poros_border),
+            muted = ContextCompat.getColor(this, R.color.poros_ink_muted),
+            surface = ContextCompat.getColor(this, R.color.poros_surface_solid)
+        )
         findViewById<View>(R.id.bottom_nav).background =
             palette.buildNavGlassDrawable(isDark, dp(22).toFloat(), stroke1)
         // Ensure crisp status/nav bar icon contrast across Light, Dark, and Mono AMOLED Black
@@ -2493,6 +2553,26 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tv_save_fav_label).setTextColor(spec.accentInk)
         findViewById<TextView>(R.id.tv_jadwal_change_btn).setTextColor(spec.accentInk)
         findViewById<TextView>(R.id.btn_map_reset_zoom).setTextColor(spec.accentInk)
+        findViewById<TextView>(R.id.btn_map_open_station).apply {
+            background = palette.buildAccentPillDrawable(isDark, dp(12).toFloat())
+            setTextColor(Color.WHITE)
+        }
+        findViewById<TextView>(R.id.btn_map_set_dest).setTextColor(spec.accentInk)
+        (findViewById<android.widget.FrameLayout>(R.id.btn_swap_stations).getChildAt(0) as? ImageView)
+            ?.setColorFilter(spec.accentInk)
+        styleCompactJadwalButton()
+    }
+
+    private fun styleCompactJadwalButton() {
+        val pal = repo.getPalette()
+        val isDark = AppPalette.isNightMode(this)
+        if (isCompactJadwal) {
+            btnToggleCompactJadwal.background = pal.buildAccentPillDrawable(isDark, dp(10).toFloat())
+            btnToggleCompactJadwal.setTextColor(ContextCompat.getColor(this, R.color.poros_on_primary))
+        } else {
+            btnToggleCompactJadwal.setBackgroundResource(R.drawable.poros_input_bg)
+            btnToggleCompactJadwal.setTextColor(pal.spec(isDark).accentInk)
+        }
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
